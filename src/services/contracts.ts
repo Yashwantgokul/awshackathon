@@ -13,6 +13,15 @@ import type {
   VerifyResult,
 } from '@/types/lab';
 import type { Lesson, Quiz } from '@/types/lesson';
+import type { RcaCase, RcaResult, RcaRival, RcaSubmission } from '@/types/rca';
+
+/** Competitive RCA rounds. Grading belongs on the server once the backend exists. */
+export interface RcaService {
+  listCases(): Promise<RcaCase[]>;
+  getCase(id: string): Promise<RcaCase | null>;
+  getRivals(rating: number): Promise<RcaRival[]>;
+  submit(submission: RcaSubmission): Promise<RcaResult>;
+}
 
 export interface CourseService {
   listCourses(): Promise<Course[]>;

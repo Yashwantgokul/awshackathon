@@ -21,7 +21,7 @@ export interface Achievement {
   tone: Tone;
 }
 
-export type ActivityKind = 'lesson' | 'achievement' | 'lab' | 'quiz';
+export type ActivityKind = 'lesson' | 'achievement' | 'lab' | 'quiz' | 'rca';
 
 export interface ActivityItem {
   id: string;

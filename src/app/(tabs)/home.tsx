@@ -13,6 +13,7 @@ import {
   QuickActions,
   StreakStrip,
 } from '@/components/dashboard/sections';
+import { RcaArenaCard } from '@/components/rca/arena-card';
 import { courses } from '@/data/courses';
 import { useT } from '@/i18n/strings';
 import { progressService } from '@/services';
@@ -72,6 +73,8 @@ export default function HomeScreen() {
             label={t('continueLearning')}
           />
         )}
+
+        <RcaArenaCard />
 
         <View style={styles.section}>
           <SectionHeader title={t('quickActions')} />

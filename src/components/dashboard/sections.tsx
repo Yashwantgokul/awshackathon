@@ -250,6 +250,7 @@ const activityLook: Record<ActivityItem['kind'], { icon: IconName; bg: string; f
   quiz: { icon: 'target', bg: colors.lilacSoft, fg: colors.violetDeep },
   achievement: { icon: 'trophy', bg: colors.yellowSoft, fg: '#8A6A12' },
   lab: { icon: 'monitor', bg: colors.peach, fg: colors.orangeDeep },
+  rca: { icon: 'search', bg: colors.redSoft, fg: colors.red },
 };
 
 export function ActivityList({ items }: { items: ActivityItem[] }) {

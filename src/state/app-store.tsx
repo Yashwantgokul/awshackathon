@@ -2,10 +2,12 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 
 import { achievements as allAchievements } from '@/data/achievements';
 import { dailyQuests, QUEST_CHEST, shopItems, type ShopItemId } from '@/data/quests';
+import { RCA_START_RATING } from '@/data/rca-tiers';
 import { defaultSettings, mockActivity, mockProfile, mockProgress } from '@/data/user';
 import { labSessionService, progressService } from '@/services';
 import { findLessonContext, flatLessons } from '@/services/mock/courseService';
 import type { FileSystem, LabSession } from '@/types/lab';
+import type { RcaProgress, RcaResult } from '@/types/rca';
 import type {
   ActivityItem,
   AppSettings,
@@ -39,6 +41,8 @@ interface AppState {
   today: { lessons: number; xp: number; practice: number };
   claimedQuests: string[];
   inventory: Record<ShopItemId, number>;
+  /** Competitive RCA rating and finished ranked rounds. */
+  rca: RcaProgress;
   lab: LabSession;
   lastReward: LessonReward | null;
 }
@@ -69,6 +73,7 @@ const initialState: AppState = {
   today: { lessons: 0, xp: 0, practice: 0 },
   claimedQuests: [],
   inventory: { freeze: 1, boost: 0, frame: 0 },
+  rca: { rating: RCA_START_RATING, played: {} },
   lab: idleLab(),
   lastReward: null,
 };
@@ -120,6 +125,8 @@ interface Actions {
   claimQuest: (id: string) => void;
   /** Spends coins on a shop item. Returns false if it can't be bought. */
   buy: (id: ShopItemId) => boolean;
+  /** Saves a ranked RCA round once. Practice replays change nothing. */
+  recordRcaResult: (result: RcaResult) => void;
 }
 
 const StoreContext = createContext<{ state: AppState; actions: Actions } | null>(null);
@@ -229,6 +236,39 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setLabFs: (fs) => patch((s) => ({ ...s, lab: { ...s.lab, fs } })),
       setLabCwd: (cwd) => patch((s) => ({ ...s, lab: { ...s.lab, cwd } })),
       resetDemo: () => commit({ ...initialState, onboarded: true, lab: idleLab() }),
+      recordRcaResult: (r) =>
+        patch((s) => {
+          if (!r.ranked || s.rca.played[r.caseId]) return s;
+          const rca: RcaProgress = {
+            rating: r.ratingAfter,
+            played: {
+              ...s.rca.played,
+              [r.caseId]: { score: r.breakdown.total, placement: r.placement, ratingDelta: r.ratingDelta },
+            },
+          };
+          if (r.forfeited) return { ...s, rca };
+          const weekly = [...s.weeklyMinutes];
+          const firstToday = weekly[weekly.length - 1] === 0;
+          weekly[weekly.length - 1] += r.minutes;
+          const next: AppState = {
+            ...s,
+            rca,
+            xp: s.xp + r.xp,
+            coins: s.coins + r.coins,
+            streak: firstToday ? s.streak + 1 : s.streak,
+            weeklyMinutes: weekly,
+            today: {
+              ...s.today,
+              xp: s.today.xp + r.xp,
+              practice: s.today.practice + (r.passed ? 1 : 0),
+            },
+            activity: [
+              activity('rca', r.caseTitle, `RCA round · #${r.placement} · ${r.breakdown.total} pts · +${r.xp} XP`),
+              ...s.activity,
+            ],
+          };
+          return withAchievements(next).state;
+        }),
       claimQuest: (id) =>
         patch((s) => {
           if (s.claimedQuests.includes(id)) return s;

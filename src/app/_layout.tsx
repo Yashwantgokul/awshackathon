@@ -39,6 +39,7 @@ export default function RootLayout() {
           <Stack.Screen name="lab/launching" options={{ gestureEnabled: false, animation: 'fade' }} />
           <Stack.Screen name="lab/workspace" options={{ gestureEnabled: false, animation: 'fade' }} />
           <Stack.Screen name="complete" options={{ gestureEnabled: false, animation: 'fade' }} />
+          <Stack.Screen name="rca/[id]" options={{ gestureEnabled: false }} />
         </Stack>
       </AppStoreProvider>
     </SafeAreaProvider>
