@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ScreenHeader } from '@/components/common/header';
+import { Icon } from '@/components/common/icon';
 import { ProgressBar } from '@/components/common/progress';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
@@ -157,9 +158,12 @@ export default function AchievementsScreen() {
                   key={module.id}
                   style={[styles.chapter, earned && { backgroundColor: colors.peach }]}
                   accessibilityLabel={`${module.badge.name}, ${earned ? 'earned' : 'locked'}`}>
-                  <ChapterBadge art={module.badge.art} size={48} locked={!earned} />
+                  <View>
+                    <ChapterBadge art={module.badge.art} size={48} locked={!earned} />
+                    {!earned && <LockChip />}
+                  </View>
                   <Txt variant="label" align="center" numberOfLines={1} color={earned ? colors.ink : colors.subtle}>
-                    {earned ? module.badge.name : '???'}
+                    {module.badge.name}
                   </Txt>
                   <Txt variant="small" align="center" numberOfLines={2} color={colors.muted} style={styles.tiny}>
                     {course.title}: {module.title}
@@ -183,9 +187,12 @@ export default function AchievementsScreen() {
                   onPress={() => router.push({ pathname: '/course/[id]', params: { id: course.id } })}
                   style={[styles.chapter, earned && styles.golden]}
                   accessibilityLabel={`${course.badge.name}, ${earned ? 'earned' : 'locked'}`}>
-                  <CourseBadge art={course.badge.art} size={52} locked={!earned} />
+                  <View>
+                    <CourseBadge art={course.badge.art} size={52} locked={!earned} />
+                    {!earned && <LockChip />}
+                  </View>
                   <Txt variant="label" align="center" numberOfLines={1} color={earned ? colors.ink : colors.subtle}>
-                    {earned ? course.badge.name : '???'}
+                    {course.badge.name}
                   </Txt>
                   <Txt variant="small" align="center" numberOfLines={2} color={colors.muted} style={styles.tiny}>
                     {course.title}
@@ -198,6 +205,14 @@ export default function AchievementsScreen() {
 
       </View>
     </Screen>
+  );
+}
+
+function LockChip() {
+  return (
+    <View style={styles.lockChip}>
+      <Icon name="lock" size={10} color={colors.white} />
+    </View>
   );
 }
 
@@ -252,6 +267,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     borderRadius: radii.lg,
     backgroundColor: colors.surface,
+  },
+  lockChip: {
+    position: 'absolute',
+    right: -6,
+    bottom: -2,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: colors.charcoal,
+    borderWidth: 2,
+    borderColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   golden: { backgroundColor: colors.yellowSoft },
   tiny: { fontSize: 10.5, lineHeight: 14 },

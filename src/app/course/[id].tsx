@@ -160,9 +160,14 @@ export default function CourseScreen() {
                   <View key={m.id} style={styles.badgeCell} accessibilityLabel={`${m.badge.name}, ${earned ? 'earned' : 'locked'}`}>
                     <View style={[styles.badgeTile, earned && { backgroundColor: colors.peach }]}>
                       <ChapterBadge art={m.badge.art} size={40} locked={!earned} />
+                      {!earned && (
+                        <View style={styles.lockChip}>
+                        <Icon name="lock" size={11} color={colors.white} />
+                      </View>
+                      )}
                     </View>
                     <Txt variant="small" align="center" numberOfLines={2} color={earned ? colors.ink : colors.subtle} style={{ fontSize: 11 }}>
-                      {earned ? m.badge.name : '???'}
+                      {m.badge.name}
                     </Txt>
                   </View>
                 );
@@ -170,9 +175,14 @@ export default function CourseScreen() {
               <View style={styles.badgeCell} accessibilityLabel={`${course.badge.name}, course badge, ${courseDone ? 'earned' : 'locked'}`}>
                 <View style={[styles.badgeTile, styles.goldTile, courseDone && { backgroundColor: colors.yellowSoft }]}>
                   <CourseBadge art={course.badge.art} size={42} locked={!courseDone} />
+                  {!courseDone && (
+                    <View style={styles.lockChip}>
+                        <Icon name="lock" size={11} color={colors.white} />
+                      </View>
+                  )}
                 </View>
                 <Txt variant="small" align="center" numberOfLines={2} color={courseDone ? colors.ink : colors.subtle} style={{ fontSize: 11 }}>
-                  {courseDone ? course.badge.name : 'Course badge'}
+                  {course.badge.name}
                 </Txt>
               </View>
             </View>
@@ -233,13 +243,26 @@ const styles = StyleSheet.create({
   gameRow: { flexDirection: 'row', gap: 10 },
   gameCard: { flex: 1, padding: 14, borderRadius: radii.lg, gap: 6 },
   gameHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  badgeRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
+  badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   badgeCell: { width: 62, alignItems: 'center', gap: 6 },
   badgeTile: {
     width: 60,
     height: 60,
     borderRadius: 20,
     backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lockChip: {
+    position: 'absolute',
+    right: -3,
+    bottom: -3,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: colors.charcoal,
+    borderWidth: 2,
+    borderColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },

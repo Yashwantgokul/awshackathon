@@ -52,7 +52,7 @@ export default function HomeScreen() {
               {t('readyToLearn')}
             </Txt>
           </View>
-          <CircleButton icon="bell" label="Notification settings" onPress={() => router.push('/settings')} dot />
+          <CircleButton icon="settings" label="Settings" onPress={() => router.push('/settings')} />
         </View>
 
         <StreakStrip

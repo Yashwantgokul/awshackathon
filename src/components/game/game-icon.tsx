@@ -32,8 +32,6 @@ export const StatIcon = memo(function StatIcon({ name, size = 24 }: { name: Stat
   return <SvgXml xml={statSvgs[name]} width={size} height={size} />;
 });
 
-const LOCKED_TINT = '#CFCEC9';
-
 type ArtProps = { size: number; locked?: boolean; style?: StyleProp<ViewStyle> };
 
 function Pixel({ source, size, locked, style }: ArtProps & { source: number }) {
@@ -41,9 +39,9 @@ function Pixel({ source, size, locked, style }: ArtProps & { source: number }) {
     <View style={[{ width: size, height: size }, style]}>
       <Image
         source={source}
-        style={{ width: size, height: size, opacity: locked ? 0.9 : 1 }}
+        // Locked art stays recognisable, just faded, so students can see what they're working towards.
+        style={{ width: size, height: size, opacity: locked ? 0.32 : 1 }}
         contentFit="contain"
-        tintColor={locked ? LOCKED_TINT : undefined}
       />
     </View>
   );
