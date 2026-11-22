@@ -1,0 +1,210 @@
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+
+import { achievements as allAchievements } from '@/data/achievements';
+import { defaultSettings, mockActivity, mockProfile, mockProgress } from '@/data/user';
+import { labSessionService, progressService } from '@/services';
+import { findLessonContext } from '@/services/mock/courseService';
+import type { FileSystem, LabSession } from '@/types/lab';
+import type {
+  ActivityItem,
+  AppSettings,
+  LanguageCode,
+  LessonReward,
+  UserProfile,
+} from '@/types/user';
+
+/**
+ * Client-side app state. Lives for the app session only: there is no backend
+ * yet, and a real build would hydrate this from the progress API.
+ */
+interface AppState {
+  onboarded: boolean;
+  language: LanguageCode;
+  profile: UserProfile;
+  xp: number;
+  streak: number;
+  completed: string[];
+  unlocked: string[];
+  quizScores: Record<string, number>;
+  /** Minutes learned over the last seven days; the last entry is today. */
+  weeklyMinutes: number[];
+  activity: ActivityItem[];
+  settings: AppSettings;
+  labOpened: boolean;
+  lab: LabSession;
+  lastReward: LessonReward | null;
+}
+
+const idleLab = (): LabSession => ({
+  status: 'idle',
+  startedAt: null,
+  lessonId: null,
+  fs: labSessionService.createWorkspace(),
+  cwd: '/home/student',
+});
+
+const initialState: AppState = {
+  onboarded: false,
+  language: 'en',
+  profile: mockProfile,
+  xp: mockProgress.xp,
+  streak: mockProgress.streak,
+  completed: mockProgress.completedLessons,
+  unlocked: mockProgress.unlockedAchievements,
+  quizScores: mockProgress.quizScores,
+  weeklyMinutes: mockProgress.weeklyMinutes,
+  activity: mockActivity,
+  settings: defaultSettings,
+  labOpened: false,
+  lab: idleLab(),
+  lastReward: null,
+};
+
+let activityId = 100;
+const activity = (kind: ActivityItem['kind'], title: string, detail: string): ActivityItem => ({
+  id: `act-${(activityId += 1)}`,
+  kind,
+  title,
+  detail,
+  at: Date.now(),
+});
+
+/** Returns state with any newly earned badges unlocked and logged. */
+function withAchievements(state: AppState): { state: AppState; fresh: string[] } {
+  const earned = progressService.earnedAchievements({
+    completed: new Set(state.completed),
+    streak: state.streak,
+    labOpened: state.labOpened,
+    perfectQuiz: Object.values(state.quizScores).some((s) => s === 100),
+  });
+  const fresh = earned.filter((id) => !state.unlocked.includes(id));
+  if (!fresh.length) return { state, fresh };
+  const logs = fresh.map((id) => {
+    const badge = allAchievements.find((a) => a.id === id);
+    return activity('achievement', badge?.title ?? id, 'Achievement unlocked');
+  });
+  return {
+    state: { ...state, unlocked: [...state.unlocked, ...fresh], activity: [...logs, ...state.activity] },
+    fresh,
+  };
+}
+
+interface Actions {
+  completeOnboarding: () => void;
+  setLanguage: (code: LanguageCode) => void;
+  updateProfile: (patch: Partial<UserProfile>) => void;
+  updateSettings: (patch: Partial<AppSettings>) => void;
+  completeLesson: (lessonId: string, xp: number, score?: number) => LessonReward;
+  startLab: (lessonId: string | null) => void;
+  endLab: () => void;
+  setLabFs: (fs: FileSystem) => void;
+  setLabCwd: (cwd: string) => void;
+  resetDemo: () => void;
+}
+
+const StoreContext = createContext<{ state: AppState; actions: Actions } | null>(null);
+
+export function AppStoreProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<AppState>(initialState);
+  // Mirror of the latest state so actions can return computed results.
+  const ref = useRef(state);
+
+  const commit = useCallback((next: AppState) => {
+    ref.current = next;
+    setState(next);
+  }, []);
+  const patch = useCallback(
+    (fn: (s: AppState) => AppState) => commit(fn(ref.current)),
+    [commit],
+  );
+
+  const actions = useMemo<Actions>(
+    () => ({
+      completeOnboarding: () => patch((s) => ({ ...s, onboarded: true })),
+      setLanguage: (language) => patch((s) => ({ ...s, language })),
+      updateProfile: (p) => patch((s) => ({ ...s, profile: { ...s.profile, ...p } })),
+      updateSettings: (p) => patch((s) => ({ ...s, settings: { ...s.settings, ...p } })),
+      completeLesson: (lessonId, xp, score) => {
+        const s = ref.current;
+        const repeat = s.completed.includes(lessonId);
+        const earnedXp = repeat ? 10 : xp;
+        const ctx = findLessonContext(lessonId);
+        const before = progressService.levelFor(s.xp);
+        const after = progressService.levelFor(s.xp + earnedXp);
+        const weekly = [...s.weeklyMinutes];
+        weekly[weekly.length - 1] += ctx?.summary.minutes ?? 5;
+        const detail =
+          score !== undefined
+            ? `Quiz · ${score}% · +${earnedXp} XP`
+            : `Lesson completed · +${earnedXp} XP`;
+        const base: AppState = {
+          ...s,
+          xp: s.xp + earnedXp,
+          completed: repeat ? s.completed : [...s.completed, lessonId],
+          quizScores:
+            score !== undefined
+              ? { ...s.quizScores, [lessonId]: Math.max(score, s.quizScores[lessonId] ?? 0) }
+              : s.quizScores,
+          weeklyMinutes: weekly,
+          activity: [
+            activity(score !== undefined ? 'quiz' : 'lesson', ctx?.summary.title ?? 'Lesson', detail),
+            ...s.activity,
+          ],
+        };
+        const { state: next, fresh } = withAchievements(base);
+        const reward: LessonReward = {
+          lessonId,
+          xp: earnedXp,
+          score: score ?? null,
+          newAchievements: fresh,
+          levelUp: after.index > before.index ? after.name : null,
+        };
+        commit({ ...next, lastReward: reward });
+        return reward;
+      },
+      startLab: (lessonId) =>
+        patch((s) => {
+          const opening = s.lab.status === 'idle';
+          const lab: LabSession = {
+            ...s.lab,
+            status: 'ready',
+            lessonId: lessonId ?? s.lab.lessonId,
+            startedAt: opening ? Date.now() : s.lab.startedAt,
+          };
+          const logged = opening
+            ? [activity('lab', 'Virtual computer', 'Workspace session started'), ...s.activity]
+            : s.activity;
+          return withAchievements({ ...s, lab, labOpened: true, activity: logged }).state;
+        }),
+      endLab: () => patch((s) => ({ ...s, lab: idleLab() })),
+      setLabFs: (fs) => patch((s) => ({ ...s, lab: { ...s.lab, fs } })),
+      setLabCwd: (cwd) => patch((s) => ({ ...s, lab: { ...s.lab, cwd } })),
+      resetDemo: () => commit({ ...initialState, onboarded: true, lab: idleLab() }),
+    }),
+    [commit, patch],
+  );
+
+  const value = useMemo(() => ({ state, actions }), [state, actions]);
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useAppStore() {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error('useAppStore must be used inside AppStoreProvider');
+  return ctx;
+}
+
+/** Convenience selectors used across screens. */
+export function useProgress() {
+  const { state } = useAppStore();
+  return useMemo(() => {
+    const completed = new Set(state.completed);
+    return {
+      completed,
+      xp: state.xp,
+      streak: state.streak,
+      level: progressService.levelFor(state.xp),
+      levelRatio: progressService.levelProgress(state.xp),
+    };
+  }, [state.completed, state.xp, state.streak]);
+}

@@ -1,0 +1,170 @@
+import { useRef, useState, type ComponentRef } from 'react';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+
+import { Icon } from '@/components/common/icon';
+import { Txt } from '@/components/common/txt';
+import { labSessionService } from '@/services';
+import { displayPath } from '@/services/mock/labService';
+import { colors, space } from '@/theme/tokens';
+import type { FileSystem, TerminalLine } from '@/types/lab';
+
+type Props = {
+  fs: FileSystem;
+  cwd: string;
+  onFs: (fs: FileSystem) => void;
+  onCwd: (cwd: string) => void;
+  suggestions: string[];
+};
+
+let lineId = 0;
+const welcome = (): TerminalLine[] => [
+  { id: (lineId += 1), kind: 'system', text: 'EduCloud practice terminal · simulated, safe to experiment' },
+  { id: (lineId += 1), kind: 'system', text: 'Type help to see the commands you can use.' },
+];
+
+/** Simulated shell: commands are interpreted in memory and never reach a real system. */
+export function TerminalView({ fs, cwd, onFs, onCwd, suggestions }: Props) {
+  const [lines, setLines] = useState<TerminalLine[]>(welcome);
+  const [input, setInput] = useState('');
+  const [history, setHistory] = useState<string[]>([]);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+
+  const run = (raw: string) => {
+    const command = raw.trim();
+    const echo: TerminalLine = { id: (lineId += 1), kind: 'input', text: command, cwd };
+    const result = labSessionService.runCommand(command, fs, cwd);
+    if (command) setHistory((h) => [command, ...h].slice(0, 20));
+    setLines((prev) =>
+      result.clear
+        ? []
+        : [...prev, echo, ...result.lines.map((l) => ({ id: (lineId += 1), ...l }))],
+    );
+    if (result.fs !== fs) onFs(result.fs);
+    if (result.cwd !== cwd) onCwd(result.cwd);
+    setInput('');
+    requestAnimationFrame(() => scroll.current?.scrollToEnd({ animated: true }));
+  };
+
+  const prompt = (path: string) => `student@educloud:${displayPath(path)}$`;
+
+  return (
+    <View style={styles.root}>
+      <ScrollView
+        ref={scroll}
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.output}
+        onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}
+        keyboardShouldPersistTaps="handled">
+        <Pressable onPress={() => field.current?.focus()} accessible={false}>
+          {lines.map((line) =>
+            line.kind === 'input' ? (
+              <Txt key={line.id} variant="mono" color={colors.lavender} selectable>
+                {prompt(line.cwd ?? cwd)} <Txt variant="mono" color={colors.white}>{line.text}</Txt>
+              </Txt>
+            ) : (
+              <Txt
+                key={line.id}
+                variant="mono"
+                selectable
+                color={line.kind === 'error' ? '#FF8A7F' : line.kind === 'system' ? colors.subtle : '#E7E6EE'}>
+                {line.text}
+              </Txt>
+            ),
+          )}
+        </Pressable>
+      </ScrollView>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="always"
+        contentContainerStyle={styles.chips}>
+        {history[0] && (
+          <Pressable accessibilityRole="button" accessibilityLabel="Repeat last command" onPress={() => setInput(history[0])} style={styles.chip}>
+            <Icon name="refresh" size={13} color={colors.white} />
+          </Pressable>
+        )}
+        {suggestions.map((s) => (
+          <Pressable key={s} accessibilityRole="button" onPress={() => setInput(s)} style={styles.chip}>
+            <Txt variant="mono" color={colors.white} style={{ fontSize: 12 }}>
+              {s}
+            </Txt>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      <View style={styles.inputRow}>
+        <Txt variant="mono" color={colors.lavender} style={{ fontSize: 12 }} numberOfLines={1}>
+          {displayPath(cwd)} $
+        </Txt>
+        <TextInput
+          ref={field}
+          value={input}
+          onChangeText={setInput}
+          onSubmitEditing={() => run(input)}
+          placeholder="type a command"
+          placeholderTextColor={colors.subtle}
+          autoCapitalize="none"
+          autoCorrect={false}
+          spellCheck={false}
+          returnKeyType="send"
+          blurOnSubmit={false}
+          style={styles.input}
+          accessibilityLabel="Terminal command"
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Run command"
+          onPress={() => run(input)}
+          style={[styles.run, !input.trim() && { opacity: 0.5 }]}>
+          <Txt variant="label" style={{ fontSize: 12.5 }}>
+            Run
+          </Txt>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.night },
+  output: { padding: 14, gap: 2, flexGrow: 1 },
+  chips: { gap: 6, paddingHorizontal: 10, paddingVertical: 8 },
+  chip: {
+    height: 32,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    backgroundColor: colors.slate,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingLeft: 14,
+    paddingRight: 6,
+    marginHorizontal: 10,
+    marginBottom: space.sm,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: colors.graphite,
+  },
+  input: {
+    flex: 1,
+    height: '100%',
+    color: colors.white,
+    fontSize: 14,
+    fontFamily: 'Menlo',
+    outlineWidth: 0,
+  },
+  run: {
+    height: 38,
+    paddingHorizontal: 16,
+    borderRadius: 19,
+    backgroundColor: colors.orange,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

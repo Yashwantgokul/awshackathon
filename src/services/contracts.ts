@@ -1,0 +1,44 @@
+/**
+ * Service contracts. Screens depend on these interfaces only, so the mock
+ * implementations in ./mock can later be swapped for AWS-backed clients
+ * (API Gateway + Lambda + DynamoDB, EC2 lab sessions) without touching UI.
+ */
+import type { Course } from '@/types/course';
+import type {
+  CommandResult,
+  FileSystem,
+  LabTask,
+  LaunchStage,
+  LaunchStageId,
+  VerifyResult,
+} from '@/types/lab';
+import type { Lesson, Quiz } from '@/types/lesson';
+
+export interface CourseService {
+  listCourses(): Promise<Course[]>;
+  getCourse(id: string): Promise<Course | null>;
+  getLesson(id: string): Promise<Lesson | null>;
+  getQuiz(id: string): Promise<Quiz | null>;
+}
+
+export interface LaunchOptions {
+  onStage: (stage: LaunchStageId) => void;
+  /** Development switch: reject partway through to exercise the error UI. */
+  simulateFailure?: boolean;
+}
+
+export interface LaunchHandle {
+  /** Resolves when the workspace is ready; rejects on failure. */
+  done: Promise<void>;
+  cancel: () => void;
+}
+
+export interface LabSessionService {
+  readonly stages: LaunchStage[];
+  readonly sessionMinutes: number;
+  readonly isSimulated: boolean;
+  createWorkspace(): FileSystem;
+  launch(options: LaunchOptions): LaunchHandle;
+  verifyTask(task: LabTask, fs: FileSystem): Promise<VerifyResult>;
+  runCommand(input: string, fs: FileSystem, cwd: string): CommandResult;
+}

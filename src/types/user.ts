@@ -1,0 +1,58 @@
+import type { AvatarConfig } from '@/avatar/render';
+import type { StickerName } from '@/components/common/sticker';
+import type { Tone } from '@/theme/tokens';
+
+export type LanguageCode = 'en' | 'ta';
+
+export interface UserProfile {
+  name: string;
+  school: string;
+  grade: string;
+  joined: string;
+  avatar: AvatarConfig;
+  bio: string;
+}
+
+export interface Achievement {
+  id: string;
+  title: string;
+  description: string;
+  sticker: StickerName;
+  tone: Tone;
+}
+
+export type ActivityKind = 'lesson' | 'achievement' | 'lab' | 'quiz';
+
+export interface ActivityItem {
+  id: string;
+  kind: ActivityKind;
+  title: string;
+  detail: string;
+  at: number;
+}
+
+export interface Level {
+  name: string;
+  index: number;
+  min: number;
+  next: number | null;
+}
+
+export interface AppSettings {
+  reminders: boolean;
+  achievementAlerts: boolean;
+  weeklySummary: boolean;
+  largeText: boolean;
+  reduceMotion: boolean;
+  /** Developer switch: make the next lab launch fail so the error UI can be reviewed. */
+  simulateLabFailure: boolean;
+}
+
+/** Outcome handed to the completion screen after a lesson is finished. */
+export interface LessonReward {
+  lessonId: string;
+  xp: number;
+  score: number | null;
+  newAchievements: string[];
+  levelUp: string | null;
+}
