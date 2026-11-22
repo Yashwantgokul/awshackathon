@@ -13,6 +13,7 @@ import {
   QuickActions,
   StreakStrip,
 } from '@/components/dashboard/sections';
+import { HuntCard } from '@/components/hunt/hunt-card';
 import { RcaArenaCard } from '@/components/rca/arena-card';
 import { courses } from '@/data/courses';
 import { useT } from '@/i18n/strings';
@@ -75,6 +76,7 @@ export default function HomeScreen() {
         )}
 
         <RcaArenaCard />
+        <HuntCard />
 
         <View style={styles.section}>
           <SectionHeader title={t('quickActions')} />

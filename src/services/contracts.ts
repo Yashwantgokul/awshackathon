@@ -12,8 +12,20 @@ import type {
   LaunchStageId,
   VerifyResult,
 } from '@/types/lab';
+import type { HuntCommandResult, HuntLevel, HuntSession } from '@/types/hunt';
 import type { Lesson, Quiz } from '@/types/lesson';
 import type { RcaCase, RcaResult, RcaRival, RcaSubmission } from '@/types/rca';
+
+/**
+ * Kurinji Key Hunt. Sessions hide the file system and keys from the screens,
+ * so a real per-student Linux container can implement this later.
+ */
+export interface HuntService {
+  listLevels(): Promise<HuntLevel[]>;
+  openLevel(levelId: string, studentKey: string): Promise<HuntSession>;
+  runCommand(sessionId: string, input: string, hintsUsed: number): Promise<HuntCommandResult>;
+  closeLevel(sessionId: string): Promise<void>;
+}
 
 /** Competitive RCA rounds. Grading belongs on the server once the backend exists. */
 export interface RcaService {

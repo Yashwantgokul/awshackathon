@@ -6,6 +6,7 @@ import { RCA_START_RATING } from '@/data/rca-tiers';
 import { defaultSettings, mockActivity, mockProfile, mockProgress } from '@/data/user';
 import { labSessionService, progressService } from '@/services';
 import { findLessonContext, flatLessons } from '@/services/mock/courseService';
+import type { HuntClear, HuntProgress } from '@/types/hunt';
 import type { FileSystem, LabSession } from '@/types/lab';
 import type { RcaProgress, RcaResult } from '@/types/rca';
 import type {
@@ -43,6 +44,8 @@ interface AppState {
   inventory: Record<ShopItemId, number>;
   /** Competitive RCA rating and finished ranked rounds. */
   rca: RcaProgress;
+  /** Kurinji Key Hunt progress. */
+  hunt: HuntProgress;
   lab: LabSession;
   lastReward: LessonReward | null;
 }
@@ -74,6 +77,7 @@ const initialState: AppState = {
   claimedQuests: [],
   inventory: { freeze: 1, boost: 0, frame: 0 },
   rca: { rating: RCA_START_RATING, played: {} },
+  hunt: { studentKey: Math.random().toString(36).slice(2, 12), cleared: {} },
   lab: idleLab(),
   lastReward: null,
 };
@@ -127,6 +131,8 @@ interface Actions {
   buy: (id: ShopItemId) => boolean;
   /** Saves a ranked RCA round once. Practice replays change nothing. */
   recordRcaResult: (result: RcaResult) => void;
+  /** Saves a cleared Key Hunt room once. Replays change nothing. */
+  completeHuntLevel: (clear: HuntClear) => void;
 }
 
 const StoreContext = createContext<{ state: AppState; actions: Actions } | null>(null);
@@ -236,6 +242,24 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setLabFs: (fs) => patch((s) => ({ ...s, lab: { ...s.lab, fs } })),
       setLabCwd: (cwd) => patch((s) => ({ ...s, lab: { ...s.lab, cwd } })),
       resetDemo: () => commit({ ...initialState, onboarded: true, lab: idleLab() }),
+      completeHuntLevel: (c) =>
+        patch((s) => {
+          if (s.hunt.cleared[c.levelId]) return s;
+          const weekly = [...s.weeklyMinutes];
+          const firstToday = weekly[weekly.length - 1] === 0;
+          weekly[weekly.length - 1] += c.minutes;
+          const next: AppState = {
+            ...s,
+            hunt: { ...s.hunt, cleared: { ...s.hunt.cleared, [c.levelId]: { xp: c.xp, hintsUsed: c.hintsUsed } } },
+            xp: s.xp + c.xp,
+            coins: s.coins + c.coins,
+            streak: firstToday ? s.streak + 1 : s.streak,
+            weeklyMinutes: weekly,
+            today: { ...s.today, xp: s.today.xp + c.xp, practice: s.today.practice + 1 },
+            activity: [activity('lab', `Key Hunt: ${c.room}`, `Room cleared · +${c.xp} XP`), ...s.activity],
+          };
+          return withAchievements(next).state;
+        }),
       recordRcaResult: (r) =>
         patch((s) => {
           if (!r.ranked || s.rca.played[r.caseId]) return s;

@@ -1,5 +1,6 @@
-import type { CourseService, LabSessionService, RcaService } from './contracts';
+import type { CourseService, HuntService, LabSessionService, RcaService } from './contracts';
 import { mockCourseService } from './mock/courseService';
+import { mockHuntService } from './mock/huntService';
 import { mockLabService } from './mock/labService';
 import { mockRcaService } from './mock/rcaService';
 
@@ -10,5 +11,6 @@ import { mockRcaService } from './mock/rcaService';
 export const courseService: CourseService = mockCourseService;
 export const labSessionService: LabSessionService = mockLabService;
 export const rcaService: RcaService = mockRcaService;
+export const huntService: HuntService = mockHuntService;
 
 export * as progressService from './mock/progressService';
