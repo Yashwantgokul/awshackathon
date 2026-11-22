@@ -54,7 +54,9 @@ export default function ProfileScreen() {
             onPress={() => router.push('/profile-edit')}
             style={styles.identity}>
             <View>
-              <Avatar name={profile.name} avatar={profile.avatar} size={76} />
+              <View style={state.inventory.frame ? styles.goldFrame : undefined}>
+                <Avatar name={profile.name} avatar={profile.avatar} size={76} />
+              </View>
               <View style={styles.editBadge}>
                 <Icon name="edit" size={13} color={colors.ink} strokeWidth={2.2} />
               </View>
@@ -105,8 +107,8 @@ export default function ProfileScreen() {
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${coins} coins. View achievements`}
-            onPress={() => router.push('/achievements')}
+            accessibilityLabel={`${coins} coins. Open the shop`}
+            onPress={() => router.push('/shop')}
             style={styles.wallet}>
             <Coin size={22} />
             <Txt variant="label" color={colors.white}>
@@ -115,6 +117,11 @@ export default function ProfileScreen() {
             <Txt variant="small" color={colors.subtle} style={{ marginLeft: 'auto' }}>
               {rank.next ? `${rank.next - xp} XP to ${nextRank}` : 'Top rank'}
             </Txt>
+            <View style={styles.shopChip}>
+              <Txt variant="label" style={{ fontSize: 12 }}>
+                Shop
+              </Txt>
+            </View>
           </Pressable>
         </View>
 
@@ -222,6 +229,8 @@ const styles = StyleSheet.create({
   },
   stat: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: 10 },
   statArt: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
+  shopChip: { height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: colors.yellow, justifyContent: 'center' },
+  goldFrame: { padding: 3, borderRadius: 44, backgroundColor: '#F2C14E' },
   wallet: {
     flexDirection: 'row',
     alignItems: 'center',

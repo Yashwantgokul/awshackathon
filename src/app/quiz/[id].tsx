@@ -9,6 +9,7 @@ import { Icon } from '@/components/common/icon';
 import { ProgressBar, ProgressRing } from '@/components/common/progress';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
+import { Nila } from '@/components/companion/nila';
 import { useResource } from '@/hooks/use-resource';
 import { courseService } from '@/services';
 import { buildLesson } from '@/services/mock/courseService';
@@ -86,6 +87,7 @@ export default function QuizScreen() {
         }>
         <ScreenHeader icon="close" />
         <View style={styles.result}>
+          <Nila size={96} mood={score === 100 ? 'cheer' : passed ? 'happy' : 'sad'} />
           <ProgressRing size={168} ratio={correct / total} stroke={10} color={passed ? colors.orange : colors.lavender} track={colors.surface}>
             <Txt variant="display" style={{ fontSize: 42, lineHeight: 46 }}>
               {score}%
@@ -192,14 +194,17 @@ export default function QuizScreen() {
         </View>
 
         {phase === 'feedback' && (
-          <View style={[styles.feedback, { backgroundColor: isCorrect ? colors.greenSoft : colors.peach }]}>
-            <View style={styles.feedbackHead}>
-              <Icon name={isCorrect ? 'sparkle' : 'info'} size={18} color={isCorrect ? colors.green : colors.orangeDeep} />
-              <Txt variant="title" color={isCorrect ? colors.green : colors.orangeDeep}>
-                {isCorrect ? 'Correct!' : 'Not quite'}
-              </Txt>
+          <View style={[styles.feedback, styles.feedbackRow, { backgroundColor: isCorrect ? colors.greenSoft : colors.peach }]}>
+            <Nila size={72} mood={isCorrect ? 'cheer' : 'thinking'} />
+            <View style={{ flex: 1, gap: 6 }}>
+              <View style={styles.feedbackHead}>
+                <Icon name={isCorrect ? 'sparkle' : 'info'} size={18} color={isCorrect ? colors.green : colors.orangeDeep} />
+                <Txt variant="title" color={isCorrect ? colors.green : colors.orangeDeep}>
+                  {isCorrect ? 'Correct!' : 'Not quite'}
+                </Txt>
+              </View>
+              <Txt variant="body">{question.explanation}</Txt>
             </View>
-            <Txt variant="body">{question.explanation}</Txt>
           </View>
         )}
       </ScrollView>
@@ -223,6 +228,7 @@ const styles = StyleSheet.create({
   },
   letter: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   feedback: { padding: 16, borderRadius: radii.lg, gap: 6 },
+  feedbackRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, paddingLeft: 6 },
   feedbackHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   result: { alignItems: 'center', gap: space.lg, paddingHorizontal: space.gutter, paddingTop: space.xl },
   breakdown: { alignSelf: 'stretch', gap: 8, padding: 14, borderRadius: radii.lg, backgroundColor: colors.surface },

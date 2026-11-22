@@ -1,52 +1,83 @@
 # EduCloud: next steps
 
-Ideas we agreed are worth doing next, roughly in priority order.
+## Done
 
-## 1. A learning companion
+- **Nila, the learning companion.** Every lesson section is a conversation: the student's own avatar asks the question ("What is a folder used for?") and Nila answers. Her line types out while her mouth moves; she blinks, bobs and changes mood (happy, thinking, wow, cheer, sad). She also reacts to quiz answers and results, and greets students in the shop.
+  - She is drawn with the same avatar engine as students, so talking is just a swap between mouth shapes. No video or 3D.
+  - Each section's question lives in `src/data/companion.ts`.
+- **Daily quests.** Three goals a day (finish 2 lessons, earn 80 XP, pass a lab or quiz). Each pays coins when claimed, plus a quest chest for clearing all three.
+- **Coin shop.** Sells a streak freeze, Double XP (doubles the next lesson's XP) and a gold avatar frame.
+- **Badges, ranks and game art.** Five ranks, chapter and golden course badges, 13 achievements, a learning heatmap and the avatar builder.
 
-Lessons work, but the reading screens ("Why structure matters" and similar) feel plain next to the rewards and achievement screens. One character should stay with the student through every lesson.
+## Companion: what's next
 
-- **Who:** the student's own avatar or one fixed mascot, a flat 2D character drawn in the same style as the profile avatars. No 3D.
-- **Where:**
-  - It sits at the bottom or side of each lesson step in a speech bubble: "Hey, I'll show you how folders work", "Try this one yourself", "Nice, that's the tricky part done."
-  - It reacts in quizzes (cheers on a right answer, gives a hint on a wrong one) and in the lab ("Type `mkdir` and press Run").
-  - It reappears on the reward screen.
-- **Moods:** about 4–6 poses (happy, thinking, pointing, cheering, curious). Swapping images is enough; no animation rig is needed.
-- **Data:** each lesson step gets an optional `companion: { mood, line }` field. Steps without one fall back to a generic line.
-- **Later:** the companion can be voiced in Tamil and English, and can drive daily quest prompts.
+- **Voice:** Nila reads her lines aloud in English and Tamil (expo-speech), with her mouth synced to the audio.
+- **More reactions:** she cheers when a lab task passes, gives a hint after two wrong terminal commands, and celebrates on the reward screen.
+- **Check-in questions:** a quick "Which one is a folder?" tap-to-answer inside reading sections, so lessons feel interactive between screens.
+- **Outfits:** sell outfits for Nila in the shop, a cosmetic coin sink.
 
-## 2. More game loops
+## More game loops
 
-- **Daily quests:** three small goals a day ("finish 1 lab", "earn 50 XP") that pay out coins.
-- **Coin shop:** spend coins on avatar items, profile banners or a streak freeze.
-- **Streak freeze and calendar:** save one missed day, with a week view of lit flames.
-- **Cheat sheets:** unlock a command reference card after each course (for example, Linux commands).
-- **Leaderboard:** weekly XP ranking for a class or school.
-- **More stickers:** extend the sticker set across empty states and celebrations.
+- **Real day rollover:** quests and the streak reset at midnight, and a streak freeze is used up automatically on a missed day (this needs persistent storage).
+- **Leagues:** weekly XP leagues per class or school (Bronze to Diamond), with promotion and demotion.
+- **Cheat sheets:** unlock a command reference card after each course.
+- **Friend quests:** pair two students on a shared goal.
+- **Seasonal events:** limited-time badges, e.g. "Cyber Safety Week".
 
-## 3. Big idea: a gamified system design lab (premium)
+## Big idea: a gamified system design lab (premium)
 
-Coding already has many gamified platforms. Core computer science (system design, ops, DSA, databases) does not. Most "system design" learning is still quizzes and diagrams.
+Coding already has many gamified platforms. Core computer science (system design, ops, DSA, databases) does not. Most system design learning is still diagrams and quizzes, so students memorise answers instead of seeing consequences.
 
-**The idea:** students make real design decisions, and the platform builds and load-tests them so they see the consequences in real metrics.
+**The idea:** students make real design decisions, the platform builds and load-tests them in the cloud, and students learn from the measured results.
 
-- **Example:** a student picks a database and chooses whether to add an index. The platform deploys that setup in the cloud, runs a **k6** load test against it, and shows real p50/p95 latency, throughput, error rate and cost.
-- They can then change one decision (add the index, add a cache, switch SQL to NoSQL, add a replica, add a queue) and compare runs side by side. Each decision is scored against its measured impact.
-- **Why it's strong:** students learn from evidence, not memorised answers. Nothing else in the market does this well, and it maps directly onto our AWS virtual-lab backend.
-- **Possible shape:**
-  - **Scenario:** a brief such as "URL shortener, 2k req/s, read-heavy", with a budget.
-  - **Builder:** pick components from a palette (load balancer, app tier, DB type, index, cache, queue, CDN).
-  - **Provisioning:** templated infrastructure (ECS/EC2 plus RDS/DynamoDB/ElastiCache) brought up per attempt, then torn down automatically.
-  - **Evaluation:** k6 scripts per scenario, with results stored and charted.
-  - **Feedback:** compares each decision with the measured impact, gives XP and badges for hitting the SLO under budget, and runs a leaderboard by cost-efficiency.
-- **Business model:** cloud cost per run is real, so this is the premium tier. Free users get a set number of runs a month, or run against cached results of common designs.
-- **Risks to plan for:**
-  - Cost control: hard timeouts, small instance sizes and run quotas.
-  - Abuse: sandboxed accounts with no outbound traffic except the test.
-  - Provisioning time: pre-warmed pools.
+### How a run works
 
-## 4. Platform work
+1. **Scenario:** a brief with traffic and a budget, e.g. "URL shortener: 2,000 requests/s, 95% reads, p95 under 150 ms, ₹X per hour."
+2. **Design:** the student picks components from a palette: load balancer, app instance count, database (Postgres, DynamoDB), indexes, cache (Redis), queue, CDN, read replica.
+3. **Deploy:** the platform turns the design into templated infrastructure (CDK/Terraform modules) and brings it up in an isolated sandbox account.
+4. **Load test:** a k6 script for the scenario ramps traffic and records p50/p95/p99 latency, throughput, error rate, CPU, DB load and estimated cost.
+5. **Score and explain:** the run is compared with the target, and each decision is linked to its effect ("Adding the index on `short_code` cut p95 from 840 ms to 38 ms"). Students earn XP and badges for meeting the target under budget.
+6. **Iterate:** change one decision, run again and compare runs side by side. Learning comes from the difference.
 
-- Real AWS backend: Lambda, API Gateway, DynamoDB, and EC2/Docker workspaces for the virtual lab.
-- Persistent progress (local storage now, the backend later).
-- Test on the iOS Simulator and real Android phones, then ship a development build with EAS.
+### MVP scope
+
+- Three scenarios: URL shortener (indexes and caching), news feed (read replicas and caching), order queue (async processing).
+- Fixed, pre-built component modules; no free-form infrastructure.
+- Results page: latency chart, cost per hour, decision-by-decision explanation, and a "what would a senior engineer change?" hint.
+
+### Architecture sketch
+
+- **Orchestrator:** Step Functions or SQS workers that deploy, run k6, collect metrics and tear down.
+- **Sandboxes:** short-lived accounts or VPCs with hard limits, no internet egress except the load generator, and automatic teardown after N minutes.
+- **Load generator:** k6 in a Fargate task; results go to S3 and summaries to DynamoDB.
+- **Speed:** pre-warmed pools of common setups, plus cached results for designs other students have already run.
+
+### Business model
+
+- Every run has a real cloud cost, so this is the **premium tier**. Free students get a few runs a month or replay cached results; premium students and colleges get more runs, custom scenarios and instructor dashboards.
+- B2B angle: colleges and bootcamps buy seats for system design courses.
+
+### Risks
+
+- Cost blowouts: hard quotas, instance size caps and budget alarms.
+- Abuse: sandboxes can't reach the internet, and run time is capped.
+- Slow feedback: pre-warming, small instance sizes and short ramp profiles.
+- Fair scoring: fixed seeds and repeated runs to smooth out noise.
+
+## Platform work
+
+- **Backend on AWS:**
+  - API Gateway and Lambda for courses, progress, quests and the shop.
+  - DynamoDB, with tables for user progress, inventory and activity.
+  - Cognito for sign-in (phone number or school code).
+- **Virtual lab for real:**
+  - EC2 or Fargate containers per session running a real Linux shell over WebSocket.
+  - The task checker runs inside the container.
+  - Sessions are torn down when idle.
+- **Persistence and offline:**
+  - Cache progress on the device and sync when back online.
+  - Lessons downloadable for low-connectivity areas.
+- **Builds:** EAS development builds, then TestFlight and Play internal testing; OTA updates with `eas update`.
+- **Localisation:** full Tamil content, then Hindi; right now only the UI chrome is translated.
+- **Analytics:** lesson drop-off, quest completion and time to first lab, to tune difficulty and rewards.
+- **Teacher view:** class progress, assigning courses and seeing who is stuck.

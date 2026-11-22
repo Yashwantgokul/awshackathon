@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { achievements as allAchievements } from '@/data/achievements';
+import { dailyQuests, QUEST_CHEST, shopItems, type ShopItemId } from '@/data/quests';
 import { defaultSettings, mockActivity, mockProfile, mockProgress } from '@/data/user';
 import { labSessionService, progressService } from '@/services';
 import { findLessonContext, flatLessons } from '@/services/mock/courseService';
@@ -34,6 +35,10 @@ interface AppState {
   labOpened: boolean;
   /** True once the student has picked or built an avatar. */
   avatarSet: boolean;
+  /** Today's counters, used by daily quests. */
+  today: { lessons: number; xp: number; practice: number };
+  claimedQuests: string[];
+  inventory: Record<ShopItemId, number>;
   lab: LabSession;
   lastReward: LessonReward | null;
 }
@@ -61,6 +66,9 @@ const initialState: AppState = {
   settings: defaultSettings,
   labOpened: false,
   avatarSet: false,
+  today: { lessons: 0, xp: 0, practice: 0 },
+  claimedQuests: [],
+  inventory: { freeze: 1, boost: 0, frame: 0 },
   lab: idleLab(),
   lastReward: null,
 };
@@ -108,6 +116,10 @@ interface Actions {
   setLabFs: (fs: FileSystem) => void;
   setLabCwd: (cwd: string) => void;
   resetDemo: () => void;
+  /** Collects a finished quest's coins (or the chest, with id 'chest'). */
+  claimQuest: (id: string) => void;
+  /** Spends coins on a shop item. Returns false if it can't be bought. */
+  buy: (id: ShopItemId) => boolean;
 }
 
 const StoreContext = createContext<{ state: AppState; actions: Actions } | null>(null);
@@ -139,7 +151,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       completeLesson: (lessonId, xp, score) => {
         const s = ref.current;
         const repeat = s.completed.includes(lessonId);
-        const earnedXp = repeat ? 10 : xp;
+        const boosted = !repeat && s.inventory.boost > 0;
+        const earnedXp = repeat ? 10 : boosted ? xp * 2 : xp;
         const ctx = findLessonContext(lessonId);
         const before = progressService.levelFor(s.xp);
         const after = progressService.levelFor(s.xp + earnedXp);
@@ -170,6 +183,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
               ? { ...s.quizScores, [lessonId]: Math.max(score, s.quizScores[lessonId] ?? 0) }
               : s.quizScores,
           weeklyMinutes: weekly,
+          today: {
+            lessons: s.today.lessons + (repeat ? 0 : 1),
+            xp: s.today.xp + earnedXp,
+            practice: s.today.practice + (!repeat && (score !== undefined || ctx?.summary.kind === 'lab') ? 1 : 0),
+          },
+          inventory: boosted ? { ...s.inventory, boost: s.inventory.boost - 1 } : s.inventory,
           activity: [
             activity(score !== undefined ? 'quiz' : 'lesson', ctx?.summary.title ?? 'Lesson', detail),
             ...s.activity,
@@ -187,6 +206,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           moduleBadge: moduleDone,
           courseBadge: courseDone,
           rankUp: rankAfter.name !== rankBefore.name ? rankAfter.name : null,
+          boosted,
         };
         commit({ ...next, lastReward: reward });
         return reward;
@@ -209,6 +229,23 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setLabFs: (fs) => patch((s) => ({ ...s, lab: { ...s.lab, fs } })),
       setLabCwd: (cwd) => patch((s) => ({ ...s, lab: { ...s.lab, cwd } })),
       resetDemo: () => commit({ ...initialState, onboarded: true, lab: idleLab() }),
+      claimQuest: (id) =>
+        patch((s) => {
+          if (s.claimedQuests.includes(id)) return s;
+          const allDone = dailyQuests.every((q) => s.claimedQuests.includes(q.id));
+          const quest = dailyQuests.find((q) => q.id === id);
+          const reward = id === 'chest' ? (allDone ? QUEST_CHEST : 0) : quest && s.today[quest.metric] >= quest.goal ? quest.reward : 0;
+          if (!reward) return s;
+          const next = { ...s, coins: s.coins + reward, claimedQuests: [...s.claimedQuests, id] };
+          return withAchievements(next).state;
+        }),
+      buy: (id) => {
+        const s = ref.current;
+        const item = shopItems.find((i) => i.id === id);
+        if (!item || s.coins < item.price || s.inventory[id] >= item.max) return false;
+        commit({ ...s, coins: s.coins - item.price, inventory: { ...s.inventory, [id]: s.inventory[id] + 1 } });
+        return true;
+      },
     }),
     [commit, patch],
   );

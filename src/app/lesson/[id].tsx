@@ -7,6 +7,7 @@ import { Button, CircleButton } from '@/components/common/button';
 import { goBack, ScreenHeader } from '@/components/common/header';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
+import { LessonChat, splitSection } from '@/components/companion/lesson-chat';
 import { LessonBlockView } from '@/components/lessons/blocks';
 import { TaskCard } from '@/components/lessons/task-card';
 import { useResource } from '@/hooks/use-resource';
@@ -50,6 +51,7 @@ export default function LessonScreen() {
   const done = state.completed.includes(lesson.id);
   const moduleNo = (ctx?.course.modules.findIndex((m) => m.id === lesson.moduleId) ?? 0) + 1;
   const labRunning = state.lab.status === 'ready';
+  const chat = splitSection(section);
 
   const go = (next: number) => {
     setPage(next);
@@ -136,10 +138,11 @@ export default function LessonScreen() {
           </View>
         )}
 
-        <Txt variant="h2" style={{ fontSize: 21, lineHeight: 27 }}>
-          {section.heading}
+        <Txt variant="kicker" color={colors.muted}>
+          {section.heading.toUpperCase()}
         </Txt>
-        {section.blocks.map((block, i) => (
+        <LessonChat key={`${lesson.id}-${page}`} section={section} line={chat.line} />
+        {chat.blocks.map((block, i) => (
           <LessonBlockView key={`${page}-${i}`} block={block} />
         ))}
         {last && lesson.task && <TaskCard task={lesson.task} />}

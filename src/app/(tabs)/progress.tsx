@@ -10,6 +10,7 @@ import { Sticker } from '@/components/common/sticker';
 import { Txt } from '@/components/common/txt';
 import { AchievementBadge } from '@/components/progress/badge';
 import { LearningHeatmap } from '@/components/progress/heatmap';
+import { DailyQuests } from '@/components/game/quests';
 import { ActivityChart } from '@/components/progress/weekly-chart';
 import { achievements } from '@/data/achievements';
 import { courses } from '@/data/courses';
@@ -76,6 +77,8 @@ export default function ProgressScreen() {
           </View>
           <Sticker name="trophy" width={64} rotate={8} />
         </View>
+
+        <DailyQuests />
 
         <View style={styles.tiles}>
           {tiles.map((tile) => (

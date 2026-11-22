@@ -111,7 +111,7 @@ export default function CompleteScreen() {
               </View>
               <CountUp to={reward.xp} prefix="+" delay={350} style={{ fontSize: 26, lineHeight: 30 }} />
               <Txt variant="small" color={colors.muted}>
-                XP
+                {reward.boosted ? '2× XP boost!' : 'XP'}
               </Txt>
             </View>
             <View style={[styles.lootTile, { backgroundColor: colors.peach }]}>

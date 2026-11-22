@@ -64,4 +64,6 @@ export interface LessonReward {
   courseBadge: string | null;
   /** New rank name when this lesson crossed a rank threshold. */
   rankUp: string | null;
+  /** Double XP was spent on this lesson. */
+  boosted: boolean;
 }

@@ -20,6 +20,22 @@ This repository holds the mobile frontend, built with React Native, Expo and Typ
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/progress.png" width="200"> | <img src="docs/screenshots/heatmap.png" width="200"> | <img src="docs/screenshots/profile.png" width="200"> | <img src="docs/screenshots/achievements.png" width="200"> |
 
+### Learn with Nila
+
+Every lesson is a conversation. The student's own avatar asks the question, and **Nila**, EduCloud's learning companion, answers. Her line types out while her mouth moves; she blinks, bobs and changes expression. She also reacts to quiz answers. Diagrams, steps and tips follow her answer.
+
+| Student asks, Nila answers | Mid-sentence | Quiz reactions |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/lesson.png" width="200"> | <img src="docs/screenshots/lesson-typing.png" width="200"> | <img src="docs/screenshots/quiz-nila.png" width="200"> |
+
+### Daily quests and the coin shop
+
+Three quests a day pay out coins, with a bonus chest for clearing all of them. Coins buy streak freezes, Double XP boosts and a gold avatar frame.
+
+| Daily quests | Coin shop |
+| :---: | :---: |
+| <img src="docs/screenshots/quests.png" width="200"> | <img src="docs/screenshots/shop.png" width="200"> |
+
 ### Build your own avatar
 
 Students design a face that appears on their profile and across the app. Pick one of three art styles (Pop, Sketch or Doodle), then change every part one at a time: hair, eyes, brows, mouth, nose, ears, shirt, glasses, earrings and beard. Each part shows a live preview grid. You can also recolour skin, hair, glasses and clothing, pick a background, shuffle for a random look, or reset.
@@ -50,8 +66,9 @@ All of it works today on local data, with no backend.
 - **Avatar builder**: three art styles and ten customisable parts, each with a live preview grid, plus skin, hair and clothing colours, backgrounds, shuffle and reset. The avatar earns the Main Character achievement.
 - **Home dashboard**: streak, XP and level, a continue-learning card, quick actions, a daily challenge, picks for you and recent activity.
 - **Learn**: search, category filters and course cards with progress.
-- **Courses and lessons**: modules with completed, current and locked lessons, plus illustrated lessons with steps, tips and commands.
-- **Quizzes**: multiple choice with instant feedback, explanations and a final score.
+- **Courses and lessons**: modules with completed, current and locked lessons. Lessons are conversations: the student asks, and Nila, an animated companion, answers, followed by illustrations, steps, tips and commands.
+- **Quizzes**: multiple choice with instant feedback, explanations, Nila's reactions and a final score.
+- **Daily quests and shop**: three daily goals with coin rewards and a quest chest. Coins buy streak freezes, Double XP and a gold avatar frame.
 - **Virtual lab**: a launch sequence with error and retry, a mobile-first Linux desktop, a file manager, a practice terminal (`pwd`, `ls`, `cd`, `mkdir`, `touch`, `echo`, `whoami`, `help`, `clear`) and automatic task checking.
 - **Gamification**: XP with count-up rewards, spinning gold coins, daily streaks, levels and five ranks (Bronze, Silver, Gold, Platinum, Diamond) with crests. Every module awards a pixel-art chapter badge and every course a golden badge, revealed with light rays and confetti. Thirteen achievements to unlock, from First Step to Rising Star.
 - **Progress**: weekly and monthly activity charts, a GitHub-style learning heatmap of the last 12 weeks, skills and course progress.
@@ -102,8 +119,8 @@ src/
 ## Roadmap
 
 See [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md). Highlights:
-- A learning companion character who guides students through every lesson.
-- Daily quests and a coin shop.
+- Nila reads her lines aloud in English and Tamil, and gives hints inside the lab.
+- Weekly leagues and a real day rollover for quests and streaks.
 - A premium system design lab, where students' design choices are deployed to the cloud, load-tested with k6 and scored on real latency and cost.
 
 ## Connecting the backend
