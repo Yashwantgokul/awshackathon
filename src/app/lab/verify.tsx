@@ -8,6 +8,7 @@ import { goBack, ScreenHeader } from '@/components/common/header';
 import { Icon } from '@/components/common/icon';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
+import { PixelConfetti, SpinningCoin } from '@/components/game/rewards';
 import { TaskCard } from '@/components/lessons/task-card';
 import { labTasks } from '@/data/lessons';
 import { labSessionService } from '@/services';
@@ -67,6 +68,7 @@ export default function VerifyScreen() {
   };
 
   const passed = result?.passed;
+  const lessonXp = buildLesson(lessonId)?.xp ?? 50;
 
   return (
     <Screen
@@ -104,6 +106,18 @@ export default function VerifyScreen() {
           <Txt variant="body" color={colors.muted} align="center" style={{ maxWidth: 300 }}>
             {checking ? 'Looking inside your virtual computer for the result of the task.' : result?.message}
           </Txt>
+          {passed && (
+            <View style={styles.loot}>
+              <View style={[styles.lootChip, { backgroundColor: colors.yellow }]}>
+                <Icon name="bolt" size={15} color={colors.ink} />
+                <Txt variant="label">+{lessonXp} XP</Txt>
+              </View>
+              <View style={[styles.lootChip, { backgroundColor: colors.white }]}>
+                <SpinningCoin size={18} />
+                <Txt variant="label">+15 coins</Txt>
+              </View>
+            </View>
+          )}
         </View>
 
         {!checking && !passed && (
@@ -117,6 +131,7 @@ export default function VerifyScreen() {
 
         <TaskCard task={task} compact={!!passed} />
       </View>
+      {passed && <PixelConfetti />}
     </Screen>
   );
 }
@@ -125,5 +140,17 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: space.gutter, paddingTop: space.lg, gap: space.lg },
   status: { alignItems: 'center', gap: space.md, padding: space.xl, borderRadius: radii.xl },
   badge: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center' },
+  loot: { flexDirection: 'row', gap: 8, marginTop: 4 },
+  lootChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderBottomWidth: 4,
+    borderColor: colors.ink,
+  },
   tip: { flexDirection: 'row', gap: 10, padding: 14, borderRadius: radii.md, backgroundColor: colors.yellowSoft },
 });

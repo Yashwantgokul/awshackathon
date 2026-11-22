@@ -7,11 +7,12 @@ import { EmptyState, LoadingBlocks, MetaPill, SectionHeader } from '@/components
 import { Button } from '@/components/common/button';
 import { ScreenHeader } from '@/components/common/header';
 import { Icon } from '@/components/common/icon';
-import { ProgressRing } from '@/components/common/progress';
+import { ProgressBar, ProgressRing } from '@/components/common/progress';
 import { Screen } from '@/components/common/screen';
 import { Toast, useToast } from '@/components/common/toast';
 import { Txt } from '@/components/common/txt';
 import { ModuleList } from '@/components/courses/module-list';
+import { PixelBadge } from '@/components/progress/pixel-badge';
 import { useResource } from '@/hooks/use-resource';
 import { courseService, progressService } from '@/services';
 import { courseMinutes, flatLessons } from '@/services/mock/courseService';
@@ -57,6 +58,8 @@ export default function CourseScreen() {
   const next = progressService.nextLesson(course, completed);
   const nextModule = course.modules.find((m) => m.lessons.some((l) => l.id === next?.id));
   const light = tone.fg === colors.white;
+  const xpInfo = progressService.courseXp(course, completed);
+  const badgesEarned = course.modules.filter((m) => m.lessons.every((l) => completed.has(l.id))).length;
 
   const openLesson = (lessonId: string) => router.push({ pathname: '/lesson/[id]', params: { id: lessonId } });
   const cta = progress.done === 0 ? 'Start learning' : next ? 'Continue learning' : 'Review from the start';
@@ -107,6 +110,61 @@ export default function CourseScreen() {
               <Txt variant="small" color={colors.subtle} numberOfLines={1}>
                 {next ? `Up next · ${nextModule?.title}` : 'Every lesson finished. Brilliant work.'}
               </Txt>
+            </View>
+          </View>
+
+          <View style={styles.gameRow}>
+            <View style={[styles.gameCard, { backgroundColor: colors.yellowSoft }]}>
+              <View style={styles.gameHead}>
+                <PixelBadge sprite="coin" size={20} />
+                <Txt variant="label">XP earned</Txt>
+              </View>
+              <Txt variant="h2">
+                {xpInfo.earned}
+                <Txt variant="small" color={colors.muted}>
+                  {' '}
+                  / {xpInfo.total}
+                </Txt>
+              </Txt>
+              <ProgressBar ratio={xpInfo.earned / xpInfo.total} color="#C9962A" track="#F6E3A6" height={6} />
+            </View>
+            <View style={[styles.gameCard, { backgroundColor: colors.peach }]}>
+              <View style={styles.gameHead}>
+                <PixelBadge sprite="gem" size={18} />
+                <Txt variant="label">Badges</Txt>
+              </View>
+              <Txt variant="h2">
+                {badgesEarned}
+                <Txt variant="small" color={colors.muted}>
+                  {' '}
+                  / {course.modules.length}
+                </Txt>
+              </Txt>
+              <Txt variant="small" color={colors.muted} style={{ fontSize: 11.5 }}>
+                Collect &apos;em all
+              </Txt>
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <SectionHeader title="Chapter badges" />
+            <Txt variant="small" color={colors.muted} style={{ marginTop: -6 }}>
+              Finish every lesson in a module to earn its badge.
+            </Txt>
+            <View style={styles.badgeRow}>
+              {course.modules.map((m) => {
+                const earned = m.lessons.every((l) => completed.has(l.id));
+                return (
+                  <View key={m.id} style={styles.badgeCell} accessibilityLabel={`${m.badge.name}, ${earned ? 'earned' : 'locked'}`}>
+                    <View style={[styles.badgeTile, earned && { backgroundColor: colors.peach }]}>
+                      <PixelBadge sprite={m.badge.sprite} size={40} locked={!earned} />
+                    </View>
+                    <Txt variant="small" align="center" numberOfLines={2} color={earned ? colors.ink : colors.subtle} style={{ fontSize: 11 }}>
+                      {earned ? m.badge.name : '???'}
+                    </Txt>
+                  </View>
+                );
+              })}
             </View>
           </View>
 
@@ -162,6 +220,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.charcoal,
   },
   section: { gap: space.md },
+  gameRow: { flexDirection: 'row', gap: 10 },
+  gameCard: { flex: 1, padding: 14, borderRadius: radii.lg, gap: 6 },
+  gameHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  badgeCell: { width: 74, alignItems: 'center', gap: 6 },
+  badgeTile: {
+    width: 68,
+    height: 68,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   outcomes: { gap: 10 },
   outcome: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   outcomeIcon: {

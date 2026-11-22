@@ -1,3 +1,4 @@
+import type { PixelSprite } from '@/components/progress/pixel-badge';
 import type { Tone } from '@/theme/tokens';
 
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced';
@@ -22,9 +23,16 @@ export interface LessonSummary {
   kind: LessonKind;
 }
 
+export interface ModuleBadge {
+  name: string;
+  sprite: PixelSprite;
+}
+
 export interface CourseModule {
   id: string;
   title: string;
+  /** Earned by finishing every lesson in the module. */
+  badge: ModuleBadge;
   lessons: LessonSummary[];
 }
 

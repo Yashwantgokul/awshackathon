@@ -6,7 +6,37 @@ import { Txt } from '@/components/common/txt';
 import { colors, radii } from '@/theme/tokens';
 import type { CourseModule, LessonState, LessonSummary } from '@/types/course';
 
-const kindLabel: Record<LessonSummary['kind'], string | null> = { read: null, lab: 'Lab', quiz: 'Quiz' };
+const kindLabel: Record<LessonSummary['kind'], string | null> = { read: null, lab: 'Virtual lab', quiz: 'Quiz' };
+const XP: Record<LessonSummary['kind'], number> = { read: 30, quiz: 40, lab: 50 };
+
+/** Chunky right-hand status: Done, the XP up for grabs, or a mystery lock. */
+function StatusPill({ state, xp }: { state: LessonState; xp: number }) {
+  if (state === 'completed') {
+    return (
+      <View style={[styles.pill, styles.pillDone]}>
+        <Txt variant="label" style={styles.pillText}>
+          Done!
+        </Txt>
+      </View>
+    );
+  }
+  if (state === 'current') {
+    return (
+      <View style={[styles.pill, styles.pillXp]}>
+        <Txt variant="label" style={styles.pillText}>
+          +{xp} XP
+        </Txt>
+      </View>
+    );
+  }
+  return (
+    <View style={[styles.pill, styles.pillLocked]}>
+      <Txt variant="label" color={colors.subtle} style={styles.pillText}>
+        ???
+      </Txt>
+    </View>
+  );
+}
 
 function StateMark({ state }: { state: LessonState }) {
   if (state === 'completed') {
@@ -112,24 +142,10 @@ export function ModuleList({ modules, states, onOpen, onLocked }: Props) {
                           {lesson.title}
                         </Txt>
                         <Txt variant="small" color={colors.muted} style={{ fontSize: 12 }}>
-                          {lesson.minutes} min{state === 'current' ? ' · Up next' : ''}
+                          {lesson.minutes} min{tag ? ` · ${tag}` : ''}
                         </Txt>
                       </View>
-                      {tag && (
-                        <View
-                          style={[
-                            styles.tag,
-                            { backgroundColor: lesson.kind === 'lab' ? colors.charcoal : colors.lilacSoft },
-                          ]}>
-                          {lesson.kind === 'lab' && <Icon name="monitor" size={12} color={colors.white} strokeWidth={2} />}
-                          <Txt
-                            variant="small"
-                            color={lesson.kind === 'lab' ? colors.white : colors.violetDeep}
-                            style={{ fontSize: 11, fontFamily: 'PlusJakartaSans_700Bold' }}>
-                            {tag}
-                          </Txt>
-                        </View>
-                      )}
+                      <StatusPill state={state} xp={XP[lesson.kind]} />
                     </Pressable>
                   );
                 })}
@@ -166,13 +182,19 @@ const styles = StyleSheet.create({
   },
   lessonCurrent: { backgroundColor: colors.white },
   mark: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  tag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 9,
-    height: 24,
+  pill: {
+    minWidth: 74,
+    height: 34,
+    paddingHorizontal: 10,
     borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderBottomWidth: 4,
   },
+  pillText: { fontSize: 12.5 },
+  pillDone: { backgroundColor: colors.white, borderColor: colors.ink },
+  pillXp: { backgroundColor: colors.yellow, borderColor: colors.ink },
+  pillLocked: { backgroundColor: colors.surface, borderColor: colors.hairline, borderStyle: 'dashed', borderBottomWidth: 1.5 },
 });
 

@@ -8,6 +8,7 @@ import { Row, RowGroup } from '@/components/common/rows';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
 import { AchievementBadge } from '@/components/progress/badge';
+import { PixelBadge } from '@/components/progress/pixel-badge';
 import { achievements } from '@/data/achievements';
 import { courses } from '@/data/courses';
 import { languages, useT } from '@/i18n/strings';
@@ -18,7 +19,7 @@ import { colors, radii, space, tones } from '@/theme/tokens';
 export default function ProfileScreen() {
   const t = useT();
   const { state } = useAppStore();
-  const { completed, xp, streak, level } = useProgress();
+  const { completed, xp, coins, streak, level, rank } = useProgress();
   const { profile } = state;
   const inProgress = courses
     .map((c) => ({ course: c, ...progressService.courseProgress(c, completed) }))
@@ -75,13 +76,14 @@ export default function ProfileScreen() {
           ) : null}
           <View style={styles.stats}>
             {[
-              { label: 'XP', value: xp },
-              { label: 'Streak', value: `${streak}d` },
-              { label: 'Lessons', value: completed.size },
-              { label: 'Badges', value: state.unlocked.length },
+              { label: 'Total XP', value: xp, art: <Icon name="bolt" size={18} color={colors.yellow} /> },
+              { label: 'Rank', value: rank.name, art: <PixelBadge sprite="cup" size={20} tint={rank.tint} /> },
+              { label: 'Coins', value: coins, art: <PixelBadge sprite="coin" size={20} /> },
+              { label: 'Streak', value: `${streak}d`, art: <PixelBadge sprite="flame" size={20} /> },
             ].map((s) => (
               <View key={s.label} style={styles.stat}>
-                <Txt variant="h2" color={colors.white}>
+                <View style={{ height: 22, justifyContent: 'center' }}>{s.art}</View>
+                <Txt variant="h3" color={colors.white} numberOfLines={1}>
                   {s.value}
                 </Txt>
                 <Txt variant="small" color={colors.subtle} style={{ fontSize: 11.5 }}>

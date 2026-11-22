@@ -93,3 +93,42 @@ export function earnedAchievements(input: AchievementInput): string[] {
   }
   return earned;
 }
+
+export interface Rank {
+  name: 'Bronze' | 'Silver' | 'Gold' | 'Diamond';
+  min: number;
+  next: number | null;
+  tint: { a: string; b: string; c: string };
+}
+
+const RANKS: Rank[] = [
+  { name: 'Bronze', min: 0, next: 600, tint: { a: '#F5C9A3', b: '#C8693A', c: '#8A4320' } },
+  { name: 'Silver', min: 600, next: 1500, tint: { a: '#FFFFFF', b: '#C9C8C4', c: '#8E8D93' } },
+  { name: 'Gold', min: 1500, next: 3000, tint: { a: '#FFE9A8', b: '#F7C94E', c: '#C9962A' } },
+  { name: 'Diamond', min: 3000, next: null, tint: { a: '#E6FBFF', b: '#6BD9E9', c: '#2E9BB0' } },
+];
+
+export function rankFor(xp: number): Rank {
+  return [...RANKS].reverse().find((r) => xp >= r.min) ?? RANKS[0];
+}
+
+/** XP available in a course versus earned so far, as on a course sidebar. */
+export function courseXp(course: Course, completed: Set<string>) {
+  const xpFor = (kind: LessonSummary['kind']) => (kind === 'lab' ? 50 : kind === 'quiz' ? 40 : 30);
+  const lessons = flatLessons(course);
+  return {
+    earned: lessons.filter((l) => completed.has(l.id)).reduce((n, l) => n + xpFor(l.kind), 0),
+    total: lessons.reduce((n, l) => n + xpFor(l.kind), 0),
+  };
+}
+
+/** Every chapter badge across all courses, with earned state. */
+export function moduleBadges(completed: Set<string>) {
+  return courses.flatMap((course) =>
+    course.modules.map((module) => ({
+      course,
+      module,
+      earned: module.lessons.every((l) => completed.has(l.id)),
+    })),
+  );
+}

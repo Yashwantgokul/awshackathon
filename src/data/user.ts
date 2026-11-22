@@ -16,6 +16,7 @@ export const mockProfile: UserProfile = {
 /** Starting progress for the demo student. */
 export const mockProgress = {
   xp: 450,
+  coins: 120,
   streak: 5,
   completedLessons: ['mfc-1-1', 'mfc-1-2', 'mfc-1-3', 'web-1-1', 'web-1-2', 'kb-1-1'],
   unlockedAchievements: ['first-step', 'five-day-streak'],

@@ -12,9 +12,13 @@ This repository holds the mobile frontend, built with React Native, Expo and Typ
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/onboarding.png" width="200"> | <img src="docs/screenshots/avatar.png" width="200"> | <img src="docs/screenshots/home.png" width="200"> | <img src="docs/screenshots/learn.png" width="200"> |
 
-| Course | Lesson | Quiz | Progress |
+| Course | Chapter badges | Lesson | Quiz |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/course.png" width="200"> | <img src="docs/screenshots/lesson.png" width="200"> | <img src="docs/screenshots/quiz.png" width="200"> | <img src="docs/screenshots/progress.png" width="200"> |
+| <img src="docs/screenshots/course.png" width="200"> | <img src="docs/screenshots/course-badges.png" width="200"> | <img src="docs/screenshots/lesson.png" width="200"> | <img src="docs/screenshots/quiz.png" width="200"> |
+
+| Progress | Profile | Achievements | Avatar builder |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/progress.png" width="200"> | <img src="docs/screenshots/profile.png" width="200"> | <img src="docs/screenshots/achievements.png" width="200"> | <img src="docs/screenshots/avatar-builder.png" width="200"> |
 
 ### The virtual lab
 
@@ -22,9 +26,9 @@ This repository holds the mobile frontend, built with React Native, Expo and Typ
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/lab.png" width="200"> | <img src="docs/screenshots/lab-launching.png" width="200"> | <img src="docs/screenshots/lab-files.png" width="200"> | <img src="docs/screenshots/lab-terminal.png" width="200"> |
 
-| Task check | Lesson complete | Achievements | Avatar builder |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/lab-verify.png" width="200"> | <img src="docs/screenshots/complete.png" width="200"> | <img src="docs/screenshots/achievements.png" width="200"> | <img src="docs/screenshots/avatar-builder.png" width="200"> |
+| Task check | Rewards |
+| :---: | :---: |
+| <img src="docs/screenshots/lab-verify.png" width="200"> | <img src="docs/screenshots/complete.png" width="200"> |
 
 ## The student journey
 
@@ -41,7 +45,7 @@ All of it works today on local data, with no backend.
 - **Courses and lessons**: modules with completed, current and locked lessons, plus illustrated lessons with steps, tips and commands.
 - **Quizzes**: multiple choice with instant feedback, explanations and a final score.
 - **Virtual lab**: a launch sequence with error and retry, a mobile-first Linux desktop, a file manager, a practice terminal (`pwd`, `ls`, `cd`, `mkdir`, `touch`, `echo`, `whoami`, `help`, `clear`) and automatic task checking.
-- **Rewards**: XP, levels, a completion screen and unlockable badges.
+- **Gamification**: XP with count-up rewards, spinning coins, daily streaks, levels, Bronze to Diamond ranks, pixel-art chapter badges to collect, unlockable achievements and confetti for big wins.
 - **Progress, profile and settings**: weekly and monthly activity, skills, course progress, profile editing, notifications, larger text and reduced motion.
 
 ## Tech stack

@@ -55,4 +55,9 @@ export interface LessonReward {
   score: number | null;
   newAchievements: string[];
   levelUp: string | null;
+  coins: number;
+  /** New streak length when this was the first lesson of the day. */
+  streakUp: number | null;
+  /** Module whose chapter badge was just earned. */
+  moduleBadge: string | null;
 }

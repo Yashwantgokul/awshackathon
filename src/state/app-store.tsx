@@ -22,6 +22,7 @@ interface AppState {
   language: LanguageCode;
   profile: UserProfile;
   xp: number;
+  coins: number;
   streak: number;
   completed: string[];
   unlocked: string[];
@@ -48,6 +49,7 @@ const initialState: AppState = {
   language: 'en',
   profile: mockProfile,
   xp: mockProgress.xp,
+  coins: mockProgress.coins,
   streak: mockProgress.streak,
   completed: mockProgress.completedLessons,
   unlocked: mockProgress.unlockedAchievements,
@@ -132,7 +134,13 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         const before = progressService.levelFor(s.xp);
         const after = progressService.levelFor(s.xp + earnedXp);
         const weekly = [...s.weeklyMinutes];
+        const firstToday = weekly[weekly.length - 1] === 0;
         weekly[weekly.length - 1] += ctx?.summary.minutes ?? 5;
+        const coins = repeat ? 2 : xp >= 50 ? 15 : xp >= 40 ? 10 : 5;
+        const streak = firstToday ? s.streak + 1 : s.streak;
+        const completedNext = repeat ? s.completed : [...s.completed, lessonId];
+        const moduleDone =
+          !repeat && ctx?.module.lessons.every((l) => completedNext.includes(l.id)) ? ctx.module.id : null;
         const detail =
           score !== undefined
             ? `Quiz · ${score}% · +${earnedXp} XP`
@@ -140,7 +148,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         const base: AppState = {
           ...s,
           xp: s.xp + earnedXp,
-          completed: repeat ? s.completed : [...s.completed, lessonId],
+          coins: s.coins + coins,
+          streak,
+          completed: completedNext,
           quizScores:
             score !== undefined
               ? { ...s.quizScores, [lessonId]: Math.max(score, s.quizScores[lessonId] ?? 0) }
@@ -158,6 +168,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           score: score ?? null,
           newAchievements: fresh,
           levelUp: after.index > before.index ? after.name : null,
+          coins,
+          streakUp: firstToday ? streak : null,
+          moduleBadge: moduleDone,
         };
         commit({ ...next, lastReward: reward });
         return reward;
@@ -202,9 +215,11 @@ export function useProgress() {
     return {
       completed,
       xp: state.xp,
+      coins: state.coins,
       streak: state.streak,
       level: progressService.levelFor(state.xp),
+      rank: progressService.rankFor(state.xp),
       levelRatio: progressService.levelProgress(state.xp),
     };
-  }, [state.completed, state.xp, state.streak]);
+  }, [state.completed, state.xp, state.coins, state.streak]);
 }
