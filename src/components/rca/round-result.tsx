@@ -6,7 +6,7 @@ import { ProgressBar } from '@/components/common/progress';
 import { Txt } from '@/components/common/txt';
 import { Nila } from '@/components/companion/nila';
 import { Coin, RankCrest, StatIcon } from '@/components/game/game-icon';
-import { RCA_POINTS, rcaTierFor } from '@/data/rca-tiers';
+import { RCA_MAX_SCORE, RCA_POINTS, rcaTierFor } from '@/data/rca-tiers';
 import { useAppStore } from '@/state/app-store';
 import { colors, radii, space } from '@/theme/tokens';
 import type { RcaEvidenceVerdict, RcaResult } from '@/types/rca';
@@ -49,25 +49,39 @@ export function RoundResult({ result: r }: { result: RcaResult }) {
   const mood = r.passed ? 'cheer' : r.causeVerdict === 'root' || r.causeVerdict === 'symptom' ? 'thinking' : 'sad';
   const tier = rcaTierFor(r.ratingAfter);
   const up = r.ratingDelta >= 0;
+  const pool = r.percentilePool === 'players' ? 'players' : 'simulated players';
+  const better = `better than ${r.percentile}% of ${pool}`;
 
   return (
     <View style={styles.page}>
       <View style={styles.hero}>
-        <Nila size={96} mood={mood} />
-        <View style={{ flex: 1, gap: 3 }}>
-          <Txt variant="kicker" color={colors.orangeSoft}>
-            {PLACES[r.placement - 1].toUpperCase()} OF {r.standings.length}
-          </Txt>
-          <Txt variant="h2" color={colors.white}>
-            {head.title}
-          </Txt>
-          <Txt variant="small" color={colors.subtle}>
-            {head.body}
-          </Txt>
-          <Txt variant="display" color={colors.white} style={{ fontSize: 30, lineHeight: 36 }}>
+        <View style={styles.totalRow}>
+          <Txt variant="display" color={colors.white} style={{ fontSize: 40, lineHeight: 44 }}>
             {r.breakdown.total}
-            <Txt variant="small" color={colors.subtle}> / 1000</Txt>
+            <Txt variant="h3" color={colors.subtle}>
+              {` / ${RCA_MAX_SCORE}`}
+            </Txt>
           </Txt>
+          <View style={styles.placePill}>
+            <Txt variant="kicker">
+              {PLACES[r.placement - 1].toUpperCase()} OF {r.standings.length}
+            </Txt>
+          </View>
+        </View>
+        <Txt variant="title" color={colors.yellow}>
+          {`B${better.slice(1)}`}
+        </Txt>
+        <ProgressBar ratio={r.percentile / 100} color={colors.yellow} track={colors.slate} height={6} label={better} />
+        <View style={styles.heroStory}>
+          <Nila size={84} mood={mood} />
+          <View style={{ flex: 1, gap: 3 }}>
+            <Txt variant="h2" color={colors.white}>
+              {head.title}
+            </Txt>
+            <Txt variant="small" color={colors.subtle}>
+              {head.body}
+            </Txt>
+          </View>
         </View>
       </View>
 
@@ -143,7 +157,12 @@ export function RoundResult({ result: r }: { result: RcaResult }) {
       </View>
 
       <View style={styles.section}>
-        <Txt variant="h3">Your score</Txt>
+        <View style={{ gap: 2 }}>
+          <Txt variant="h3">Your score</Txt>
+          <Txt variant="label" color={colors.muted}>
+            {`${r.breakdown.total} / ${RCA_MAX_SCORE} · ${better}`}
+          </Txt>
+        </View>
         <View style={styles.block}>
           <ScoreRow label="Root cause" value={r.breakdown.cause} max={RCA_POINTS.cause} color={colors.orange} />
           <ScoreRow label="Evidence" value={r.breakdown.evidence} max={RCA_POINTS.evidence} color={colors.lavender} />
@@ -206,15 +225,10 @@ export function RoundResult({ result: r }: { result: RcaResult }) {
 const styles = StyleSheet.create({
   page: { paddingHorizontal: space.gutter, paddingTop: space.md, gap: space.lg },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  hero: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    padding: space.lg,
-    paddingLeft: 6,
-    borderRadius: radii.xl,
-    backgroundColor: colors.charcoal,
-  },
+  hero: { gap: 8, padding: space.lg, borderRadius: radii.xl, backgroundColor: colors.charcoal },
+  totalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  placePill: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: colors.orange },
+  heroStory: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   rating: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radii.lg, backgroundColor: colors.surface },
   delta: { paddingHorizontal: 12, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   practice: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radii.md, backgroundColor: colors.lilacSoft },

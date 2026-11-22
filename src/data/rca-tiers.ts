@@ -4,6 +4,7 @@ export const RCA_START_RATING = 1000;
 
 /** Scoring weights. A round is worth 1000 points. */
 export const RCA_POINTS = { cause: 400, evidence: 300, fix: 200, speed: 100 } as const;
+export const RCA_MAX_SCORE = RCA_POINTS.cause + RCA_POINTS.evidence + RCA_POINTS.fix + RCA_POINTS.speed;
 
 export interface RcaTier {
   name: RankName;

@@ -21,6 +21,7 @@ const DECOY_PENALTY = 50;
 const PASS_SCORE = 500;
 const ELO_K = 16;
 const COINS_BY_PLACE = [25, 15, 10, 5];
+const BENCHMARK_SIZE = 200;
 
 const RIVALS = [
   { id: 'byte', name: 'Byte', offset: -60 },
@@ -52,6 +53,21 @@ function rivalScore(caseData: RcaCaseData, rival: RcaRival): number {
   const mean = 520 + (rival.rating - 1000) * 0.5 - DIFFICULTY_DROP[caseData.difficulty];
   const noise = (hash(`${caseData.id}:${rival.id}`) % 261) - 130;
   return Math.max(120, Math.min(940, Math.round(mean + noise)));
+}
+
+/**
+ * Percentile against a fixed simulated group of 200 attempts per incident.
+ * The result is labelled 'simulated' so it is never presented as real players.
+ */
+export function percentileFor(caseData: RcaCaseData, score: number): number {
+  const center = 520 - DIFFICULTY_DROP[caseData.difficulty];
+  let beaten = 0;
+  for (let i = 0; i < BENCHMARK_SIZE; i += 1) {
+    const spread = ['a', 'b', 'c'].reduce((sum, part) => sum + (hash(`${caseData.id}:bench:${i}:${part}`) % 1001) / 1000, 0);
+    const simulated = Math.max(0, Math.min(1000, center + (spread / 3 - 0.5) * 1000));
+    if (score > simulated) beaten += 1;
+  }
+  return Math.min(99, Math.floor((beaten / BENCHMARK_SIZE) * 100));
 }
 
 export function scoreSubmission(
@@ -135,6 +151,8 @@ export function gradeRound(caseData: RcaCaseData, submission: RcaSubmission): Rc
     forfeited,
     passed,
     breakdown,
+    percentile: percentileFor(caseData, breakdown.total),
+    percentilePool: 'simulated',
     causeVerdict,
     fixVerdict,
     correctCause: caseData.causes.find((c) => c.id === key.rootCause)?.label ?? '',

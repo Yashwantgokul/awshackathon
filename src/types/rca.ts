@@ -112,6 +112,10 @@ export interface RcaResult {
   /** Found the real root cause and scored at least half the points. */
   passed: boolean;
   breakdown: RcaBreakdown;
+  /** Share of the comparison group this score beat, from 0 to 99. */
+  percentile: number;
+  /** Who the percentile compares against. Use 'players' only for real player data. */
+  percentilePool: 'simulated' | 'players';
   causeVerdict: RcaCauseVerdict;
   fixVerdict: RcaFixVerdict;
   correctCause: string;
