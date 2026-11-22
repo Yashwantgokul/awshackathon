@@ -238,10 +238,16 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
             : s.activity;
           return withAchievements({ ...s, lab, labOpened: true, activity: logged }).state;
         }),
-      endLab: () => patch((s) => ({ ...s, lab: idleLab() })),
+      endLab: () => {
+        void labSessionService.endSession();
+        patch((s) => ({ ...s, lab: idleLab() }));
+      },
       setLabFs: (fs) => patch((s) => ({ ...s, lab: { ...s.lab, fs } })),
       setLabCwd: (cwd) => patch((s) => ({ ...s, lab: { ...s.lab, cwd } })),
-      resetDemo: () => commit({ ...initialState, onboarded: true, lab: idleLab() }),
+      resetDemo: () => {
+        void labSessionService.endSession();
+        commit({ ...initialState, onboarded: true, lab: idleLab() });
+      },
       completeHuntLevel: (c) =>
         patch((s) => {
           if (s.hunt.cleared[c.levelId]) return s;

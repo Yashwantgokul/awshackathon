@@ -25,6 +25,8 @@ export interface HuntSession {
   user: string;
   /** Current folder as shown in the prompt, for example ~/cabinet. */
   cwd: string;
+  /** Whether commands run in a real Linux container or the on-device simulator. */
+  sandbox: 'container' | 'simulated';
 }
 
 export type HuntLineKind = 'output' | 'error' | 'system';

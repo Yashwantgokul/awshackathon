@@ -18,32 +18,45 @@ type Props = {
 
 let lineId = 0;
 const welcome = (): TerminalLine[] => [
-  { id: (lineId += 1), kind: 'system', text: 'EduCloud practice terminal · simulated, safe to experiment' },
+  {
+    id: (lineId += 1),
+    kind: 'system',
+    text: labSessionService.isSimulated
+      ? 'EduCloud practice terminal · simulated, safe to experiment'
+      : 'EduCloud terminal · real Linux container, safe to experiment',
+  },
   { id: (lineId += 1), kind: 'system', text: 'Type help to see the commands you can use.' },
 ];
 
-/** Simulated shell: commands are interpreted in memory and never reach a real system. */
+/** Terminal for the active lab service: a real container, or the on-device simulator. */
 export function TerminalView({ fs, cwd, onFs, onCwd, suggestions }: Props) {
   const [lines, setLines] = useState<TerminalLine[]>(welcome);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const field = useRef<ComponentRef<typeof TextInput>>(null);
 
-  const run = (raw: string) => {
+  const run = async (raw: string) => {
+    if (busy) return;
     const command = raw.trim();
     const echo: TerminalLine = { id: (lineId += 1), kind: 'input', text: command, cwd };
-    const result = labSessionService.runCommand(command, fs, cwd);
-    if (command) setHistory((h) => [command, ...h].slice(0, 20));
-    setLines((prev) =>
-      result.clear
-        ? []
-        : [...prev, echo, ...result.lines.map((l) => ({ id: (lineId += 1), ...l }))],
-    );
-    if (result.fs !== fs) onFs(result.fs);
-    if (result.cwd !== cwd) onCwd(result.cwd);
+    setBusy(true);
     setInput('');
-    requestAnimationFrame(() => scroll.current?.scrollToEnd({ animated: true }));
+    if (command) setHistory((h) => [command, ...h].slice(0, 20));
+    try {
+      const result = await labSessionService.runCommand(command, fs, cwd);
+      setLines((prev) =>
+        result.clear
+          ? []
+          : [...prev, echo, ...result.lines.map((l) => ({ id: (lineId += 1), ...l }))],
+      );
+      if (result.fs !== fs) onFs(result.fs);
+      if (result.cwd !== cwd) onCwd(result.cwd);
+    } finally {
+      setBusy(false);
+      requestAnimationFrame(() => scroll.current?.scrollToEnd({ animated: true }));
+    }
   };
 
   const prompt = (path: string) => `student@educloud:${displayPath(path)}$`;
@@ -77,6 +90,7 @@ export function TerminalView({ fs, cwd, onFs, onCwd, suggestions }: Props) {
 
       <ScrollView
         horizontal
+        style={{ flexGrow: 0 }}
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="always"
         contentContainerStyle={styles.chips}>
@@ -102,7 +116,7 @@ export function TerminalView({ fs, cwd, onFs, onCwd, suggestions }: Props) {
           ref={field}
           value={input}
           onChangeText={setInput}
-          onSubmitEditing={() => run(input)}
+          onSubmitEditing={() => void run(input)}
           placeholder="type a command"
           placeholderTextColor={colors.subtle}
           autoCapitalize="none"
@@ -116,8 +130,10 @@ export function TerminalView({ fs, cwd, onFs, onCwd, suggestions }: Props) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Run command"
-          onPress={() => run(input)}
-          style={[styles.run, !input.trim() && { opacity: 0.5 }]}>
+          accessibilityState={{ disabled: busy, busy }}
+          disabled={busy}
+          onPress={() => void run(input)}
+          style={[styles.run, (!input.trim() || busy) && { opacity: 0.5 }]}>
           <Txt variant="label" style={{ fontSize: 12.5 }}>
             Run
           </Txt>

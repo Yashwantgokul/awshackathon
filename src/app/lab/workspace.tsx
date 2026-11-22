@@ -85,7 +85,7 @@ export default function WorkspaceScreen() {
             <View style={styles.status}>
               <View style={styles.live} />
               <Txt variant="small" color={colors.subtle} style={{ fontSize: 11.5 }}>
-                Demo preview · {formatClock(remaining)} left
+                {labSessionService.isSimulated ? 'Demo preview' : 'Linux container'} · {formatClock(remaining)} left
               </Txt>
             </View>
           </View>

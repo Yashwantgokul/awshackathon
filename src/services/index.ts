@@ -1,5 +1,8 @@
 import type { CourseService, HuntService, LabSessionService, RcaService } from './contracts';
 import { mockCourseService } from './mock/courseService';
+import { LAB_API_URL } from './docker/client';
+import { dockerHuntService } from './docker/huntService';
+import { dockerLabService } from './docker/labService';
 import { mockHuntService } from './mock/huntService';
 import { mockLabService } from './mock/labService';
 import { mockRcaService } from './mock/rcaService';
@@ -9,8 +12,9 @@ import { mockRcaService } from './mock/rcaService';
  * implementations (e.g. an API Gateway client) when the backend exists.
  */
 export const courseService: CourseService = mockCourseService;
-export const labSessionService: LabSessionService = mockLabService;
+// Real Docker labs when a Lab API is configured, otherwise the on-device simulator.
+export const labSessionService: LabSessionService = LAB_API_URL ? dockerLabService : mockLabService;
 export const rcaService: RcaService = mockRcaService;
-export const huntService: HuntService = mockHuntService;
+export const huntService: HuntService = LAB_API_URL ? dockerHuntService : mockHuntService;
 
 export * as progressService from './mock/progressService';

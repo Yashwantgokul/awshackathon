@@ -7,6 +7,7 @@ import type { Course } from '@/types/course';
 import type {
   CommandResult,
   FileSystem,
+  FsEntryType,
   LabTask,
   LaunchStage,
   LaunchStageId,
@@ -46,11 +47,16 @@ export interface LaunchOptions {
   onStage: (stage: LaunchStageId) => void;
   /** Development switch: reject partway through to exercise the error UI. */
   simulateFailure?: boolean;
+  /** Identifies the student, so each one gets a single running computer. */
+  studentKey?: string;
 }
+
+/** The real workspace after launch. Null means keep the local simulated one. */
+export type LaunchedWorkspace = { fs: FileSystem; cwd: string } | null;
 
 export interface LaunchHandle {
   /** Resolves when the workspace is ready; rejects on failure. */
-  done: Promise<void>;
+  done: Promise<LaunchedWorkspace>;
   cancel: () => void;
 }
 
@@ -61,5 +67,7 @@ export interface LabSessionService {
   createWorkspace(): FileSystem;
   launch(options: LaunchOptions): LaunchHandle;
   verifyTask(task: LabTask, fs: FileSystem): Promise<VerifyResult>;
-  runCommand(input: string, fs: FileSystem, cwd: string): CommandResult;
+  runCommand(input: string, fs: FileSystem, cwd: string): Promise<CommandResult>;
+  createEntry(fs: FileSystem, dir: string, name: string, type: FsEntryType): Promise<{ fs: FileSystem; error: string | null }>;
+  endSession(): Promise<void>;
 }

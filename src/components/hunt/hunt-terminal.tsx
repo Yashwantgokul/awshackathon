@@ -22,8 +22,12 @@ const nextId = () => {
   return lineId;
 };
 
-const welcome = (): DisplayLine[] => [
-  { id: nextId(), kind: 'system', text: 'Kurinji practice shell · read-only, safe to explore' },
+const welcome = (sandbox: HuntSession['sandbox']): DisplayLine[] => [
+  {
+    id: nextId(),
+    kind: 'system',
+    text: sandbox === 'container' ? 'Kurinji · real Linux container · safe to explore' : 'Kurinji practice shell · simulated, safe to explore',
+  },
   { id: nextId(), kind: 'system', text: 'Type help for commands. Open the door with: unlock KEY' },
 ];
 
@@ -31,7 +35,7 @@ const lineColor = (kind: HuntLineKind) => (kind === 'error' ? '#FF8A7F' : kind =
 
 /** Mobile terminal: tap chips to build commands and pipe answers straight into unlock. */
 export function HuntTerminal({ session, chips, hintsUsed, onUnlock }: Props) {
-  const [lines, setLines] = useState<DisplayLine[]>(welcome);
+  const [lines, setLines] = useState<DisplayLine[]>(() => welcome(session.sandbox));
   const [input, setInput] = useState('');
   const [cwd, setCwd] = useState(session.cwd);
   const [busy, setBusy] = useState(false);

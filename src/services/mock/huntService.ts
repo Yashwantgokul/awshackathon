@@ -1,6 +1,6 @@
 import { huntLevels, type HuntBuildContext, type HuntLevelData } from '@/data/hunt-levels';
 import type { HuntService } from '@/services/contracts';
-import type { HuntLevel } from '@/types/hunt';
+import type { HuntLevel, HuntLine, HuntUnlock } from '@/types/hunt';
 
 import { buildFs, displayCwd, findKeys, HUNT_HOME, runLine, type HuntFs } from './huntShell';
 
@@ -68,6 +68,27 @@ export function huntReward(level: HuntLevel, hintsUsed: number) {
   return { xp: Math.round(level.xp * share), coins: level.coins };
 }
 
+/** Decides whether text sent to unlock opens the door. Shared with the Docker Lab API. */
+export function judgeUnlock(
+  level: HuntLevelData,
+  key: string,
+  text: string,
+  hintsUsed: number,
+): { lines: HuntLine[]; unlocked?: HuntUnlock } {
+  const keys = findKeys(text);
+  if (keys.length === 0) {
+    return { lines: [{ kind: 'error', text: 'unlock: no key found. A key looks like AB2C-D3EF.' }] };
+  }
+  if (keys.length > 1) {
+    return { lines: [{ kind: 'error', text: `unlock: got ${keys.length} different keys. Filter until only one is left.` }] };
+  }
+  if (keys[0] !== key) return { lines: [{ kind: 'error', text: 'unlock: that key does not fit this door.' }] };
+  return {
+    lines: [{ kind: 'system', text: 'The lock clicks open!' }],
+    unlocked: { ...huntReward(level, hintsUsed), solution: level.solution, learned: level.learned },
+  };
+}
+
 function publicLevel({ solution: _solution, learned: _learned, build: _build, ...level }: HuntLevelData): HuntLevel {
   return level;
 }
@@ -81,7 +102,7 @@ export const mockHuntService: HuntService = {
     nextSession += 1;
     const id = `hunt-${nextSession}`;
     sessions.set(id, { level, key, fs: buildFs(files), cwd: HUNT_HOME });
-    return { id, levelId, user: 'student', cwd: displayCwd(HUNT_HOME) };
+    return { id, levelId, user: 'student', cwd: displayCwd(HUNT_HOME), sandbox: 'simulated' };
   },
   runCommand: async (sessionId, input, hintsUsed) => {
     const session = sessions.get(sessionId);
@@ -92,25 +113,7 @@ export const mockHuntService: HuntService = {
 
     if (result.unlockInput === undefined) return { lines: result.lines, cwd, clear: result.clear };
 
-    const keys = findKeys(result.unlockInput);
-    if (keys.length === 0) {
-      return { lines: [{ kind: 'error', text: 'unlock: no key found. A key looks like AB2C-D3EF.' }], cwd };
-    }
-    if (keys.length > 1) {
-      return { lines: [{ kind: 'error', text: `unlock: got ${keys.length} different keys. Filter until only one is left.` }], cwd };
-    }
-    if (keys[0] !== session.key) {
-      return { lines: [{ kind: 'error', text: 'unlock: that key does not fit this door.' }], cwd };
-    }
-    return {
-      lines: [{ kind: 'system', text: 'The lock clicks open!' }],
-      cwd,
-      unlocked: {
-        ...huntReward(session.level, hintsUsed),
-        solution: session.level.solution,
-        learned: session.level.learned,
-      },
-    };
+    return { ...judgeUnlock(session.level, session.key, result.unlockInput, hintsUsed), cwd };
   },
   closeLevel: async (sessionId) => {
     sessions.delete(sessionId);

@@ -16,7 +16,7 @@ import { colors, radii, space } from '@/theme/tokens';
 const copy = {
   en: {
     title: 'Kurinji Key Hunt',
-    intro: 'Our old school server is locked. Use real Linux commands to find each key and wake Kurinji up.',
+    intro: 'Our old school server is locked. Use Linux commands to find each key and wake Kurinji up.',
     cleared: 'rooms cleared',
     rooms: 'The rooms',
     note: 'Every student gets different keys, so answers cannot be copied from a friend.',

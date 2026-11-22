@@ -44,7 +44,9 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "lab:build": "docker build -t educloud-lab:1 lab-server",
+    "lab": "node --experimental-strip-types --no-warnings --import ./lab-server/register.mjs lab-server/server.mjs"
   },
   "private": true
 }

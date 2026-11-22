@@ -5,11 +5,11 @@
  * provision a container on EC2 and stream it; the contract stays the same.
  */
 import type { LabSessionService } from '@/services/contracts';
-import type { CommandResult, FileSystem, FsEntry, LaunchStage, TerminalLineKind } from '@/types/lab';
+import type { CommandResult, FileSystem, FsEntry, LabTask, LaunchStage, TerminalLineKind, VerifyResult } from '@/types/lab';
 
 export const HOME = '/home/student';
 
-const stages: LaunchStage[] = [
+export const labStages: LaunchStage[] = [
   { id: 'preparing', title: 'Preparing your workspace', detail: 'Reserving a fresh computer just for you' },
   { id: 'configuring', title: 'Setting up your learning environment', detail: 'Adding Files, Terminal and your lesson task' },
   { id: 'connecting', title: 'Connecting to your virtual computer', detail: 'Opening a secure preview session' },
@@ -167,16 +167,40 @@ function runCommand(input: string, fs: FileSystem, cwd: string): CommandResult {
 
 const STAGE_DELAYS = [1300, 1500, 1400];
 
+/** Compares a file list with a task's goal. Shared with the Docker Lab API. */
+export function checkTask(task: LabTask, fs: FileSystem): VerifyResult {
+  const exists = fs[task.check.path];
+  const want = task.check.kind === 'dirExists' ? 'dir' : 'file';
+  const name = task.check.path.split('/').pop();
+  if (exists === want) {
+    return { passed: true, title: 'Task complete!', message: `We found "${name}" exactly where it should be.` };
+  }
+  if (exists) {
+    return {
+      passed: false,
+      title: 'Almost there',
+      message: `"${name}" exists, but it is a ${exists === 'dir' ? 'folder' : 'file'}. It should be a ${want === 'dir' ? 'folder' : 'file'}.`,
+    };
+  }
+  return {
+    passed: false,
+    title: 'Not quite yet',
+    message: `We could not find "${name}" in ${displayPath(parentOf(task.check.path))}. Check the spelling and the folder you created it in.`,
+  };
+}
+
 export const mockLabService: LabSessionService = {
-  stages,
+  stages: labStages,
   sessionMinutes: 45,
   isSimulated: true,
   createWorkspace,
-  runCommand,
+  runCommand: async (input, fs, cwd) => runCommand(input, fs, cwd),
+  createEntry: async (fs, dir, name, type) => addEntry(fs, dir, name, type),
+  endSession: async () => {},
   launch({ onStage, simulateFailure }) {
     const timers: ReturnType<typeof setTimeout>[] = [];
     let cancelled = false;
-    const done = new Promise<void>((resolve, reject) => {
+    const done = new Promise<null>((resolve, reject) => {
       let elapsed = 0;
       onStage('preparing');
       const sequence: ('configuring' | 'connecting' | 'ready')[] = ['configuring', 'connecting', 'ready'];
@@ -190,7 +214,7 @@ export const mockLabService: LabSessionService = {
               return;
             }
             onStage(stage);
-            if (stage === 'ready') resolve();
+            if (stage === 'ready') resolve(null);
           }, elapsed),
         );
       });
@@ -205,26 +229,7 @@ export const mockLabService: LabSessionService = {
   },
   verifyTask(task, fs) {
     return new Promise((resolve) => {
-      setTimeout(() => {
-        const exists = fs[task.check.path];
-        const want = task.check.kind === 'dirExists' ? 'dir' : 'file';
-        const name = task.check.path.split('/').pop();
-        if (exists === want) {
-          resolve({ passed: true, title: 'Task complete!', message: `We found "${name}" exactly where it should be.` });
-        } else if (exists) {
-          resolve({
-            passed: false,
-            title: 'Almost there',
-            message: `"${name}" exists, but it is a ${exists === 'dir' ? 'folder' : 'file'}. It should be a ${want === 'dir' ? 'folder' : 'file'}.`,
-          });
-        } else {
-          resolve({
-            passed: false,
-            title: 'Not quite yet',
-            message: `We could not find "${name}" in ${displayPath(parentOf(task.check.path))}. Check the spelling and the folder you created it in.`,
-          });
-        }
-      }, 1100);
+      setTimeout(() => resolve(checkTask(task, fs)), 1100);
     });
   },
 };

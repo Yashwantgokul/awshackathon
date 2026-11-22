@@ -13,11 +13,13 @@ import { labSessionService } from '@/services';
 import { useAppStore } from '@/state/app-store';
 import { colors, radii, space } from '@/theme/tokens';
 
+const simulated = labSessionService.isSimulated;
+
 const specs: { icon: IconName; label: string; value: string }[] = [
   { icon: 'clock', label: 'Session', value: `${labSessionService.sessionMinutes} minutes` },
-  { icon: 'layers', label: 'System', value: 'Linux desktop' },
-  { icon: 'wifi', label: 'Connection', value: 'Demo preview' },
-  { icon: 'cpu', label: 'Resources', value: '2 vCPU · 4 GB*' },
+  { icon: 'layers', label: 'System', value: simulated ? 'Linux desktop' : 'Debian Linux' },
+  { icon: 'wifi', label: 'Connection', value: simulated ? 'Demo preview' : 'Docker · no internet' },
+  { icon: 'cpu', label: 'Resources', value: simulated ? '2 vCPU · 4 GB*' : '0.25 CPU · 128 MB' },
 ];
 
 const tools: { icon: IconName; label: string; ready: boolean }[] = [
@@ -114,7 +116,9 @@ export default function LabIntroScreen() {
         </View>
 
         <Txt variant="small" color={colors.subtle}>
-          *Illustrative. This build runs a simulated computer on your phone; no cloud session is started.
+          {simulated
+            ? '*Illustrative. This build runs a simulated computer on your phone; no cloud session is started.'
+            : 'Your commands run in a private Linux container that is deleted when your session ends.'}
         </Txt>
       </View>
     </Screen>

@@ -16,7 +16,7 @@ import type { LaunchStageId } from '@/types/lab';
 
 const order: LaunchStageId[] = ['preparing', 'configuring', 'connecting', 'ready'];
 
-/** Simulated provisioning sequence with error and retry states. */
+/** Provisioning sequence for the active lab service, with error and retry states. */
 export default function LaunchingScreen() {
   const { lessonId } = useLocalSearchParams<{ lessonId?: string }>();
   const { state, actions } = useAppStore();
@@ -27,6 +27,7 @@ export default function LaunchingScreen() {
   const spin = useState(() => new Animated.Value(0))[0];
   const pulse = useState(() => new Animated.Value(0))[0];
   const reduceMotion = state.settings.reduceMotion;
+  const studentKey = state.hunt.studentKey;
 
   useEffect(() => {
     if (reduceMotion) return;
@@ -46,21 +47,30 @@ export default function LaunchingScreen() {
   }, [spin, pulse, reduceMotion]);
 
   const launch = useCallback(() => {
-    const handle = labSessionService.launch({ onStage: setStage, simulateFailure: failNext.current });
+    let current = true;
+    const handle = labSessionService.launch({ onStage: setStage, simulateFailure: failNext.current, studentKey });
     // A simulated failure happens once, so "Try again" demonstrates recovery.
     failNext.current = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     handle.done
-      .then(() => {
+      .then((workspace) => {
+        if (!current) return;
+        if (workspace) {
+          actions.setLabFs(workspace.fs);
+          actions.setLabCwd(workspace.cwd);
+        }
         actions.startLab(lessonId ?? null);
         timer = setTimeout(() => router.replace('/lab/workspace'), 700);
       })
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => {
+        if (current) setError(e.message);
+      });
     return () => {
+      current = false;
       handle.cancel();
       if (timer) clearTimeout(timer);
     };
-  }, [actions, lessonId]);
+  }, [actions, lessonId, studentKey]);
 
   useEffect(() => launch(), [launch, attempt]);
 
@@ -141,7 +151,7 @@ export default function LaunchingScreen() {
 
         <View style={styles.demo}>
           <Txt variant="small" color={colors.subtle} align="center">
-            Demo mode · simulated on this device
+            {labSessionService.isSimulated ? 'Demo mode · simulated on this device' : 'Private Linux container · Docker'}
           </Txt>
         </View>
       </View>
