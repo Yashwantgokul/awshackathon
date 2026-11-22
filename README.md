@@ -26,9 +26,9 @@ This repository holds the mobile frontend, built with React Native, Expo and Typ
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/lab.png" width="200"> | <img src="docs/screenshots/lab-launching.png" width="200"> | <img src="docs/screenshots/lab-files.png" width="200"> | <img src="docs/screenshots/lab-terminal.png" width="200"> |
 
-| Task check | Rewards |
-| :---: | :---: |
-| <img src="docs/screenshots/lab-verify.png" width="200"> | <img src="docs/screenshots/complete.png" width="200"> |
+| Task check | Rewards | Badge reveal |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/lab-verify.png" width="200"> | <img src="docs/screenshots/complete.png" width="200"> | <img src="docs/screenshots/badge-reveal.png" width="200"> |
 
 ## The student journey
 
@@ -45,7 +45,7 @@ All of it works today on local data, with no backend.
 - **Courses and lessons**: modules with completed, current and locked lessons, plus illustrated lessons with steps, tips and commands.
 - **Quizzes**: multiple choice with instant feedback, explanations and a final score.
 - **Virtual lab**: a launch sequence with error and retry, a mobile-first Linux desktop, a file manager, a practice terminal (`pwd`, `ls`, `cd`, `mkdir`, `touch`, `echo`, `whoami`, `help`, `clear`) and automatic task checking.
-- **Gamification**: XP with count-up rewards, spinning coins, daily streaks, levels, Bronze to Diamond ranks, pixel-art chapter badges to collect, unlockable achievements and confetti for big wins.
+- **Gamification**: XP with count-up rewards, spinning gold coins, daily streaks, levels and five ranks (Bronze, Silver, Gold, Platinum, Diamond) with crests. Every module awards a pixel-art chapter badge and every course a golden badge, revealed with light rays and confetti. Thirteen achievements to unlock, from First Step to Rising Star.
 - **Progress, profile and settings**: weekly and monthly activity, skills, course progress, profile editing, notifications, larger text and reduced motion.
 
 ## Tech stack
@@ -76,13 +76,14 @@ npx expo lint
 ## Project structure
 
 ```
+assets/game/      Pixel art for badges, ranks and coins
 src/
   app/            Screens and navigation (Expo Router)
     (tabs)/       Home, Learn, Progress, Profile
     onboarding/   Intro, language, avatar
     lab/          Virtual lab intro, launch, workspace, task check
   avatar/         Avatar styles, rendering and presets
-  components/     Shared UI, dashboard, courses, lessons, lab, progress
+  components/     Shared UI, dashboard, courses, lessons, lab, progress, game
   data/           Mock courses, lessons, quizzes, achievements, user
   services/       Service contracts and mock implementations
   state/          App store (progress, XP, settings, lab session)

@@ -8,7 +8,7 @@ import { Row, RowGroup } from '@/components/common/rows';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
 import { AchievementBadge } from '@/components/progress/badge';
-import { PixelBadge } from '@/components/progress/pixel-badge';
+import { Coin, RankCrest, StatIcon } from '@/components/game/game-icon';
 import { achievements } from '@/data/achievements';
 import { courses } from '@/data/courses';
 import { languages, useT } from '@/i18n/strings';
@@ -25,6 +25,11 @@ export default function ProfileScreen() {
     .map((c) => ({ course: c, ...progressService.courseProgress(c, completed) }))
     .filter((c) => c.done > 0 && c.done < c.total);
   const language = languages.find((l) => l.code === state.language);
+  const badgeCount =
+    state.unlocked.length +
+    progressService.moduleBadges(completed).filter((b) => b.earned).length +
+    progressService.courseBadges(completed).filter((b) => b.earned).length;
+  const nextRank = progressService.allRanks.find((r) => r.min === rank.next)?.name ?? '';
 
   return (
     <Screen withTabBar>
@@ -76,22 +81,41 @@ export default function ProfileScreen() {
           ) : null}
           <View style={styles.stats}>
             {[
-              { label: 'Total XP', value: xp, art: <Icon name="bolt" size={18} color={colors.yellow} /> },
-              { label: 'Rank', value: rank.name, art: <PixelBadge sprite="cup" size={20} tint={rank.tint} /> },
-              { label: 'Coins', value: coins, art: <PixelBadge sprite="coin" size={20} /> },
-              { label: 'Streak', value: `${streak}d`, art: <PixelBadge sprite="flame" size={20} /> },
+              { label: 'Total XP', value: xp.toLocaleString(), art: <StatIcon name="xp" size={30} /> },
+              { label: 'Rank', value: rank.name, art: <RankCrest rank={rank.name} size={36} /> },
+              { label: 'Badges', value: badgeCount, art: <StatIcon name="badges" size={30} /> },
+              {
+                label: 'Day streak',
+                value: streak,
+                art: <StatIcon name={streak > 0 ? 'streak' : 'streakOff'} size={30} />,
+              },
             ].map((s) => (
               <View key={s.label} style={styles.stat}>
-                <View style={{ height: 22, justifyContent: 'center' }}>{s.art}</View>
-                <Txt variant="h3" color={colors.white} numberOfLines={1}>
-                  {s.value}
-                </Txt>
-                <Txt variant="small" color={colors.subtle} style={{ fontSize: 11.5 }}>
-                  {s.label}
-                </Txt>
+                <View style={styles.statArt}>{s.art}</View>
+                <View style={{ flex: 1 }}>
+                  <Txt variant="h3" color={colors.white} numberOfLines={1}>
+                    {s.value}
+                  </Txt>
+                  <Txt variant="small" color={colors.subtle} style={{ fontSize: 11.5 }}>
+                    {s.label}
+                  </Txt>
+                </View>
               </View>
             ))}
           </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${coins} coins. View achievements`}
+            onPress={() => router.push('/achievements')}
+            style={styles.wallet}>
+            <Coin size={22} />
+            <Txt variant="label" color={colors.white}>
+              {coins} coins
+            </Txt>
+            <Txt variant="small" color={colors.subtle} style={{ marginLeft: 'auto' }}>
+              {rank.next ? `${rank.next - xp} XP to ${nextRank}` : 'Top rank'}
+            </Txt>
+          </Pressable>
         </View>
 
         {inProgress.length > 0 && (
@@ -187,8 +211,26 @@ const styles = StyleSheet.create({
     backgroundColor: colors.lilac,
     marginTop: 6,
   },
-  stats: { flexDirection: 'row', backgroundColor: colors.graphite, borderRadius: radii.md, paddingVertical: 12 },
-  stat: { flex: 1, alignItems: 'center' },
+  stats: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 14,
+    backgroundColor: colors.graphite,
+    borderRadius: radii.md,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+  },
+  stat: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: 10 },
+  statArt: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
+  wallet: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: radii.md,
+    backgroundColor: colors.graphite,
+  },
   section: { gap: space.md },
   course: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radii.lg },
 });

@@ -1,4 +1,4 @@
-import type { PixelSprite } from '@/components/progress/pixel-badge';
+import type { BadgeArt, CourseArt } from '@/components/game/art';
 import type { Tone } from '@/theme/tokens';
 
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced';
@@ -25,7 +25,13 @@ export interface LessonSummary {
 
 export interface ModuleBadge {
   name: string;
-  sprite: PixelSprite;
+  art: BadgeArt;
+}
+
+/** Golden badge for finishing every lesson in a course. */
+export interface CourseBadge {
+  name: string;
+  art: CourseArt;
 }
 
 export interface CourseModule {
@@ -46,6 +52,7 @@ export interface Course {
   tone: Tone;
   art: ArtKind;
   outcomes: string[];
+  badge: CourseBadge;
   modules: CourseModule[];
 }
 

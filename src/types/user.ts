@@ -1,5 +1,5 @@
 import type { AvatarConfig } from '@/avatar/render';
-import type { StickerName } from '@/components/common/sticker';
+import type { AchievementArt } from '@/components/game/art';
 import type { Tone } from '@/theme/tokens';
 
 export type LanguageCode = 'en' | 'ta';
@@ -17,7 +17,7 @@ export interface Achievement {
   id: string;
   title: string;
   description: string;
-  sticker: StickerName;
+  art: AchievementArt;
   tone: Tone;
 }
 
@@ -60,4 +60,8 @@ export interface LessonReward {
   streakUp: number | null;
   /** Module whose chapter badge was just earned. */
   moduleBadge: string | null;
+  /** Course whose golden badge was just earned. */
+  courseBadge: string | null;
+  /** New rank name when this lesson crossed a rank threshold. */
+  rankUp: string | null;
 }

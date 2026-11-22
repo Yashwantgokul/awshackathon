@@ -11,6 +11,7 @@ export const categories: Category[] = [
 export const courses: Course[] = [
   {
     id: 'my-first-computer',
+    badge: { name: 'Computer Champ', art: 'trophy' },
     title: 'My First Computer',
     kicker: 'START HERE',
     description:
@@ -28,7 +29,7 @@ export const courses: Course[] = [
     modules: [
       {
         id: 'mfc-1',
-        badge: { name: 'Computer Whisperer', sprite: 'monitor' },
+        badge: { name: 'Computer Whisperer', art: 'screen' },
         title: 'Understanding Computers',
         lessons: [
           { id: 'mfc-1-1', title: 'What is an operating system?', minutes: 6, kind: 'read' },
@@ -38,7 +39,7 @@ export const courses: Course[] = [
       },
       {
         id: 'mfc-2',
-        badge: { name: 'Folder Keeper', sprite: 'folder' },
+        badge: { name: 'Folder Keeper', art: 'cabinet' },
         title: 'Files and Folders',
         lessons: [
           { id: 'mfc-2-1', title: 'Creating your first folder', minutes: 10, kind: 'lab' },
@@ -48,7 +49,7 @@ export const courses: Course[] = [
       },
       {
         id: 'mfc-3',
-        badge: { name: 'Wordsmith', sprite: 'doc' },
+        badge: { name: 'Wordsmith', art: 'page' },
         title: 'Working with Documents',
         lessons: [
           { id: 'mfc-3-1', title: 'Creating documents', minutes: 8, kind: 'read' },
@@ -58,7 +59,7 @@ export const courses: Course[] = [
       },
       {
         id: 'mfc-4',
-        badge: { name: 'Shell Starter', sprite: 'terminal' },
+        badge: { name: 'Shell Starter', art: 'capsule' },
         title: 'Linux Fundamentals',
         lessons: [
           { id: 'mfc-4-1', title: 'Understanding the terminal', minutes: 8, kind: 'read' },
@@ -70,6 +71,7 @@ export const courses: Course[] = [
   },
   {
     id: 'linux-basics',
+    badge: { name: 'Terminal Titan', art: 'terminal' },
     title: 'Linux Terminal Basics',
     kicker: 'HANDS-ON LAB',
     description: 'Talk to a computer by typing. Learn the commands real engineers use every day.',
@@ -85,7 +87,7 @@ export const courses: Course[] = [
     modules: [
       {
         id: 'lx-1',
-        badge: { name: 'Shell Explorer', sprite: 'terminal' },
+        badge: { name: 'Shell Explorer', art: 'ruby' },
         title: 'Meet the shell',
         lessons: [
           { id: 'lx-1-1', title: 'What is a shell?', minutes: 6, kind: 'read' },
@@ -95,7 +97,7 @@ export const courses: Course[] = [
       },
       {
         id: 'lx-2',
-        badge: { name: 'File Forger', sprite: 'gem' },
+        badge: { name: 'File Forger', art: 'chalice' },
         title: 'Working with files',
         lessons: [
           { id: 'lx-2-1', title: 'Creating files with touch', minutes: 9, kind: 'lab' },
@@ -106,6 +108,7 @@ export const courses: Course[] = [
   },
   {
     id: 'organise-like-a-pro',
+    badge: { name: 'Master Organiser', art: 'stack' },
     title: 'Organise Like a Pro',
     kicker: 'FILE MANAGEMENT',
     description: 'Build folder habits that keep school work easy to find, months later.',
@@ -121,7 +124,7 @@ export const courses: Course[] = [
     modules: [
       {
         id: 'org-1',
-        badge: { name: 'Tidy Mind', sprite: 'folder' },
+        badge: { name: 'Tidy Mind', art: 'crate' },
         title: 'Folder thinking',
         lessons: [
           { id: 'org-1-1', title: 'Why structure matters', minutes: 5, kind: 'read' },
@@ -131,7 +134,7 @@ export const courses: Course[] = [
       },
       {
         id: 'org-2',
-        badge: { name: 'File Juggler', sprite: 'gem' },
+        badge: { name: 'File Juggler', art: 'loop' },
         title: 'Everyday file tasks',
         lessons: [
           { id: 'org-2-1', title: 'Copy or move?', minutes: 6, kind: 'read' },
@@ -142,6 +145,7 @@ export const courses: Course[] = [
   },
   {
     id: 'write-edit-save',
+    badge: { name: 'Published Author', art: 'mug' },
     title: 'Write, Edit, Save',
     kicker: 'PRODUCTIVITY',
     description: 'Create clean documents for assignments, applications and notes.',
@@ -157,7 +161,7 @@ export const courses: Course[] = [
     modules: [
       {
         id: 'doc-1',
-        badge: { name: 'Page Maker', sprite: 'doc' },
+        badge: { name: 'Page Maker', art: 'brush' },
         title: 'Documents 101',
         lessons: [
           { id: 'doc-1-1', title: 'Opening a text editor', minutes: 5, kind: 'read' },
@@ -169,6 +173,7 @@ export const courses: Course[] = [
   },
   {
     id: 'safe-and-smart',
+    badge: { name: 'Net Navigator', art: 'globe' },
     title: 'Safe & Smart Online',
     kicker: 'DIGITAL LITERACY',
     description: 'Protect your accounts, spot scams and judge what you read online.',
@@ -184,7 +189,7 @@ export const courses: Course[] = [
     modules: [
       {
         id: 'web-1',
-        badge: { name: 'Web Guardian', sprite: 'shield' },
+        badge: { name: 'Web Guardian', art: 'planet' },
         title: 'Staying safe',
         lessons: [
           { id: 'web-1-1', title: 'Strong passwords', minutes: 6, kind: 'read' },
@@ -196,6 +201,7 @@ export const courses: Course[] = [
   },
   {
     id: 'keyboard-confidence',
+    badge: { name: 'Speed Typist', art: 'keys' },
     title: 'Keyboard Confidence',
     kicker: 'FUNDAMENTALS',
     description: 'Find your way around a physical keyboard and learn time-saving shortcuts.',
@@ -207,7 +213,7 @@ export const courses: Course[] = [
     modules: [
       {
         id: 'kb-1',
-        badge: { name: 'Key Master', sprite: 'cup' },
+        badge: { name: 'Key Master', art: 'chip' },
         title: 'Finding your keys',
         lessons: [
           { id: 'kb-1-1', title: 'The home row', minutes: 6, kind: 'read' },

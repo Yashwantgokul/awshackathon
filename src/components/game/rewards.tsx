@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View, type StyleProp, type TextStyle } from 'react-native';
 
+import Svg, { Path } from 'react-native-svg';
+
 import { Txt, type TxtVariant } from '@/components/common/txt';
-import { PixelBadge } from '@/components/progress/pixel-badge';
 import { useAppStore } from '@/state/app-store';
 import { colors } from '@/theme/tokens';
+
+import { Coin } from './game-icon';
 
 /** Number that ticks up from `from` to `to`, like an arcade score. */
 export function CountUp({
@@ -58,7 +61,7 @@ export function CountUp({
   );
 }
 
-/** Pixel coin that spins on its vertical axis. */
+/** Gold coin that spins on its vertical axis. */
 export function SpinningCoin({ size = 28 }: { size?: number }) {
   const { state } = useAppStore();
   const [spin] = useState(() => new Animated.Value(0));
@@ -76,7 +79,7 @@ export function SpinningCoin({ size = 28 }: { size?: number }) {
   const scaleX = spin.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [1, 0.1, 1, 0.1, 1] });
   return (
     <Animated.View style={{ transform: [{ scaleX }] }}>
-      <PixelBadge sprite="coin" size={size} />
+      <Coin size={size} />
     </Animated.View>
   );
 }
@@ -135,5 +138,30 @@ export function PixelConfetti({ count = 22 }: { count?: number }) {
         />
       ))}
     </View>
+  );
+}
+
+/** Slowly turning light rays to sit behind a freshly earned badge. */
+export function ShineRays({ size, color = '#FFE9A8' }: { size: number; color?: string }) {
+  const { state } = useAppStore();
+  const [turn] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (state.settings.reduceMotion) return;
+    const loop = Animated.loop(
+      Animated.timing(turn, { toValue: 1, duration: 9000, easing: Easing.linear, useNativeDriver: true }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [turn, state.settings.reduceMotion]);
+  const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+  const rays = Array.from({ length: 12 }, (_, i) => i * 30);
+  return (
+    <Animated.View pointerEvents="none" style={{ position: 'absolute', width: size, height: size, transform: [{ rotate }] }}>
+      <Svg width={size} height={size} viewBox="-50 -50 100 100">
+        {rays.map((deg) => (
+          <Path key={deg} d="M0 0 L-5 -50 L5 -50 Z" fill={color} opacity={0.55} transform={`rotate(${deg})`} />
+        ))}
+      </Svg>
+    </Animated.View>
   );
 }

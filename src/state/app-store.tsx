@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import { achievements as allAchievements } from '@/data/achievements';
 import { defaultSettings, mockActivity, mockProfile, mockProgress } from '@/data/user';
 import { labSessionService, progressService } from '@/services';
-import { findLessonContext } from '@/services/mock/courseService';
+import { findLessonContext, flatLessons } from '@/services/mock/courseService';
 import type { FileSystem, LabSession } from '@/types/lab';
 import type {
   ActivityItem,
@@ -32,6 +32,8 @@ interface AppState {
   activity: ActivityItem[];
   settings: AppSettings;
   labOpened: boolean;
+  /** True once the student has picked or built an avatar. */
+  avatarSet: boolean;
   lab: LabSession;
   lastReward: LessonReward | null;
 }
@@ -58,6 +60,7 @@ const initialState: AppState = {
   activity: mockActivity,
   settings: defaultSettings,
   labOpened: false,
+  avatarSet: false,
   lab: idleLab(),
   lastReward: null,
 };
@@ -78,6 +81,9 @@ function withAchievements(state: AppState): { state: AppState; fresh: string[] }
     streak: state.streak,
     labOpened: state.labOpened,
     perfectQuiz: Object.values(state.quizScores).some((s) => s === 100),
+    xp: state.xp,
+    coins: state.coins,
+    avatarSet: state.avatarSet,
   });
   const fresh = earned.filter((id) => !state.unlocked.includes(id));
   if (!fresh.length) return { state, fresh };
@@ -124,7 +130,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     () => ({
       completeOnboarding: () => patch((s) => ({ ...s, onboarded: true })),
       setLanguage: (language) => patch((s) => ({ ...s, language })),
-      updateProfile: (p) => patch((s) => ({ ...s, profile: { ...s.profile, ...p } })),
+      updateProfile: (p) =>
+        patch((s) => {
+          const next = { ...s, profile: { ...s.profile, ...p }, avatarSet: s.avatarSet || !!p.avatar };
+          return withAchievements(next).state;
+        }),
       updateSettings: (p) => patch((s) => ({ ...s, settings: { ...s.settings, ...p } })),
       completeLesson: (lessonId, xp, score) => {
         const s = ref.current;
@@ -139,6 +149,10 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         const coins = repeat ? 2 : xp >= 50 ? 15 : xp >= 40 ? 10 : 5;
         const streak = firstToday ? s.streak + 1 : s.streak;
         const completedNext = repeat ? s.completed : [...s.completed, lessonId];
+        const courseDone =
+          !repeat && ctx && flatLessons(ctx.course).every((l) => completedNext.includes(l.id)) ? ctx.course.id : null;
+        const rankBefore = progressService.rankFor(s.xp);
+        const rankAfter = progressService.rankFor(s.xp + earnedXp);
         const moduleDone =
           !repeat && ctx?.module.lessons.every((l) => completedNext.includes(l.id)) ? ctx.module.id : null;
         const detail =
@@ -171,6 +185,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           coins,
           streakUp: firstToday ? streak : null,
           moduleBadge: moduleDone,
+          courseBadge: courseDone,
+          rankUp: rankAfter.name !== rankBefore.name ? rankAfter.name : null,
         };
         commit({ ...next, lastReward: reward });
         return reward;

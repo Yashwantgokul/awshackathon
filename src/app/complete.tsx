@@ -5,12 +5,13 @@ import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-n
 import { Sparkles } from '@/components/common/brand';
 import { Button } from '@/components/common/button';
 import { Icon } from '@/components/common/icon';
+import type { RankName } from '@/components/game/art';
 import { Screen } from '@/components/common/screen';
 import { Sticker } from '@/components/common/sticker';
 import { Txt } from '@/components/common/txt';
-import { CountUp, PixelConfetti, SpinningCoin } from '@/components/game/rewards';
+import { ChapterBadge, Coin, CourseBadge, RankCrest, StatIcon } from '@/components/game/game-icon';
+import { CountUp, PixelConfetti, ShineRays, SpinningCoin } from '@/components/game/rewards';
 import { AchievementBadge } from '@/components/progress/badge';
-import { PixelBadge } from '@/components/progress/pixel-badge';
 import { achievements } from '@/data/achievements';
 import { progressService } from '@/services';
 import { findLessonContext } from '@/services/mock/courseService';
@@ -56,6 +57,7 @@ export default function CompleteScreen() {
   const next = ctx ? progressService.nextLesson(ctx.course, completed) : null;
   const unlocked = achievements.filter((a) => reward.newAchievements.includes(a.id));
   const chapter = reward.moduleBadge ? ctx?.course.modules.find((m) => m.id === reward.moduleBadge) : undefined;
+  const finishedCourse = reward.courseBadge && ctx?.course.id === reward.courseBadge ? ctx.course : undefined;
   const fade = { opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] };
 
   // Level bar grows from where the student was to where they are now.
@@ -105,7 +107,7 @@ export default function CompleteScreen() {
           <Animated.View style={[styles.loot, fade]}>
             <View style={[styles.lootTile, { backgroundColor: colors.yellowSoft }]}>
               <View style={styles.lootIcon}>
-                <Icon name="bolt" size={22} color="#B58A12" />
+                <StatIcon name="xp" size={26} />
               </View>
               <CountUp to={reward.xp} prefix="+" delay={350} style={{ fontSize: 26, lineHeight: 30 }} />
               <Txt variant="small" color={colors.muted}>
@@ -123,7 +125,7 @@ export default function CompleteScreen() {
             </View>
             <View style={[styles.lootTile, { backgroundColor: reward.streakUp ? '#FFE1D6' : colors.surface }]}>
               <View style={styles.lootIcon}>
-                <PixelBadge sprite="flame" size={24} />
+                <StatIcon name="streak" size={26} />
               </View>
               <CountUp
                 from={reward.streakUp ? streak - 1 : streak}
@@ -162,34 +164,64 @@ export default function CompleteScreen() {
             </View>
             {reward.levelUp && (
               <View style={styles.levelUp}>
-                <PixelBadge sprite="cup" size={22} />
+                <StatIcon name="xp" size={20} />
                 <Txt variant="label" color={colors.yellow}>
                   Level up! You are now a {reward.levelUp}.
                 </Txt>
               </View>
             )}
             <View style={styles.wallet}>
-              <PixelBadge sprite="coin" size={16} />
+              <Coin size={18} />
               <Txt variant="small" color={colors.subtle}>
                 Wallet: {coins} coins
               </Txt>
             </View>
           </Animated.View>
 
+          {reward.rankUp && (
+            <Animated.View style={[styles.reveal, styles.rankUp, fade]}>
+              <View style={styles.revealArt}>
+                <ShineRays size={150} color="#FFFFFF" />
+                <RankCrest rank={reward.rankUp as RankName} size={96} />
+              </View>
+              <Txt variant="kicker" color={colors.yellow}>
+                RANK UP
+              </Txt>
+              <Txt variant="h2" color={colors.white}>
+                You reached {reward.rankUp}!
+              </Txt>
+            </Animated.View>
+          )}
+
+          {finishedCourse && (
+            <Animated.View style={[styles.reveal, { backgroundColor: colors.yellowSoft }, fade]}>
+              <View style={styles.revealArt}>
+                <ShineRays size={150} />
+                <CourseBadge art={finishedCourse.badge.art} size={92} />
+              </View>
+              <Txt variant="kicker" color="#8A6A12">
+                COURSE BADGE EARNED
+              </Txt>
+              <Txt variant="h2">{finishedCourse.badge.name}</Txt>
+              <Txt variant="small" color={colors.muted}>
+                You finished every lesson in {finishedCourse.title}.
+              </Txt>
+            </Animated.View>
+          )}
+
           {chapter && (
-            <Animated.View style={[styles.chapter, fade]}>
-              <View style={styles.chapterArt}>
-                <PixelBadge sprite={chapter.badge.sprite} size={64} />
+            <Animated.View style={[styles.reveal, fade]}>
+              <View style={styles.revealArt}>
+                <ShineRays size={140} />
+                <ChapterBadge art={chapter.badge.art} size={84} />
               </View>
-              <View style={{ flex: 1 }}>
-                <Txt variant="kicker" color={colors.orangeDeep}>
-                  CHAPTER BADGE EARNED
-                </Txt>
-                <Txt variant="h3">{chapter.badge.name}</Txt>
-                <Txt variant="small" color={colors.muted}>
-                  Finished {chapter.title}
-                </Txt>
-              </View>
+              <Txt variant="kicker" color={colors.orangeDeep}>
+                CHAPTER BADGE EARNED
+              </Txt>
+              <Txt variant="h2">{chapter.badge.name}</Txt>
+              <Txt variant="small" color={colors.muted}>
+                Finished {chapter.title}
+              </Txt>
             </Animated.View>
           )}
 
@@ -238,23 +270,17 @@ const styles = StyleSheet.create({
   fill: { height: 10, borderRadius: 5, backgroundColor: colors.orange },
   levelUp: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   wallet: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  chapter: {
+  reveal: {
     alignSelf: 'stretch',
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    padding: 14,
-    borderRadius: radii.lg,
+    gap: 4,
+    paddingBottom: 18,
+    borderRadius: radii.xl,
     backgroundColor: colors.white,
+    overflow: 'hidden',
   },
-  chapterArt: {
-    width: 80,
-    height: 80,
-    borderRadius: 24,
-    backgroundColor: colors.peach,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  rankUp: { backgroundColor: colors.charcoal },
+  revealArt: { width: 150, height: 130, alignItems: 'center', justifyContent: 'center' },
   unlock: {
     alignSelf: 'stretch',
     flexDirection: 'row',

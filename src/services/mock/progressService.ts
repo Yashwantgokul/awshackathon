@@ -1,3 +1,4 @@
+import type { RankName } from '@/components/game/art';
 import { courses } from '@/data/courses';
 import type { Course, LessonState, LessonSummary } from '@/types/course';
 import type { Level } from '@/types/user';
@@ -72,13 +73,22 @@ export interface AchievementInput {
   streak: number;
   labOpened: boolean;
   perfectQuiz: boolean;
+  xp: number;
+  coins: number;
+  avatarSet: boolean;
 }
 
 /** Pure rules that decide which badges a student has earned. */
 export function earnedAchievements(input: AchievementInput): string[] {
   const earned: string[] = [];
   if (input.completed.size > 0) earned.push('first-step');
+  if (input.avatarSet) earned.push('main-character');
   if (input.streak >= 5) earned.push('five-day-streak');
+  if (input.streak >= 7) earned.push('week-warrior');
+  if (input.completed.size >= 10) earned.push('locked-in');
+  if (moduleBadges(input.completed).filter((b) => b.earned).length >= 3) earned.push('badge-hunter');
+  if (input.coins >= 250) earned.push('coin-collector');
+  if (input.xp >= 1000) earned.push('rising-star');
   if (input.labOpened) earned.push('explorer');
   const filesModule = courses[0].modules.find((m) => m.id === 'mfc-2');
   if (filesModule?.lessons.every((l) => input.completed.has(l.id))) earned.push('file-master');
@@ -95,18 +105,22 @@ export function earnedAchievements(input: AchievementInput): string[] {
 }
 
 export interface Rank {
-  name: 'Bronze' | 'Silver' | 'Gold' | 'Diamond';
+  name: RankName;
   min: number;
   next: number | null;
-  tint: { a: string; b: string; c: string };
+  /** Accent used for bars and labels next to the crest. */
+  color: string;
 }
 
 const RANKS: Rank[] = [
-  { name: 'Bronze', min: 0, next: 600, tint: { a: '#F5C9A3', b: '#C8693A', c: '#8A4320' } },
-  { name: 'Silver', min: 600, next: 1500, tint: { a: '#FFFFFF', b: '#C9C8C4', c: '#8E8D93' } },
-  { name: 'Gold', min: 1500, next: 3000, tint: { a: '#FFE9A8', b: '#F7C94E', c: '#C9962A' } },
-  { name: 'Diamond', min: 3000, next: null, tint: { a: '#E6FBFF', b: '#6BD9E9', c: '#2E9BB0' } },
+  { name: 'Bronze', min: 0, next: 600, color: '#C8693A' },
+  { name: 'Silver', min: 600, next: 1200, color: '#9C9CA4' },
+  { name: 'Gold', min: 1200, next: 2000, color: '#E0A82E' },
+  { name: 'Platinum', min: 2000, next: 3200, color: '#3FB5A8' },
+  { name: 'Diamond', min: 3200, next: null, color: '#7F5AF0' },
 ];
+
+export const allRanks = RANKS;
 
 export function rankFor(xp: number): Rank {
   return [...RANKS].reverse().find((r) => xp >= r.min) ?? RANKS[0];
@@ -131,4 +145,12 @@ export function moduleBadges(completed: Set<string>) {
       earned: module.lessons.every((l) => completed.has(l.id)),
     })),
   );
+}
+
+/** Golden course badges, earned by finishing every lesson in a course. */
+export function courseBadges(completed: Set<string>) {
+  return courses.map((course) => ({
+    course,
+    earned: flatLessons(course).every((l) => completed.has(l.id)),
+  }));
 }
