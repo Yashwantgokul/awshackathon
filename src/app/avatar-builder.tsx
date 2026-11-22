@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AvatarView } from '@/avatar/avatar-view';
 import { randomSeed, resolvedParts, type AvatarConfig } from '@/avatar/render';
@@ -32,6 +32,9 @@ function Swatch({ hex, selected, onPress }: { hex: string; selected: boolean; on
 
 /** Full avatar customiser: art style, every face part, colours and background. */
 export default function AvatarBuilderScreen() {
+  const { width } = useWindowDimensions();
+  // Four options per row, filling the content width (capped for tablets and web).
+  const cell = Math.floor((Math.min(width, 520) - space.gutter * 2 - 8 * 3) / 4);
   const { state, actions } = useAppStore();
   const [draft, setDraft] = useState<AvatarConfig>(state.profile.avatar);
   const [tab, setTab] = useState<Tab>('style');
@@ -133,7 +136,7 @@ export default function AvatarBuilderScreen() {
                   accessibilityState={{ checked: on }}
                   accessibilityLabel={`${activePart.label} ${v}`}
                   onPress={() => setPart(activePart.key, v)}
-                  style={[styles.cell, on && styles.selected]}>
+                  style={[styles.cell, { width: cell, height: cell }, on && styles.selected]}>
                   {v === 'none' ? (
                     <View style={styles.none}>
                       <Icon name="close" size={20} color={colors.muted} />
@@ -142,7 +145,7 @@ export default function AvatarBuilderScreen() {
                       </Txt>
                     </View>
                   ) : (
-                    <AvatarView config={{ ...draft, parts: { ...draft.parts, [activePart.key]: v } }} size={64} rounded={false} />
+                    <AvatarView config={{ ...draft, parts: { ...draft.parts, [activePart.key]: v } }} size={cell - 18} rounded={false} />
                   )}
                 </Pressable>
               );
@@ -208,8 +211,6 @@ const styles = StyleSheet.create({
   selected: { borderColor: colors.orange, backgroundColor: colors.peach },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cell: {
-    width: '23.5%',
-    aspectRatio: 1,
     borderRadius: 20,
     backgroundColor: colors.surface,
     alignItems: 'center',

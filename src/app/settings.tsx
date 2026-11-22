@@ -60,9 +60,6 @@ export default function SettingsScreen() {
           />
         </RowGroup>
 
-        <RowGroup title="Appearance">
-          <Row icon="moon" label="Theme" detail="Dark theme is not part of this prototype" value="Light" />
-        </RowGroup>
 
         <RowGroup title="Accessibility">
           <ToggleRow

@@ -9,6 +9,7 @@ import { Screen } from '@/components/common/screen';
 import { Sticker } from '@/components/common/sticker';
 import { Txt } from '@/components/common/txt';
 import { AchievementBadge } from '@/components/progress/badge';
+import { LearningHeatmap } from '@/components/progress/heatmap';
 import { ActivityChart } from '@/components/progress/weekly-chart';
 import { achievements } from '@/data/achievements';
 import { courses } from '@/data/courses';
@@ -91,6 +92,7 @@ export default function ProgressScreen() {
         </View>
 
         <ActivityChart weekly={state.weeklyMinutes} lessonsThisWeek={lessonsThisWeek} />
+        <LearningHeatmap weekly={state.weeklyMinutes} streak={state.streak} />
 
         <View style={styles.section}>
           <SectionHeader title="Achievements" action="View all" onAction={() => router.push('/achievements')} />

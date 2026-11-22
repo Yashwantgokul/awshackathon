@@ -16,9 +16,17 @@ This repository holds the mobile frontend, built with React Native, Expo and Typ
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/course.png" width="200"> | <img src="docs/screenshots/course-badges.png" width="200"> | <img src="docs/screenshots/lesson.png" width="200"> | <img src="docs/screenshots/quiz.png" width="200"> |
 
-| Progress | Profile | Achievements | Avatar builder |
+| Progress | Learning heatmap | Profile | Achievements |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/progress.png" width="200"> | <img src="docs/screenshots/profile.png" width="200"> | <img src="docs/screenshots/achievements.png" width="200"> | <img src="docs/screenshots/avatar-builder.png" width="200"> |
+| <img src="docs/screenshots/progress.png" width="200"> | <img src="docs/screenshots/heatmap.png" width="200"> | <img src="docs/screenshots/profile.png" width="200"> | <img src="docs/screenshots/achievements.png" width="200"> |
+
+### Build your own avatar
+
+Students design a face that appears on their profile and across the app. Pick one of three art styles (Pop, Sketch or Doodle), then change every part one at a time: hair, eyes, brows, mouth, nose, ears, shirt, glasses, earrings and beard. Each part shows a live preview grid. You can also recolour skin, hair, glasses and clothing, pick a background, shuffle for a random look, or reset.
+
+| Styles and parts | Every part, previewed | Colours | Background |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/avatar-builder.png" width="200"> | <img src="docs/screenshots/avatar-sketch.png" width="200"> | <img src="docs/screenshots/avatar-colours.png" width="200"> | <img src="docs/screenshots/avatar-background.png" width="200"> |
 
 ### The virtual lab
 
@@ -39,14 +47,15 @@ All of it works today on local data, with no backend.
 ## Features
 
 - **Onboarding**: three intro slides, English or Tamil, and a choice of avatar.
-- **Avatar builder**: three art styles, with every face part, colour and background customisable.
+- **Avatar builder**: three art styles and ten customisable parts, each with a live preview grid, plus skin, hair and clothing colours, backgrounds, shuffle and reset. The avatar earns the Main Character achievement.
 - **Home dashboard**: streak, XP and level, a continue-learning card, quick actions, a daily challenge, picks for you and recent activity.
 - **Learn**: search, category filters and course cards with progress.
 - **Courses and lessons**: modules with completed, current and locked lessons, plus illustrated lessons with steps, tips and commands.
 - **Quizzes**: multiple choice with instant feedback, explanations and a final score.
 - **Virtual lab**: a launch sequence with error and retry, a mobile-first Linux desktop, a file manager, a practice terminal (`pwd`, `ls`, `cd`, `mkdir`, `touch`, `echo`, `whoami`, `help`, `clear`) and automatic task checking.
 - **Gamification**: XP with count-up rewards, spinning gold coins, daily streaks, levels and five ranks (Bronze, Silver, Gold, Platinum, Diamond) with crests. Every module awards a pixel-art chapter badge and every course a golden badge, revealed with light rays and confetti. Thirteen achievements to unlock, from First Step to Rising Star.
-- **Progress, profile and settings**: weekly and monthly activity, skills, course progress, profile editing, notifications, larger text and reduced motion.
+- **Progress**: weekly and monthly activity charts, a GitHub-style learning heatmap of the last 12 weeks, skills and course progress.
+- **Profile and settings**: a stat card for XP, rank, badges and streak, plus a coin wallet and profile editing. Settings cover language, reminders, achievement alerts, larger text, reduced motion and a demo reset. The app is intentionally light-theme only.
 
 ## Tech stack
 
@@ -89,6 +98,13 @@ src/
   state/          App store (progress, XP, settings, lab session)
   theme/          Design tokens
 ```
+
+## Roadmap
+
+See [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md). Highlights:
+- A learning companion character who guides students through every lesson.
+- Daily quests and a coin shop.
+- A premium system design lab, where students' design choices are deployed to the cloud, load-tested with k6 and scored on real latency and cost.
 
 ## Connecting the backend
 
