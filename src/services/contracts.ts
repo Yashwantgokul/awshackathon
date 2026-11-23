@@ -13,6 +13,7 @@ import type {
   LaunchStageId,
   VerifyResult,
 } from '@/types/lab';
+import type { DesignDecisions, DesignRunState, DesignRunTicket, DesignScenario } from '@/types/design';
 import type { HuntCommandResult, HuntLevel, HuntSession } from '@/types/hunt';
 import type { Lesson, Quiz } from '@/types/lesson';
 import type { RcaCase, RcaResult, RcaRival, RcaSubmission } from '@/types/rca';
@@ -26,6 +27,15 @@ export interface HuntService {
   openLevel(levelId: string, studentKey: string): Promise<HuntSession>;
   runCommand(sessionId: string, input: string, hintsUsed: number): Promise<HuntCommandResult>;
   closeLevel(sessionId: string): Promise<void>;
+}
+
+/** System Design Lab. Runs real infrastructure, so it has no simulated results. */
+export interface DesignLabService {
+  readonly available: boolean;
+  listScenarios(): Promise<DesignScenario[]>;
+  startRun(scenarioId: string, decisions: DesignDecisions, studentKey: string): Promise<DesignRunTicket>;
+  getRun(ticket: DesignRunTicket): Promise<DesignRunState>;
+  cancelRun(ticket: DesignRunTicket): Promise<void>;
 }
 
 /** Competitive RCA rounds. Grading belongs on the server once the backend exists. */

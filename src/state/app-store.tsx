@@ -6,6 +6,7 @@ import { RCA_START_RATING } from '@/data/rca-tiers';
 import { defaultSettings, mockActivity, mockProfile, mockProgress } from '@/data/user';
 import { labSessionService, progressService } from '@/services';
 import { findLessonContext, flatLessons } from '@/services/mock/courseService';
+import type { DesignProgress, DesignResult } from '@/types/design';
 import type { HuntClear, HuntProgress } from '@/types/hunt';
 import type { FileSystem, LabSession } from '@/types/lab';
 import type { RcaProgress, RcaResult } from '@/types/rca';
@@ -46,6 +47,8 @@ interface AppState {
   rca: RcaProgress;
   /** Kurinji Key Hunt progress. */
   hunt: HuntProgress;
+  /** System Design Lab runs, newest first. */
+  design: DesignProgress;
   lab: LabSession;
   lastReward: LessonReward | null;
 }
@@ -78,6 +81,7 @@ const initialState: AppState = {
   inventory: { freeze: 1, boost: 0, frame: 0 },
   rca: { rating: RCA_START_RATING, played: {} },
   hunt: { studentKey: Math.random().toString(36).slice(2, 12), cleared: {} },
+  design: { runs: {}, passed: {} },
   lab: idleLab(),
   lastReward: null,
 };
@@ -133,6 +137,8 @@ interface Actions {
   recordRcaResult: (result: RcaResult) => void;
   /** Saves a cleared Key Hunt room once. Replays change nothing. */
   completeHuntLevel: (clear: HuntClear) => void;
+  /** Saves a measured design run. Rewards are paid on a scenario's first pass only. */
+  recordDesignRun: (result: DesignResult, reward: { title: string; xp: number; coins: number }) => void;
 }
 
 const StoreContext = createContext<{ state: AppState; actions: Actions } | null>(null);
@@ -248,6 +254,27 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         void labSessionService.endSession();
         commit({ ...initialState, onboarded: true, lab: idleLab() });
       },
+      recordDesignRun: (result, reward) =>
+        patch((s) => {
+          const existing = s.design.runs[result.scenarioId] ?? [];
+          if (existing.some((r) => r.runId === result.runId)) return s;
+          const runs = { ...s.design.runs, [result.scenarioId]: [result, ...existing].slice(0, 10) };
+          if (!result.passed || s.design.passed[result.scenarioId]) return { ...s, design: { ...s.design, runs } };
+          const weekly = [...s.weeklyMinutes];
+          const firstToday = weekly[weekly.length - 1] === 0;
+          weekly[weekly.length - 1] += 5;
+          const next: AppState = {
+            ...s,
+            design: { runs, passed: { ...s.design.passed, [result.scenarioId]: true } },
+            xp: s.xp + reward.xp,
+            coins: s.coins + reward.coins,
+            streak: firstToday ? s.streak + 1 : s.streak,
+            weeklyMinutes: weekly,
+            today: { ...s.today, xp: s.today.xp + reward.xp, practice: s.today.practice + 1 },
+            activity: [activity('lab', `System Design: ${reward.title}`, `Target met · +${reward.xp} XP`), ...s.activity],
+          };
+          return withAchievements(next).state;
+        }),
       completeHuntLevel: (c) =>
         patch((s) => {
           if (s.hunt.cleared[c.levelId]) return s;

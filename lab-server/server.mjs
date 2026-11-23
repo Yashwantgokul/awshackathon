@@ -13,6 +13,8 @@ import { labTasks } from '../src/data/lessons.ts';
 import { createRoom, judgeUnlock } from '../src/services/mock/huntService.ts';
 import { checkTask } from '../src/services/mock/labService.ts';
 
+import { createDesignRunner } from './design-runner.mjs';
+
 const PORT = Number(process.env.LAB_PORT ?? 8787);
 const HOST = process.env.LAB_HOST ?? '127.0.0.1';
 const ACCESS_TOKEN = process.env.LAB_ACCESS_TOKEN ?? '';
@@ -58,6 +60,7 @@ class HttpError extends Error {
 }
 
 const quote = (value) => `'${String(value).replace(/'/g, `'\\''`)}'`;
+let design;
 
 function docker(args, { input = '', timeoutMs = 30000 } = {}) {
   return new Promise((resolve, reject) => {
@@ -435,6 +438,22 @@ async function handle(req, res) {
   if (req.method === 'POST' && pathname === '/v1/labs') {
     return send(res, 201, await createLab(await readJson(req)));
   }
+  if (req.method === 'POST' && pathname === '/v1/design/runs') {
+    const engine = await docker(['version', '--format', '{{.Server.Version}}'], { timeoutMs: 8000 });
+    if (engine.code !== 0) {
+      throw new HttpError(503, 'docker_down', 'Docker is not running. Open Docker Desktop, wait until it is ready, then try again.');
+    }
+    const missing = await design.missingImages();
+    if (missing.length) throw new HttpError(503, 'images_missing', 'The test bench is not set up. Run: npm run lab:build');
+    return send(res, 202, design.submit(await readJson(req)));
+  }
+  const designMatch = pathname.match(/^\/v1\/design\/runs\/([a-f0-9]{24})$/);
+  if (designMatch) {
+    if (req.method === 'GET') return send(res, 200, design.state(req.headers.authorization, designMatch[1]));
+    if (req.method === 'DELETE') return send(res, 200, design.cancel(req.headers.authorization, designMatch[1]));
+    return send(res, 405, { error: 'method_not_allowed', message: 'Method not allowed.' });
+  }
+
   const match = pathname.match(/^\/v1\/labs\/([a-f0-9]{24})(?:\/(commands|files|verify))?$/);
   if (!match) return send(res, 404, { error: 'not_found', message: 'Not found.' });
   const [, id, action] = match;
@@ -479,6 +498,7 @@ async function reap() {
 
 async function shutdown() {
   server.close();
+  await design.shutdown();
   await Promise.all([...labs.values()].map(removeLab));
   process.exit(0);
 }
@@ -506,6 +526,8 @@ async function start() {
     process.exit(1);
   }
   await removeOrphans();
+  design = createDesignRunner({ docker, HttpError });
+  await design.cleanup();
   setInterval(() => void reap().catch(() => {}), Math.min(30000, Math.max(1000, SESSION_SECONDS * 250))).unref();
   process.on('SIGINT', () => void shutdown());
   process.on('SIGTERM', () => void shutdown());

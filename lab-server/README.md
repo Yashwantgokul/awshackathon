@@ -19,6 +19,10 @@ Remove `EXPO_PUBLIC_LAB_API_URL` from `.env.local` to go back to the simulated l
 
 Each lab has no network, 128 MB of memory, 0.25 CPU, 64 processes and 20 MB of storage. It runs as a non-root user with no Linux capabilities and a read-only system. Commands stop after 10 seconds. Labs end after 45 minutes, or after 15 idle minutes.
 
+## System Design Lab
+
+Each run creates a private Docker network with no internet, then starts Postgres, an Nginx load balancer, app servers, and any Redis, replica or workers the student chose. k6 sends real traffic, and everything is deleted afterwards. Runs happen one at a time and use up to about 900 MB of memory. Latency and errors are measured on small practice containers, so compare designs with each other rather than treating them as production numbers. Costs are estimates from sample cloud prices.
+
 ## Testing on a phone
 
 The API only listens on localhost by default because it controls Docker. For a phone on the same trusted Wi-Fi, set a long random token on both sides:

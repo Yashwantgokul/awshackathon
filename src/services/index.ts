@@ -1,6 +1,7 @@
-import type { CourseService, HuntService, LabSessionService, RcaService } from './contracts';
+import type { CourseService, DesignLabService, HuntService, LabSessionService, RcaService } from './contracts';
 import { mockCourseService } from './mock/courseService';
 import { LAB_API_URL } from './docker/client';
+import { dockerDesignService } from './docker/designService';
 import { dockerHuntService } from './docker/huntService';
 import { dockerLabService } from './docker/labService';
 import { mockHuntService } from './mock/huntService';
@@ -16,5 +17,6 @@ export const courseService: CourseService = mockCourseService;
 export const labSessionService: LabSessionService = LAB_API_URL ? dockerLabService : mockLabService;
 export const rcaService: RcaService = mockRcaService;
 export const huntService: HuntService = LAB_API_URL ? dockerHuntService : mockHuntService;
+export const designLabService: DesignLabService = dockerDesignService;
 
 export * as progressService from './mock/progressService';
