@@ -54,6 +54,56 @@ Students design a face that appears on their profile and across the app. Pick on
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/lab-verify.png" width="200"> | <img src="docs/screenshots/complete.png" width="200"> | <img src="docs/screenshots/badge-reveal.png" width="200"> |
 
+With the Lab API running, each student gets a real Linux desktop in a private container, controlled by touch.
+
+| Real Linux desktop |
+| :---: |
+| <img src="docs/screenshots/desktop-real.png" width="200"> |
+
+### DSA Quest
+
+A daily path from Big-O to interview problems. Short drills build up to real coding problems, which are run against public and hidden tests.
+
+| Learning path | Trace the code | Parsons puzzle | Problem |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/dsa-path.png" width="200"> | <img src="docs/screenshots/dsa-lesson.png" width="200"> | <img src="docs/screenshots/dsa-parsons.png" width="200"> | <img src="docs/screenshots/dsa-problem.png" width="200"> |
+
+| Visualise an example | Write the solution | Accepted, with rewards |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/dsa-visualise.png" width="200"> | <img src="docs/screenshots/dsa-code.png" width="200"> | <img src="docs/screenshots/dsa-accepted.png" width="200"> |
+
+### Code IDE and Web Lab
+
+Students write and run code on a phone, then build a web page and share it with a link and QR code.
+
+| IDE | Program output | Web Lab editor | Live preview | Published site |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/ide-code.png" width="160"> | <img src="docs/screenshots/ide-output.png" width="160"> | <img src="docs/screenshots/web-editor.png" width="160"> | <img src="docs/screenshots/web-preview.png" width="160"> | <img src="docs/screenshots/web-live.png" width="160"> |
+
+### Kurinji Key Hunt
+
+A Linux wargame where each room is unlocked with real commands.
+
+| The rooms | Real terminal | Room unlocked |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/hunt-trail.png" width="200"> | <img src="docs/screenshots/hunt-terminal.png" width="200"> | <img src="docs/screenshots/hunt-cleared.png" width="200"> |
+
+### Competitive RCA
+
+Timed incident rounds where students gather evidence, name the root cause and compare their score with simulated players.
+
+| Round brief | Investigate | Round report |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/rca-brief.png" width="200"> | <img src="docs/screenshots/rca-investigate.png" width="200"> | <img src="docs/screenshots/rca-result.png" width="200"> |
+
+### System Design Lab
+
+Students choose a design, deploy it to practice containers and load-test it with k6.
+
+| Scenarios | Design builder | Measured report |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/design-scenarios.png" width="200"> | <img src="docs/screenshots/design-builder.png" width="200"> | <img src="docs/screenshots/design-report.png" width="200"> |
+
 ## The student journey
 
 Open EduCloud → pick a learning path → start a lesson → read the steps → launch a virtual computer → complete the task → check the work → earn XP → see progress update.
