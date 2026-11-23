@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/common/button';
 import { Icon } from '@/components/common/icon';
 import { Txt } from '@/components/common/txt';
-import { addEntry, displayPath, HOME, listDir, parentOf } from '@/services/mock/labService';
+import { labSessionService } from '@/services';
+import { displayPath, HOME, listDir, parentOf } from '@/services/mock/labService';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import type { FileSystem, FsEntryType } from '@/types/lab';
 
@@ -17,7 +18,7 @@ type Props = {
 
 const itemCount = (n: number) => (n === 0 ? 'Empty' : n === 1 ? '1 item' : `${n} items`);
 
-/** Touch-first file manager over the simulated workspace. */
+/** Touch-first file manager over the practice computer's files. */
 export function FilesView({ fs, onChange, onNotice }: Props) {
   const insets = useSafeAreaInsets();
   const [dir, setDir] = useState(HOME);
@@ -27,9 +28,12 @@ export function FilesView({ fs, onChange, onNotice }: Props) {
   const entries = listDir(fs, dir);
   const crumbs = displayPath(dir).split('/').filter(Boolean);
 
-  const create = () => {
-    if (!creating) return;
-    const result = addEntry(fs, dir, name.trim(), creating);
+  const [saving, setSaving] = useState(false);
+  const create = async () => {
+    if (!creating || saving) return;
+    setSaving(true);
+    const result = await labSessionService.createEntry(fs, dir, name.trim(), creating);
+    setSaving(false);
     if (result.error) return setError(result.error);
     onChange(result.fs);
     onNotice(`${creating === 'dir' ? 'Folder' : 'File'} "${name.trim()}" created`);
@@ -127,7 +131,7 @@ export function FilesView({ fs, onChange, onNotice }: Props) {
               autoCapitalize="none"
               autoCorrect={false}
               returnKeyType="done"
-              onSubmitEditing={create}
+              onSubmitEditing={() => void create()}
               style={[styles.input, error && { borderColor: colors.red }]}
               accessibilityLabel={creating === 'dir' ? 'Folder name' : 'File name'}
             />
@@ -138,7 +142,7 @@ export function FilesView({ fs, onChange, onNotice }: Props) {
             )}
             <View style={{ flexDirection: 'row', gap: 10, marginTop: space.sm }}>
               <Button label="Cancel" variant="secondary" onPress={close} style={{ flex: 1 }} />
-              <Button label="Create" onPress={create} disabled={!name.trim()} style={{ flex: 1 }} />
+              <Button label="Create" onPress={() => void create()} disabled={!name.trim()} loading={saving} style={{ flex: 1 }} />
             </View>
           </View>
         </KeyboardAvoidingView>

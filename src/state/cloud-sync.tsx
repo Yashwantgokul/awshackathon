@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { useAuth } from '@/auth/auth-provider';
+import { setLabTokenProvider } from '@/services/cloud/labService';
 import { fetchCloudState, saveCloudState } from '@/services/cloud-state';
+import { configureLab } from '@/services';
 
 import { toSnapshot, useAppStore } from './app-store';
 
@@ -65,6 +67,12 @@ export function CloudSyncProvider({ children }: { children: ReactNode }) {
   }, [actions, getAccessToken]);
 
   /** Loads saved progress once per sign-in. Callers that ask while a load is running share it. */
+  // Signed-in students get a real cloud computer; guests keep the on-device practice one.
+  useEffect(() => {
+    setLabTokenProvider(getAccessToken);
+    configureLab({ cloud: status === 'signedIn' });
+  }, [status, getAccessToken]);
+
   const pull = useCallback((): Promise<PullResult> => {
     if (ready) return Promise.resolve({ loaded: true, onboarded: stateRef.current.onboarded });
     if (!inflight.current) {

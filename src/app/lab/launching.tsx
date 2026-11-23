@@ -16,7 +16,7 @@ import type { LaunchStageId } from '@/types/lab';
 
 const order: LaunchStageId[] = ['preparing', 'configuring', 'connecting', 'ready'];
 
-/** Simulated provisioning sequence with error and retry states. */
+/** Starts the practice computer (cloud or simulated) with error and retry states. */
 export default function LaunchingScreen() {
   const { lessonId } = useLocalSearchParams<{ lessonId?: string }>();
   const { state, actions } = useAppStore();
@@ -51,8 +51,11 @@ export default function LaunchingScreen() {
     failNext.current = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     handle.done
-      .then(() => {
+      .then(async () => {
         actions.startLab(lessonId ?? null);
+        // A real computer reports its own files; the simulation keeps its starter workspace.
+        const fs = await labSessionService.loadFs();
+        if (fs) actions.setLabFs(fs);
         timer = setTimeout(() => router.replace('/lab/workspace'), 700);
       })
       .catch((e: Error) => setError(e.message));
@@ -141,7 +144,7 @@ export default function LaunchingScreen() {
 
         <View style={styles.demo}>
           <Txt variant="small" color={colors.subtle} align="center">
-            Demo mode · simulated on this device
+            {labSessionService.isSimulated ? 'Demo mode · simulated on this device' : 'Live practice computer'}
           </Txt>
         </View>
       </View>

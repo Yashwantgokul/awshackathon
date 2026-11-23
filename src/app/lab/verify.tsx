@@ -17,7 +17,7 @@ import { useAppStore } from '@/state/app-store';
 import { colors, radii, space } from '@/theme/tokens';
 import type { VerifyResult } from '@/types/lab';
 
-/** Checks the simulated workspace against the lesson's task. */
+/** Checks the practice computer against the lesson's task. */
 export default function VerifyScreen() {
   const { state, actions } = useAppStore();
   const lessonId = state.lab.lessonId;
@@ -62,6 +62,7 @@ export default function VerifyScreen() {
   const complete = () => {
     const lesson = buildLesson(lessonId);
     actions.completeLesson(lessonId, lesson?.xp ?? 50);
+    void labSessionService.endSession();
     actions.endLab();
     router.dismissAll();
     router.replace('/complete');

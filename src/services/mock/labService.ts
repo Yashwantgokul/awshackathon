@@ -5,7 +5,16 @@
  * provision a container on EC2 and stream it; the contract stays the same.
  */
 import type { LabSessionService } from '@/services/contracts';
-import type { CommandResult, FileSystem, FsEntry, LaunchStage, TerminalLineKind } from '@/types/lab';
+import type {
+  CommandResult,
+  FileSystem,
+  FsEntry,
+  FsEntryType,
+  LabTask,
+  LaunchStage,
+  TerminalLineKind,
+  VerifyResult,
+} from '@/types/lab';
 
 export const HOME = '/home/student';
 
@@ -93,7 +102,7 @@ const HELP = [
 
 const BLOCKED = new Set(['rm', 'sudo', 'mv', 'cp', 'chmod', 'chown', 'curl', 'wget', 'apt', 'kill', 'shutdown', 'reboot']);
 
-function runCommand(input: string, fs: FileSystem, cwd: string): CommandResult {
+function runCommandSync(input: string, fs: FileSystem, cwd: string): CommandResult {
   const out = (kind: TerminalLineKind, text: string) => ({ kind, text });
   const [command, ...args] = input.trim().split(/\s+/);
   const result: CommandResult = { lines: [], fs, cwd };
@@ -165,6 +174,27 @@ function runCommand(input: string, fs: FileSystem, cwd: string): CommandResult {
   return result;
 }
 
+/** Turns what exists at the task's path into the pass/fail message shown on the check screen. */
+export function describeCheck(task: LabTask, exists: FsEntryType | null | undefined): VerifyResult {
+  const want = task.check.kind === 'dirExists' ? 'dir' : 'file';
+  const name = task.check.path.split('/').pop();
+  if (exists === want) {
+    return { passed: true, title: 'Task complete!', message: `We found "${name}" exactly where it should be.` };
+  }
+  if (exists) {
+    return {
+      passed: false,
+      title: 'Almost there',
+      message: `"${name}" exists, but it is a ${exists === 'dir' ? 'folder' : 'file'}. It should be a ${want === 'dir' ? 'folder' : 'file'}.`,
+    };
+  }
+  return {
+    passed: false,
+    title: 'Not quite yet',
+    message: `We could not find "${name}" in ${displayPath(parentOf(task.check.path))}. Check the spelling and the folder you created it in.`,
+  };
+}
+
 const STAGE_DELAYS = [1300, 1500, 1400];
 
 export const mockLabService: LabSessionService = {
@@ -172,7 +202,10 @@ export const mockLabService: LabSessionService = {
   sessionMinutes: 45,
   isSimulated: true,
   createWorkspace,
-  runCommand,
+  runCommand: async (input, fs, cwd) => runCommandSync(input, fs, cwd),
+  createEntry: async (fs, dir, name, type) => addEntry(fs, dir, name, type),
+  loadFs: async () => null,
+  endSession: async () => {},
   launch({ onStage, simulateFailure }) {
     const timers: ReturnType<typeof setTimeout>[] = [];
     let cancelled = false;
@@ -205,26 +238,7 @@ export const mockLabService: LabSessionService = {
   },
   verifyTask(task, fs) {
     return new Promise((resolve) => {
-      setTimeout(() => {
-        const exists = fs[task.check.path];
-        const want = task.check.kind === 'dirExists' ? 'dir' : 'file';
-        const name = task.check.path.split('/').pop();
-        if (exists === want) {
-          resolve({ passed: true, title: 'Task complete!', message: `We found "${name}" exactly where it should be.` });
-        } else if (exists) {
-          resolve({
-            passed: false,
-            title: 'Almost there',
-            message: `"${name}" exists, but it is a ${exists === 'dir' ? 'folder' : 'file'}. It should be a ${want === 'dir' ? 'folder' : 'file'}.`,
-          });
-        } else {
-          resolve({
-            passed: false,
-            title: 'Not quite yet',
-            message: `We could not find "${name}" in ${displayPath(parentOf(task.check.path))}. Check the spelling and the folder you created it in.`,
-          });
-        }
-      }, 1100);
+      setTimeout(() => resolve(describeCheck(task, fs[task.check.path])), 1100);
     });
   },
 };

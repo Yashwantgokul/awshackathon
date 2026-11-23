@@ -18,22 +18,28 @@ type Props = {
 
 let lineId = 0;
 const welcome = (): TerminalLine[] => [
-  { id: (lineId += 1), kind: 'system', text: 'EduCloud practice terminal · simulated, safe to experiment' },
+  { id: (lineId += 1), kind: 'system', text: 'EduCloud practice terminal · safe to experiment' },
   { id: (lineId += 1), kind: 'system', text: 'Type help to see the commands you can use.' },
 ];
 
-/** Simulated shell: commands are interpreted in memory and never reach a real system. */
+/** Practice shell. Commands go to the active lab service: a cloud computer when signed in, a simulation otherwise. */
 export function TerminalView({ fs, cwd, onFs, onCwd, suggestions }: Props) {
   const [lines, setLines] = useState<TerminalLine[]>(welcome);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const field = useRef<ComponentRef<typeof TextInput>>(null);
 
-  const run = (raw: string) => {
+  const run = async (raw: string) => {
     const command = raw.trim();
+    // One command at a time: a real computer answers over the network.
+    if (busy) return;
     const echo: TerminalLine = { id: (lineId += 1), kind: 'input', text: command, cwd };
-    const result = labSessionService.runCommand(command, fs, cwd);
+    setBusy(true);
+    setInput('');
+    const result = await labSessionService.runCommand(command, fs, cwd);
+    setBusy(false);
     if (command) setHistory((h) => [command, ...h].slice(0, 20));
     setLines((prev) =>
       result.clear
@@ -42,7 +48,6 @@ export function TerminalView({ fs, cwd, onFs, onCwd, suggestions }: Props) {
     );
     if (result.fs !== fs) onFs(result.fs);
     if (result.cwd !== cwd) onCwd(result.cwd);
-    setInput('');
     requestAnimationFrame(() => scroll.current?.scrollToEnd({ animated: true }));
   };
 
@@ -102,7 +107,7 @@ export function TerminalView({ fs, cwd, onFs, onCwd, suggestions }: Props) {
           ref={field}
           value={input}
           onChangeText={setInput}
-          onSubmitEditing={() => run(input)}
+          onSubmitEditing={() => void run(input)}
           placeholder="type a command"
           placeholderTextColor={colors.subtle}
           autoCapitalize="none"
@@ -116,10 +121,11 @@ export function TerminalView({ fs, cwd, onFs, onCwd, suggestions }: Props) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Run command"
-          onPress={() => run(input)}
-          style={[styles.run, !input.trim() && { opacity: 0.5 }]}>
+          onPress={() => void run(input)}
+          disabled={busy}
+          style={[styles.run, (!input.trim() || busy) && { opacity: 0.5 }]}>
           <Txt variant="label" style={{ fontSize: 12.5 }}>
-            Run
+            {busy ? '…' : 'Run'}
           </Txt>
         </Pressable>
       </View>
