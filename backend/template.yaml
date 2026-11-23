@@ -1,0 +1,312 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: EduCloud backend - Cognito (Google), HTTP API with JWT authorizer, Lambda, DynamoDB.
+
+Parameters:
+  GoogleClientId:
+    Type: String
+    Default: ''
+    Description: Google OAuth client ID. Leave empty to deploy without Google sign-in.
+  GoogleClientSecret:
+    Type: String
+    Default: ''
+    NoEcho: true
+    Description: Google OAuth client secret.
+  DomainPrefix:
+    Type: String
+    Default: educloud-auth-210856
+    Description: Globally unique prefix for the Cognito Hosted UI domain.
+  AppRedirectUri:
+    Type: String
+    Default: educloud://auth
+  WebRedirectUri:
+    Type: String
+    Default: http://localhost:8081/auth
+    Description: Redirect for the web build. Add the production web URL here when there is one.
+
+  LabVpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC that lab containers run in (the default VPC is fine).
+  LabSubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Public subnets for lab containers.
+  LabImageTag:
+    Type: String
+    Default: latest
+  LabMaxSessions:
+    Type: Number
+    Default: 3
+    Description: Most lab containers that may run at once, to cap cost.
+  LabMaxMinutes:
+    Type: Number
+    Default: 30
+  LabIdleMinutes:
+    Type: Number
+    Default: 10
+
+Conditions:
+  UseGoogle: !And
+    - !Not [!Equals [!Ref GoogleClientId, '']]
+    - !Not [!Equals [!Ref GoogleClientSecret, '']]
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [arm64]
+    Timeout: 10
+    MemorySize: 256
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref AppTable
+
+Resources:
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: educloud-users
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Schema:
+        - Name: email
+          Required: true
+          Mutable: true
+
+  GoogleProvider:
+    Type: AWS::Cognito::UserPoolIdentityProvider
+    Condition: UseGoogle
+    Properties:
+      UserPoolId: !Ref UserPool
+      ProviderName: Google
+      ProviderType: Google
+      ProviderDetails:
+        client_id: !Ref GoogleClientId
+        client_secret: !Ref GoogleClientSecret
+        authorize_scopes: openid email profile
+      AttributeMapping:
+        email: email
+        name: name
+        username: sub
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      ClientName: educloud-app
+      GenerateSecret: false
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email, profile]
+      CallbackURLs: [!Ref AppRedirectUri, !Ref WebRedirectUri]
+      LogoutURLs: [!Ref AppRedirectUri, !Ref WebRedirectUri]
+      SupportedIdentityProviders: !If
+        - UseGoogle
+        - [!Ref GoogleProvider]
+        - [COGNITO]
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      RefreshTokenValidity: 30
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+      PreventUserExistenceErrors: ENABLED
+
+  UserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Ref DomainPrefix
+      UserPoolId: !Ref UserPool
+
+  AppTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ['*']
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, PUT, POST, DELETE, OPTIONS]
+      Auth:
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
+              audience: [!Ref UserPoolClient]
+
+  StateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: state.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AppTable
+      Events:
+        Get:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /me/state, Method: GET}
+        Put:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /me/state, Method: PUT}
+
+  # ---------------------------------------------------------------- Virtual lab
+  LabRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: educloud-lab
+      EmptyOnDelete: true
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules":[{"rulePriority":1,"description":"Keep the last 5 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":5},"action":{"type":"expire"}}]}
+
+  LabCluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: educloud-lab
+
+  LabLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /educloud/lab
+      RetentionInDays: 7
+
+  LabSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Lab containers. Port 8080 is protected by a per-session secret token.
+      VpcId: !Ref LabVpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          CidrIp: 0.0.0.0/0
+          Description: Lab API, reached by the lab Lambda (no fixed IP). Needs the session token.
+
+  LabExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ecs-tasks.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+
+  LabTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: educloud-lab
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '256'
+      Memory: '512'
+      RuntimePlatform:
+        CpuArchitecture: ARM64
+        OperatingSystemFamily: LINUX
+      ExecutionRoleArn: !GetAtt LabExecutionRole.Arn
+      ContainerDefinitions:
+        - Name: lab
+          Image: !Sub ${LabRepository.RepositoryUri}:${LabImageTag}
+          Essential: true
+          PortMappings:
+            - ContainerPort: 8080
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref LabLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: lab
+
+  LabFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: lab.handler
+      Timeout: 30
+      Environment:
+        Variables:
+          CLUSTER: !Ref LabCluster
+          TASK_DEFINITION: !Ref LabTaskDefinition
+          SUBNETS: !Join [',', !Ref LabSubnetIds]
+          SECURITY_GROUP: !Ref LabSecurityGroup
+          MAX_SESSIONS: !Ref LabMaxSessions
+          MAX_MINUTES: !Ref LabMaxMinutes
+          IDLE_MINUTES: !Ref LabIdleMinutes
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AppTable
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: [ecs:RunTask]
+              Resource: !Ref LabTaskDefinition
+              Condition:
+                ArnEquals:
+                  ecs:cluster: !GetAtt LabCluster.Arn
+            - Effect: Allow
+              Action: [ecs:StopTask, ecs:DescribeTasks]
+              Resource: !Sub arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:task/${LabCluster}/*
+            - Effect: Allow
+              Action: [ecs:ListTasks]
+              Resource: '*'
+            - Effect: Allow
+              Action: [iam:PassRole]
+              Resource: !GetAtt LabExecutionRole.Arn
+            - Effect: Allow
+              Action: [ec2:DescribeNetworkInterfaces]
+              Resource: '*'
+      Events:
+        Start:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /lab/sessions, Method: POST}
+        Status:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/lab/sessions/{id}', Method: GET}
+        Stop:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/lab/sessions/{id}', Method: DELETE}
+        Exec:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/lab/sessions/{id}/exec', Method: POST}
+        Tree:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/lab/sessions/{id}/tree', Method: GET}
+        Verify:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/lab/sessions/{id}/verify', Method: POST}
+
+Outputs:
+  ApiUrl:
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  HostedUiDomain:
+    Value: !Sub https://${DomainPrefix}.auth.${AWS::Region}.amazoncognito.com
+  GoogleRedirectUriForConsole:
+    Description: Add this as an Authorised redirect URI in Google Cloud Console.
+    Value: !Sub https://${DomainPrefix}.auth.${AWS::Region}.amazoncognito.com/oauth2/idpresponse
+  LabRepositoryUri:
+    Value: !GetAtt LabRepository.RepositoryUri
+  LabClusterName:
+    Value: !Ref LabCluster
