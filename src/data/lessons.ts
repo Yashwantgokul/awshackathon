@@ -375,6 +375,26 @@ const briefs: Record<string, { body: string; points: string[]; tip: string }> = 
     points: ['Ctrl + C copies.', 'Ctrl + V pastes.', 'Ctrl + Z undoes.'],
     tip: 'On a Mac, use the Cmd key instead of Ctrl.',
   },
+  'wd-1-1': {
+    body: 'Every website is built from HTML. Tags tell the browser what each piece of the page is.',
+    points: ['<h1> makes the biggest heading.', '<p> makes a paragraph.', 'Most tags need a closing tag, like </p>.'],
+    tip: 'Open the Web Lab, type your tags, and watch the Preview tab update.',
+  },
+  'wd-1-2': {
+    body: 'Pages become useful when they have pictures, links and lists.',
+    points: ['<img> shows a picture. Its alt text describes it.', '<a href="..."> links to another page.', '<ul> holds a list of <li> items.'],
+    tip: 'Good alt text helps people who use screen readers.',
+  },
+  'wd-1-3': {
+    body: 'CSS controls how a page looks. A rule picks an element, then sets its properties.',
+    points: ['color changes the text colour.', 'background-color fills the area behind it.', 'padding adds space inside an element.'],
+    tip: 'Write CSS in the CSS tab. Your page already links to it.',
+  },
+  'wd-1-4': {
+    body: 'Every element is a box. Flexbox arranges the boxes inside a parent.',
+    points: ['display: flex puts children in a row.', 'gap adds space between them.', 'border-radius rounds the corners.'],
+    tip: 'Once this card looks good, tap Deploy to publish it and share the link.',
+  },
 };
 
 export function getLessonSections(lessonId: string): LessonSection[] | null {

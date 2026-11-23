@@ -34,6 +34,14 @@ The picture streams through `docker exec`, so the container keeps `--network non
 
 Each run creates a private Docker network with no internet, then starts Postgres, an Nginx load balancer, app servers, and any Redis, replica or workers the student chose. k6 sends real traffic, and everything is deleted afterwards. Runs happen one at a time and use up to about 900 MB of memory. Latency and errors are measured on small practice containers, so compare designs with each other rather than treating them as production numbers. Costs are estimates from sample cloud prices.
 
+## Student websites
+
+The Web Lab's Deploy button uses the same three steps planned for AWS: start, upload with signed URLs, then commit. Sites are stored in `lab-server/.sites-data/` and served at `http://<site>.localhost:8790`, a separate origin from the app.
+
+`sites-rules.mjs` holds the file limits and phishing checks with no storage code, so the deploy Lambda can reuse it. To move to AWS, implement `SiteDeployService` against API Gateway and switch it in `src/services/index.ts`.
+
+A QR code on `localhost` only opens on this PC. To scan it from a phone on the same trusted Wi-Fi, set `LAB_SITES_HOST=0.0.0.0` and `LAB_SITES_DOMAIN=<your-ip-with-dashes>.nip.io:8790`.
+
 ## Testing on a phone
 
 The API only listens on localhost by default because it controls Docker. For a phone on the same trusted Wi-Fi, set a long random token on both sides:

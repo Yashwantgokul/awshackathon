@@ -38,6 +38,9 @@ yarn-error.*
 
 example
 
+# student sites published by the local Lab API
+lab-server/.sites-data/
+
 # generated native folders
 /ios
 /android

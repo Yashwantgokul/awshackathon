@@ -49,6 +49,8 @@ interface AppState {
   hunt: HuntProgress;
   /** System Design Lab runs, newest first. */
   design: DesignProgress;
+  /** Sites this student has published at least once. */
+  publishedSites: string[];
   lab: LabSession;
   lastReward: LessonReward | null;
 }
@@ -82,9 +84,12 @@ const initialState: AppState = {
   rca: { rating: RCA_START_RATING, played: {} },
   hunt: { studentKey: Math.random().toString(36).slice(2, 12), cleared: {} },
   design: { runs: {}, passed: {} },
+  publishedSites: [],
   lab: idleLab(),
   lastReward: null,
 };
+
+const SITE_DEPLOY_XP = 100;
 
 let activityId = 100;
 const activity = (kind: ActivityItem['kind'], title: string, detail: string): ActivityItem => ({
@@ -105,6 +110,7 @@ function withAchievements(state: AppState): { state: AppState; fresh: string[] }
     xp: state.xp,
     coins: state.coins,
     avatarSet: state.avatarSet,
+    sitePublished: state.publishedSites.length > 0,
   });
   const fresh = earned.filter((id) => !state.unlocked.includes(id));
   if (!fresh.length) return { state, fresh };
@@ -139,6 +145,8 @@ interface Actions {
   completeHuntLevel: (clear: HuntClear) => void;
   /** Saves a measured design run. Rewards are paid on a scenario's first pass only. */
   recordDesignRun: (result: DesignResult, reward: { title: string; xp: number; coins: number }) => void;
+  /** Rewards the first publish of a site. Later deploys change nothing. */
+  recordSiteDeploy: (siteId: string) => void;
 }
 
 const StoreContext = createContext<{ state: AppState; actions: Actions } | null>(null);
@@ -272,6 +280,18 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
             weeklyMinutes: weekly,
             today: { ...s.today, xp: s.today.xp + reward.xp, practice: s.today.practice + 1 },
             activity: [activity('lab', `System Design: ${reward.title}`, `Target met · +${reward.xp} XP`), ...s.activity],
+          };
+          return withAchievements(next).state;
+        }),
+      recordSiteDeploy: (siteId) =>
+        patch((s) => {
+          if (s.publishedSites.includes(siteId)) return s;
+          const next: AppState = {
+            ...s,
+            publishedSites: [...s.publishedSites, siteId],
+            xp: s.xp + SITE_DEPLOY_XP,
+            today: { ...s.today, xp: s.today.xp + SITE_DEPLOY_XP, practice: s.today.practice + 1 },
+            activity: [activity('lab', 'Website published', `${siteId} · +${SITE_DEPLOY_XP} XP`), ...s.activity],
           };
           return withAchievements(next).state;
         }),

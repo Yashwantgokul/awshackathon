@@ -15,6 +15,7 @@ import { checkTask } from '../src/services/mock/labService.ts';
 
 import { createDesktopBridge } from './desktop-bridge.mjs';
 import { createDesignRunner } from './design-runner.mjs';
+import { createSitesService } from './sites.mjs';
 
 const PORT = Number(process.env.LAB_PORT ?? 8787);
 const HOST = process.env.LAB_HOST ?? '127.0.0.1';
@@ -63,6 +64,7 @@ class HttpError extends Error {
 const quote = (value) => `'${String(value).replace(/'/g, `'\\''`)}'`;
 let design;
 let desktop;
+let sites;
 
 function docker(args, { input = '', timeoutMs = 30000 } = {}) {
   return new Promise((resolve, reject) => {
@@ -439,7 +441,7 @@ async function handle(req, res) {
   if (origin) {
     res.setHeader('access-control-allow-origin', origin);
     res.setHeader('vary', 'origin');
-    res.setHeader('access-control-allow-methods', 'GET,POST,DELETE,OPTIONS');
+    res.setHeader('access-control-allow-methods', 'GET,POST,PUT,DELETE,OPTIONS');
     res.setHeader('access-control-allow-headers', 'content-type,authorization,x-lab-access');
   }
   if (req.method === 'OPTIONS') {
@@ -447,11 +449,15 @@ async function handle(req, res) {
     return res.end();
   }
 
-  const { pathname } = new URL(req.url, 'http://lab.local');
+  const { pathname, searchParams } = new URL(req.url, 'http://lab.local');
   if (req.method === 'GET' && pathname === '/health') return send(res, 200, { ok: true, labs: labs.size, max: MAX_LABS });
   // The viewer holds no secrets. Its stream needs a key from an authorized request.
   if (desktop.serve(req, res, pathname)) return undefined;
+  // Site uploads carry their own signature, like an S3 presigned URL.
+  const upload = sites.handleUpload(req, res, pathname, searchParams);
+  if (upload) return upload;
   if (!accessAllowed(req)) return send(res, 401, { error: 'access_denied', message: 'Access denied.' });
+  if (await sites.handleApi(req, res, pathname)) return undefined;
 
   if (req.method === 'POST' && pathname === '/v1/labs') {
     return send(res, 201, await createLab(await readJson(req)));
@@ -523,6 +529,7 @@ async function reap() {
 
 async function shutdown() {
   server.close();
+  sites.stop();
   await design.shutdown();
   await Promise.all([...labs.values()].map(removeLab));
   process.exit(0);
@@ -570,6 +577,8 @@ async function start() {
     removeLab,
   });
   if (!(await desktop.prepare())) console.warn('[lab] Desktop image not found. Run npm run lab:build to enable the desktop.');
+  sites = createSitesService({ HttpError, readJson, send });
+  sites.startPublic();
   setInterval(() => void reap().catch(() => {}), Math.min(30000, Math.max(1000, SESSION_SECONDS * 250))).unref();
   process.on('SIGINT', () => void shutdown());
   process.on('SIGTERM', () => void shutdown());

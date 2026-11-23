@@ -166,6 +166,7 @@ export default function ProfileScreen() {
 
         <RowGroup title="Account">
           <Row icon="user" label="Edit profile" detail="Name, photo, school" onPress={() => router.push('/profile-edit')} bubble={colors.lilacSoft} tint={colors.violetDeep} />
+          <Row icon="globe" label="My Sites" detail="Links, QR codes, versions" onPress={() => router.push('/web-lab/sites')} bubble={colors.greenSoft} tint={colors.green} />
           <Row icon="translate" label="Language" value={language?.native} onPress={() => router.push({ pathname: '/onboarding/language', params: { from: 'settings' } })} bubble={colors.peach} tint={colors.orangeDeep} />
           <Row icon="bell" label="Notifications" value={state.settings.reminders ? 'On' : 'Off'} onPress={() => router.push('/settings')} bubble={colors.yellowSoft} tint="#8A6A12" />
           <Row icon="settings" label="App settings" onPress={() => router.push('/settings')} />

@@ -14,4 +14,5 @@ export const achievements: Achievement[] = [
   { id: 'coin-collector', title: 'Pocket Money', description: 'Save up 250 coins.', art: 'coinStack', tone: 'yellow' },
   { id: 'rising-star', title: 'Rising Star', description: 'Earn 1,000 XP.', art: 'starPerson', tone: 'violet' },
   { id: 'course-complete', title: 'Graduate', description: 'Finish every lesson in a course.', art: 'trophy', tone: 'violet' },
+  { id: 'first-website', title: 'First Website', description: 'Publish your first website.', art: 'starPerson', tone: 'orange' },
 ];

@@ -11,6 +11,7 @@ import { LessonChat, splitSection } from '@/components/companion/lesson-chat';
 import { LessonBlockView } from '@/components/lessons/blocks';
 import { TaskCard } from '@/components/lessons/task-card';
 import { useResource } from '@/hooks/use-resource';
+import { webStepForLesson } from '@/data/web-lab-steps';
 import { courseService } from '@/services';
 import { findLessonContext } from '@/services/mock/courseService';
 import { useAppStore } from '@/state/app-store';
@@ -52,6 +53,7 @@ export default function LessonScreen() {
   const moduleNo = (ctx?.course.modules.findIndex((m) => m.id === lesson.moduleId) ?? 0) + 1;
   const labRunning = state.lab.status === 'ready';
   const chat = splitSection(section);
+  const webStep = webStepForLesson(lesson.id);
 
   const go = (next: number) => {
     setPage(next);
@@ -59,6 +61,10 @@ export default function LessonScreen() {
   };
 
   const finish = () => {
+    if (webStep) {
+      router.push({ pathname: '/web-lab/[projectId]', params: { projectId: webStep.id } });
+      return;
+    }
     if (lesson.task) {
       if (labRunning) {
         actions.startLab(lesson.id);
@@ -74,7 +80,9 @@ export default function LessonScreen() {
     router.replace('/complete');
   };
 
-  const finishLabel = lesson.task
+  const finishLabel = webStep
+    ? 'Open in Web Lab'
+    : lesson.task
     ? labRunning
       ? 'Return to virtual computer'
       : 'Start virtual lab'
@@ -99,9 +107,9 @@ export default function LessonScreen() {
             {last ? (
               <Button
                 label={finishLabel}
-                icon={lesson.task ? 'monitor' : lesson.quizId ? 'target' : undefined}
-                iconRight={lesson.task || lesson.quizId ? undefined : 'check'}
-                variant={lesson.task ? 'accent' : 'primary'}
+                icon={webStep ? 'code' : lesson.task ? 'monitor' : lesson.quizId ? 'target' : undefined}
+                iconRight={webStep || lesson.task || lesson.quizId ? undefined : 'check'}
+                variant={webStep || lesson.task ? 'accent' : 'primary'}
                 onPress={finish}
               />
             ) : (

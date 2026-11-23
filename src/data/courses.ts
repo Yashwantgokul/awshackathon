@@ -6,6 +6,7 @@ export const categories: Category[] = [
   { id: 'linux', title: 'Linux Basics', short: 'Linux' },
   { id: 'productivity', title: 'Productivity Skills', short: 'Productivity' },
   { id: 'digital', title: 'Digital Literacy', short: 'Digital life' },
+  { id: 'coding', title: 'Web Development', short: 'Web dev' },
 ];
 
 export const courses: Course[] = [
@@ -218,6 +219,36 @@ export const courses: Course[] = [
         lessons: [
           { id: 'kb-1-1', title: 'The home row', minutes: 6, kind: 'read' },
           { id: 'kb-1-2', title: 'Shortcuts that save time', minutes: 7, kind: 'read' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'web-dev',
+    badge: { name: 'Web Maker', art: 'globe' },
+    title: 'Build Your First Website',
+    kicker: 'WEB DEVELOPMENT',
+    description: 'Learn HTML and CSS on your phone, then publish a real website you can share.',
+    category: 'coding',
+    difficulty: 'Beginner',
+    tone: 'orange',
+    art: 'globe',
+    outcomes: [
+      'Write real HTML pages',
+      'Style them with CSS',
+      'Build a layout with flexbox',
+      'Publish a site with its own link',
+    ],
+    modules: [
+      {
+        id: 'wd-1',
+        badge: { name: 'Page Builder', art: 'screen' },
+        title: 'Your first web pages',
+        lessons: [
+          { id: 'wd-1-1', title: 'Hello page', minutes: 10, kind: 'lab' },
+          { id: 'wd-1-2', title: 'About-me page', minutes: 12, kind: 'lab' },
+          { id: 'wd-1-3', title: 'Make it pretty', minutes: 12, kind: 'lab' },
+          { id: 'wd-1-4', title: 'Profile card', minutes: 14, kind: 'lab' },
         ],
       },
     ],

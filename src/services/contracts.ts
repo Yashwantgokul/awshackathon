@@ -18,6 +18,26 @@ import type { DesignDecisions, DesignRunState, DesignRunTicket, DesignScenario }
 import type { HuntCommandResult, HuntLevel, HuntSession } from '@/types/hunt';
 import type { Lesson, Quiz } from '@/types/lesson';
 import type { RcaCase, RcaResult, RcaRival, RcaSubmission } from '@/types/rca';
+import type { RunnerLanguage, RunRequest, RunResult } from '@/types/code-runner';
+import type { DeployedSite, DeployFile, DeployResult } from '@/types/web-lab';
+
+/** Runs IDE code. Judge0 replaces the mock by changing src/services/index.ts only. */
+export interface CodeRunnerService {
+  readonly mode: 'practice' | 'cloud';
+  languages(): Promise<RunnerLanguage[]>;
+  run(request: RunRequest): Promise<RunResult>;
+}
+
+export type DeployStage = 'upload' | 'check';
+
+/** Publishes student websites. The AWS version keeps this same contract. */
+export interface SiteDeployService {
+  readonly available: boolean;
+  deploy(siteName: string, files: DeployFile[], onStage: (stage: DeployStage) => void): Promise<DeployResult>;
+  listSites(): Promise<DeployedSite[]>;
+  rollback(siteId: string, version: number): Promise<DeployedSite>;
+  unpublish(siteId: string): Promise<void>;
+}
 
 /**
  * Kurinji Key Hunt. Sessions hide the file system and keys from the screens,

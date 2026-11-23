@@ -2,14 +2,16 @@ import JsTabs, { type BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useSoftKeyboardVisible } from '@/components/code/coding-keys';
 import { Icon, type IconName } from '@/components/common/icon';
 import { Txt } from '@/components/common/txt';
 import { useT } from '@/i18n/strings';
 import { colors, space, TAB_BAR_HEIGHT } from '@/theme/tokens';
 
-const TABS: { name: string; icon: IconName; label: 'tabHome' | 'tabLearn' | 'tabProgress' | 'tabProfile' }[] = [
+const TABS: { name: string; icon: IconName; label: 'tabHome' | 'tabLearn' | 'tabIde' | 'tabProgress' | 'tabProfile' }[] = [
   { name: 'home', icon: 'home', label: 'tabHome' },
   { name: 'learn', icon: 'book', label: 'tabLearn' },
+  { name: 'ide', icon: 'code', label: 'tabIde' },
   { name: 'progress', icon: 'chart', label: 'tabProgress' },
   { name: 'profile', icon: 'user', label: 'tabProfile' },
 ];
@@ -18,6 +20,9 @@ const TABS: { name: string; icon: IconName; label: 'tabHome' | 'tabLearn' | 'tab
 function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const t = useT();
+  // The editor needs this space while the phone keyboard is open.
+  const keyboard = useSoftKeyboardVisible();
+  if (keyboard) return null;
   return (
     <View
       pointerEvents="box-none"
@@ -77,8 +82,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.graphite,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 8,
-    gap: 4,
+    paddingHorizontal: 6,
+    gap: 2,
     shadowColor: colors.night,
     shadowOpacity: 0.18,
     shadowRadius: 18,

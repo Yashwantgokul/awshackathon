@@ -24,6 +24,7 @@ const categoryLook: Record<CategoryId, { icon: IconName; bg: string; fg: string 
   linux: { icon: 'terminal', bg: colors.surfaceAlt, fg: colors.ink },
   productivity: { icon: 'file', bg: colors.yellowSoft, fg: '#8A6A12' },
   digital: { icon: 'globe', bg: colors.greenSoft, fg: colors.green },
+  coding: { icon: 'code', bg: colors.lilacSoft, fg: colors.indigoInk },
 };
 
 export default function LearnScreen() {

@@ -8,6 +8,7 @@ import type { LanguageCode } from '@/types/user';
 const en = {
   tabHome: 'Home',
   tabLearn: 'Learn',
+  tabIde: 'IDE',
   tabProgress: 'Progress',
   tabProfile: 'Profile',
   goodMorning: 'Good morning',
@@ -38,7 +39,8 @@ type Key = keyof typeof en;
 const ta: Record<Key, string> = {
   tabHome: 'முகப்பு',
   tabLearn: 'கற்க',
-  tabProgress: 'முன்னேற்றம்',
+  tabIde: 'IDE',
+  tabProgress: 'வளர்ச்சி',
   tabProfile: 'சுயவிவரம்',
   goodMorning: 'காலை வணக்கம்',
   goodAfternoon: 'மதிய வணக்கம்',

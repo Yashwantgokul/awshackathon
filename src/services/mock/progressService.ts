@@ -76,6 +76,7 @@ export interface AchievementInput {
   xp: number;
   coins: number;
   avatarSet: boolean;
+  sitePublished: boolean;
 }
 
 /** Pure rules that decide which badges a student has earned. */
@@ -90,6 +91,7 @@ export function earnedAchievements(input: AchievementInput): string[] {
   if (input.coins >= 250) earned.push('coin-collector');
   if (input.xp >= 1000) earned.push('rising-star');
   if (input.labOpened) earned.push('explorer');
+  if (input.sitePublished) earned.push('first-website');
   const filesModule = courses[0].modules.find((m) => m.id === 'mfc-2');
   if (filesModule?.lessons.every((l) => input.completed.has(l.id))) earned.push('file-master');
   const linuxDone = [...input.completed].some((id) => {

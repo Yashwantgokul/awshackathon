@@ -1,4 +1,6 @@
-import type { CourseService, DesignLabService, HuntService, LabSessionService, RcaService } from './contracts';
+import type { CodeRunnerService, CourseService, DesignLabService, HuntService, LabSessionService, RcaService, SiteDeployService } from './contracts';
+import { dockerSiteService } from './docker/siteService';
+import { mockCodeRunner } from './mock/codeRunner';
 import { mockCourseService } from './mock/courseService';
 import { LAB_API_URL } from './docker/client';
 import { dockerDesignService } from './docker/designService';
@@ -18,5 +20,9 @@ export const labSessionService: LabSessionService = LAB_API_URL ? dockerLabServi
 export const rcaService: RcaService = mockRcaService;
 export const huntService: HuntService = LAB_API_URL ? dockerHuntService : mockHuntService;
 export const designLabService: DesignLabService = dockerDesignService;
+// Swap for a Judge0 client behind API Gateway. No screen changes are needed.
+export const codeRunnerService: CodeRunnerService = mockCodeRunner;
+// Swap for the API Gateway deploy client when the AWS path exists.
+export const siteDeployService: SiteDeployService = dockerSiteService;
 
 export * as progressService from './mock/progressService';
