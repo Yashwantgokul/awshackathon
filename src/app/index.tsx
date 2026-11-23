@@ -11,7 +11,8 @@ import { colors } from '@/theme/tokens';
 
 /** Branded splash: mark, name, tagline and a calm three-dot loader. */
 export default function SplashScreen() {
-  const { state } = useAppStore();
+  const { state, hydrated } = useAppStore();
+  const [shown, setShown] = useState(false);
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const enter = useState(() => new Animated.Value(0))[0];
@@ -35,14 +36,19 @@ export default function SplashScreen() {
       ),
     );
     loops.forEach((l) => l.start());
-    const timer = setTimeout(() => router.replace(state.onboarded ? '/home' : '/onboarding'), 2100);
+    const timer = setTimeout(() => setShown(true), 2100);
     return () => {
       clearTimeout(timer);
       loops.forEach((l) => l.stop());
     };
-    // Navigate once, based on state at launch.
+    // Animations run once at launch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Leave once the splash has played and saved progress is loaded.
+  useEffect(() => {
+    if (shown && hydrated) router.replace(state.onboarded ? '/home' : '/onboarding');
+  }, [shown, hydrated, state.onboarded]);
 
   const rise = enter.interpolate({ inputRange: [0, 1], outputRange: [18, 0] });
 

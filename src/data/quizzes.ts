@@ -1,5 +1,7 @@
 import type { Quiz } from '@/types/lesson';
 
+import { curriculumQuizzes } from './curriculum';
+
 export const quizzes: Quiz[] = [
   {
     id: 'quiz-folders',
@@ -97,4 +99,5 @@ export const quizzes: Quiz[] = [
       },
     ],
   },
+  ...curriculumQuizzes,
 ];

@@ -1,9 +1,11 @@
+import { curriculumBriefs, curriculumQuizMap, curriculumTasks } from './curriculum';
 import type { LabTask } from '@/types/lab';
 import type { LessonSection } from '@/types/lesson';
 
 const HOME = '/home/student';
 
 export const labTasks: Record<string, LabTask> = {
+  ...curriculumTasks,
   'mfc-2-1': {
     id: 'task-first-folder',
     title: 'Create your first folder',
@@ -55,18 +57,7 @@ export const labTasks: Record<string, LabTask> = {
     hint: 'touch creates an empty file. Do not forget the .txt ending.',
     check: { kind: 'fileExists', path: `${HOME}/notes.txt` },
   },
-  'org-1-3': {
-    id: 'task-school-folder',
-    title: 'A home for school work',
-    goal: 'Create a folder named School inside Documents',
-    instructions: [
-      'Open Files and tap the Documents folder.',
-      'Tap New folder and name it School.',
-      'Check your work.',
-    ],
-    hint: 'Open Documents first, so the new folder is created inside it.',
-    check: { kind: 'dirExists', path: `${HOME}/Documents/School` },
-  },
+
 };
 
 /** Hand-written lessons for the flagship course. */
@@ -310,76 +301,44 @@ const briefs: Record<string, { body: string; points: string[]; tip: string }> = 
     points: ['ls lists the current folder.', 'ls Documents lists another folder.', 'Folders end with / in EduCloud.'],
     tip: 'If ls shows nothing, the folder is empty.',
   },
-  'org-1-1': {
-    body: 'A clear structure saves time. You stop searching and start working.',
-    points: ['Group by subject or project.', 'Keep the top level short.', 'Archive old work.'],
-    tip: 'If a folder has more than 20 items, it probably needs sub-folders.',
-  },
-  'org-1-2': {
-    body: 'Good names describe what is inside. They also sort well in a list.',
-    points: ['Start with the date: 2025-06-10.', 'Use dashes instead of spaces.', 'Avoid "final-final-v2".'],
-    tip: 'Dates written year-month-day sort in the right order automatically.',
-  },
-  'org-1-3': {
-    body: 'Let us build a home for your school work inside the Documents folder.',
-    points: ['Open Documents.', 'Create a School folder.', 'Add subject folders later.'],
-    tip: 'Documents is the standard place for your own files on most computers.',
-  },
-  'org-2-1': {
-    body: 'Copying makes a second version. Moving keeps one version in a new place.',
-    points: ['Copy when you need a backup.', 'Move when you are tidying up.', 'Check the destination before you drop.'],
-    tip: 'Too many copies make it hard to know which one is the latest.',
-  },
-  'org-2-2': {
-    body: 'Deleted files usually go to the Trash or Recycle Bin first.',
-    points: ['Delete what you no longer need.', 'Check the Trash before emptying it.', 'Some deletes cannot be undone.'],
-    tip: 'In the terminal, deleting is permanent. There is no Trash.',
-  },
-  'doc-1-1': {
-    body: 'A text editor is the simplest place to write. Word processors add formatting on top.',
-    points: ['Open the editor app.', 'Create a new document.', 'Give it a name when you save.'],
-    tip: 'Plain .txt files open on every computer.',
-  },
-  'doc-1-2': {
-    body: 'Selecting text lets you change many words at once.',
-    points: ['Double-tap selects a word.', 'Drag the handles to select more.', 'Cut, copy or paste the selection.'],
-    tip: 'Ctrl + A selects everything in the document.',
-  },
-  'doc-1-3': {
-    body: 'Headings and lists make long documents easy to scan.',
-    points: ['Use one main heading.', 'Break ideas into short lists.', 'Leave space between sections.'],
-    tip: 'Readers skim first. Make the structure obvious.',
-  },
-  'web-1-1': {
-    body: 'A strong password is long and unique for every account.',
-    points: ['Use three random words.', 'Never reuse passwords.', 'Turn on two-step verification.'],
-    tip: 'Length beats complexity. "river-mango-cloud" is stronger than "P@ss1".',
-  },
-  'web-1-2': {
-    body: 'Scams try to rush you into clicking, paying or sharing a code.',
-    points: ['Be wary of urgent messages.', 'Check the sender address.', 'Never share one-time codes.'],
-    tip: 'Real organisations never ask for your password by message.',
-  },
-  'web-1-3': {
-    body: 'Before trusting information, check who wrote it and when.',
-    points: ['Who published it?', 'Is it recent?', 'Do other trusted sources agree?'],
-    tip: 'Government and university websites are usually reliable starting points.',
-  },
-  'kb-1-1': {
-    body: 'Your fingers rest on the home row: A S D F and J K L ;',
-    points: ['Feel for the bumps on F and J.', 'Each finger owns a column.', 'Return to the home row after each key.'],
-    tip: 'Accuracy first. Speed comes naturally with practice.',
-  },
-  'kb-1-2': {
-    body: 'Shortcuts do common jobs with two keys instead of many clicks.',
-    points: ['Ctrl + C copies.', 'Ctrl + V pastes.', 'Ctrl + Z undoes.'],
-    tip: 'On a Mac, use the Cmd key instead of Ctrl.',
-  },
+
+
+
+
+
+
+
+
+
+
+
+
+
 };
 
 export function getLessonSections(lessonId: string): LessonSection[] | null {
   const written = authored[lessonId];
   if (written) return written;
+  const lesson = curriculumBriefs[lessonId];
+  if (lesson) {
+    return [
+      {
+        heading: 'The idea',
+        ask: lesson.ask,
+        blocks: [
+          { type: 'text', body: lesson.body },
+          { type: 'steps', title: 'Key points', items: lesson.points },
+        ],
+      },
+      {
+        heading: 'Remember',
+        blocks: [
+          { type: 'tip', body: lesson.tip },
+          ...(lesson.secret ? [{ type: 'analogy' as const, title: 'Secret mission', body: lesson.secret }] : []),
+        ],
+      },
+    ];
+  }
   const brief = briefs[lessonId];
   if (!brief) return null;
   return [
@@ -395,6 +354,7 @@ export function getLessonSections(lessonId: string): LessonSection[] | null {
 }
 
 export const lessonQuizzes: Record<string, string> = {
+  ...curriculumQuizMap,
   'mfc-1-3': 'quiz-files-basics',
   'mfc-2-2': 'quiz-folders',
   'lx-2-2': 'quiz-linux-ls',

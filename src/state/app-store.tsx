@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { achievements as allAchievements } from '@/data/achievements';
 import { dailyQuests, QUEST_CHEST, shopItems, type ShopItemId } from '@/data/quests';
@@ -19,6 +20,8 @@ import type {
  * yet, and a real build would hydrate this from the progress API.
  */
 interface AppState {
+  /** Local calendar day (YYYY-MM-DD) the daily counters belong to. */
+  day: string;
   onboarded: boolean;
   language: LanguageCode;
   profile: UserProfile;
@@ -51,7 +54,37 @@ const idleLab = (): LabSession => ({
   cwd: '/home/student',
 });
 
+const STORAGE_KEY = 'educloud:progress:v1';
+
+const dayKey = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const daysBetween = (from: string, to: string) =>
+  Math.round((new Date(`${to}T00:00:00`).getTime() - new Date(`${from}T00:00:00`).getTime()) / 86400000);
+
+/**
+ * Moves saved progress to today: resets daily quests, shifts the weekly chart,
+ * and spends a streak freeze (or breaks the streak) if a day was missed.
+ */
+function rollDay(s: AppState): AppState {
+  const today = dayKey();
+  const gap = daysBetween(s.day, today);
+  if (gap <= 0) return s;
+  const weekly = [...s.weeklyMinutes.slice(Math.min(gap, 7)), ...Array(Math.min(gap, 7)).fill(0)];
+  const learnedLastDay = s.weeklyMinutes[s.weeklyMinutes.length - 1] > 0;
+  // Missed days: every day between the last active day and today, minus the last day itself if it had study.
+  const missed = gap - 1 + (learnedLastDay ? 0 : 1);
+  let { streak } = s;
+  const inventory = { ...s.inventory };
+  if (missed > 0 && streak > 0) {
+    if (missed <= inventory.freeze) inventory.freeze -= missed;
+    else streak = 0;
+  }
+  return { ...s, day: today, weeklyMinutes: weekly, streak, inventory, today: { lessons: 0, xp: 0, practice: 0 }, claimedQuests: [] };
+}
+
 const initialState: AppState = {
+  day: dayKey(),
   onboarded: false,
   language: 'en',
   profile: mockProfile,
@@ -122,10 +155,11 @@ interface Actions {
   buy: (id: ShopItemId) => boolean;
 }
 
-const StoreContext = createContext<{ state: AppState; actions: Actions } | null>(null);
+const StoreContext = createContext<{ state: AppState; actions: Actions; hydrated: boolean } | null>(null);
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(initialState);
+  const [hydrated, setHydrated] = useState(false);
   // Mirror of the latest state so actions can return computed results.
   const ref = useRef(state);
 
@@ -250,7 +284,29 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     [commit, patch],
   );
 
-  const value = useMemo(() => ({ state, actions }), [state, actions]);
+  // Restore saved progress once, then roll it forward to today.
+  useEffect(() => {
+    AsyncStorage.getItem(STORAGE_KEY)
+      .then((raw) => {
+        if (!raw) return;
+        const saved = JSON.parse(raw) as Partial<AppState>;
+        commit(rollDay({ ...initialState, ...saved, lab: idleLab(), lastReward: null }));
+      })
+      .catch(() => {})
+      .finally(() => setHydrated(true));
+  }, [commit]);
+
+  // Save after changes, skipping the live lab session and the one-off reward screen.
+  useEffect(() => {
+    if (!hydrated) return;
+    const timer = setTimeout(() => {
+      const { lab: _lab, lastReward: _reward, ...rest } = state;
+      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(rest)).catch(() => {});
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [state, hydrated]);
+
+  const value = useMemo(() => ({ state, actions, hydrated }), [state, actions, hydrated]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

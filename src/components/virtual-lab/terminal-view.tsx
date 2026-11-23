@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/common/icon';
 import { Txt } from '@/components/common/txt';
@@ -29,6 +29,12 @@ export function TerminalView({ fs, cwd, onFs, onCwd, suggestions }: Props) {
   const [history, setHistory] = useState<string[]>([]);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const field = useRef<ComponentRef<typeof TextInput>>(null);
+  const [typing, setTyping] = useState(false);
+  // Leaves the keyboard so the Desktop / Files / Task tabs below are reachable again.
+  const hideKeyboard = () => {
+    field.current?.blur();
+    Keyboard.dismiss();
+  };
 
   const run = (raw: string) => {
     const command = raw.trim();
@@ -55,8 +61,9 @@ export function TerminalView({ fs, cwd, onFs, onCwd, suggestions }: Props) {
         style={{ flex: 1 }}
         contentContainerStyle={styles.output}
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}
-        keyboardShouldPersistTaps="handled">
-        <Pressable onPress={() => field.current?.focus()} accessible={false}>
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag">
+        <Pressable onPress={() => (typing ? hideKeyboard() : field.current?.focus())} accessible={false}>
           {lines.map((line) =>
             line.kind === 'input' ? (
               <Txt key={line.id} variant="mono" color={colors.lavender} selectable>
@@ -110,6 +117,8 @@ export function TerminalView({ fs, cwd, onFs, onCwd, suggestions }: Props) {
           spellCheck={false}
           returnKeyType="send"
           blurOnSubmit={false}
+          onFocus={() => setTyping(true)}
+          onBlur={() => setTyping(false)}
           style={styles.input}
           accessibilityLabel="Terminal command"
         />
@@ -122,12 +131,18 @@ export function TerminalView({ fs, cwd, onFs, onCwd, suggestions }: Props) {
             Run
           </Txt>
         </Pressable>
+        {typing && (
+          <Pressable accessibilityRole="button" accessibilityLabel="Hide keyboard" onPress={hideKeyboard} style={styles.hide}>
+            <Icon name="chevronDown" size={18} color={colors.white} />
+          </Pressable>
+        )}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  hide: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.graphite, alignItems: 'center', justifyContent: 'center' },
   root: { flex: 1, backgroundColor: colors.night },
   output: { padding: 14, gap: 2, flexGrow: 1 },
   chips: { gap: 6, paddingHorizontal: 10, paddingVertical: 8 },

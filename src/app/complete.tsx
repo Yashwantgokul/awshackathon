@@ -23,7 +23,8 @@ const headlines: Record<string, string> = {
   'mfc-4-2': 'You made a file using the terminal.',
   'lx-1-2': 'You ran your first Linux command.',
   'lx-2-1': 'You created a file with touch.',
-  'org-1-3': 'Your school work has a home now.',
+  'lx-2-3': 'You built a real project folder.',
+  'lx-3-3': 'You built a folder tree from the terminal.',
 };
 
 /** Reward screen: trophy, XP and coin count-ups, streak, chapter badge and level bar. */

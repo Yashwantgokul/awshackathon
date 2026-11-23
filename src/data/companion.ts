@@ -1,10 +1,10 @@
-import type { NilaMood } from '@/components/companion/nila';
+import type { MascotMood } from '@/components/companion/mascot';
 
 /**
  * What the student asks at the start of each lesson section, keyed by section
- * heading. Nila answers with the section's first paragraph.
+ * heading. Nimbus answers with the section's first paragraph.
  */
-export const sectionPrompts: Record<string, { ask: string; mood?: NilaMood }> = {
+export const sectionPrompts: Record<string, { ask: string; mood?: MascotMood }> = {
   'The manager inside every computer': { ask: 'What actually runs a computer?', mood: 'happy' },
   'You already use one': { ask: 'Wait, have I used an operating system before?', mood: 'wow' },
   'Your desktop is your desk': { ask: 'What is the desktop on a computer?' },

@@ -20,10 +20,11 @@ import type { CategoryId } from '@/types/course';
 
 const categoryLook: Record<CategoryId, { icon: IconName; bg: string; fg: string }> = {
   fundamentals: { icon: 'monitor', bg: colors.lilacSoft, fg: colors.violetDeep },
-  files: { icon: 'folder', bg: colors.peach, fg: colors.orangeDeep },
   linux: { icon: 'terminal', bg: colors.surfaceAlt, fg: colors.ink },
-  productivity: { icon: 'file', bg: colors.yellowSoft, fg: '#8A6A12' },
-  digital: { icon: 'globe', bg: colors.greenSoft, fg: colors.green },
+  git: { icon: 'folder', bg: colors.peach, fg: colors.orangeDeep },
+  servers: { icon: 'layers', bg: colors.lilacSoft, fg: colors.violetDeep },
+  cloud: { icon: 'globe', bg: colors.yellowSoft, fg: '#8A6A12' },
+  ops: { icon: 'target', bg: colors.greenSoft, fg: colors.green },
 };
 
 export default function LearnScreen() {
