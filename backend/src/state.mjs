@@ -3,7 +3,7 @@ import { DynamoDBDocumentClient, GetCommand, PutCommand } from '@aws-sdk/lib-dyn
 
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const TABLE = process.env.TABLE_NAME;
-const MAX_BYTES = 100_000;
+const MAX_BYTES = 350_000; // DynamoDB items cap at 400 KB
 
 const json = (statusCode, body) => ({
   statusCode,

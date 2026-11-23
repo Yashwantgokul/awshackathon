@@ -83,6 +83,11 @@ const SNAPSHOT_KEYS = [
   'today',
   'claimedQuests',
   'inventory',
+  'rca',
+  'hunt',
+  'design',
+  'publishedSites',
+  'dsaBadges',
 ] as const satisfies readonly (keyof AppState)[];
 
 export type StateSnapshot = Pick<AppState, (typeof SNAPSHOT_KEYS)[number]>;
