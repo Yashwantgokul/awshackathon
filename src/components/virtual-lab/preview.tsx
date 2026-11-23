@@ -46,13 +46,13 @@ export function DesktopPreview() {
           </View>
           <View style={{ padding: 8, gap: 2 }}>
             <Txt variant="mono" color={colors.lavender} style={styles.mono}>
-              student@educloud:~$ ls
+              student@uptime:~$ ls
             </Txt>
             <Txt variant="mono" color={colors.white} style={styles.mono}>
               Documents/ Downloads/
             </Txt>
             <Txt variant="mono" color={colors.lavender} style={styles.mono}>
-              student@educloud:~$ <Txt variant="mono" color={colors.orange} style={styles.mono}>▍</Txt>
+              student@uptime:~$ <Txt variant="mono" color={colors.orange} style={styles.mono}>▍</Txt>
             </Txt>
           </View>
         </View>

@@ -3,7 +3,7 @@ import type { Tone } from '@/theme/tokens';
 
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced';
 
-export type CategoryId = 'fundamentals' | 'files' | 'linux' | 'productivity' | 'digital' | 'coding';
+export type CategoryId = 'fundamentals' | 'linux' | 'git' | 'servers' | 'cloud' | 'ops' | 'coding';
 
 export interface Category {
   id: CategoryId;

@@ -1,7 +1,7 @@
 /**
  * Service contracts. Screens depend on these interfaces only, so the mock
  * implementations in ./mock can later be swapped for AWS-backed clients
- * (API Gateway + Lambda + DynamoDB, EC2 lab sessions) without touching UI.
+ * (API Gateway + Lambda + DynamoDB, Fargate lab sessions) without touching UI.
  */
 import type { Course } from '@/types/course';
 import type {
@@ -136,15 +136,21 @@ export interface LaunchHandle {
 export interface LabSessionService {
   readonly stages: LaunchStage[];
   readonly sessionMinutes: number;
+  /** True for the on-device practice computer, false for a real cloud session. */
   readonly isSimulated: boolean;
   createWorkspace(): FileSystem;
   launch(options: LaunchOptions): LaunchHandle;
   verifyTask(task: LabTask, fs: FileSystem): Promise<VerifyResult>;
+  /** Never rejects: failures come back as error lines so the terminal can show them. */
   runCommand(input: string, fs: FileSystem, cwd: string): Promise<CommandResult>;
+  /** Creates a folder or file from the Files app. */
   createEntry(fs: FileSystem, dir: string, name: string, type: FsEntryType): Promise<{ fs: FileSystem; error: string | null }>;
+  /** Reads the start of a text file for the Files app's viewer. */
+  readFile(path: string): Promise<{ text: string; truncated: boolean } | { error: string }>;
   /** Starts the graphical desktop. Null means this lab has no real desktop. */
   openDesktop(): Promise<DesktopConnection | null>;
   /** Latest files, including changes made in the desktop. Null if unavailable. */
   refreshFiles(): Promise<FileSystem | null>;
+  /** Ends the session and frees its computer. Safe to call when nothing is running. */
   endSession(): Promise<void>;
 }

@@ -20,6 +20,8 @@ export interface LabTask {
   instructions: string[];
   hint: string;
   check: LabTaskCheck;
+  /** Optional stretch goal for students who want more. */
+  secret?: string;
 }
 
 export type LaunchStageId = 'preparing' | 'configuring' | 'connecting' | 'ready';

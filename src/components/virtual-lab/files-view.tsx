@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, TextInput, View, KeyboardAvoidingView, Platform } from 'react-native';
+import { useRef, useState } from 'react';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, TextInput, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/common/button';
@@ -9,6 +9,12 @@ import { labSessionService } from '@/services';
 import { displayPath, HOME, listDir, parentOf } from '@/services/mock/labService';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import type { FileSystem, FsEntryType } from '@/types/lab';
+import { PREVIEW_BYTES } from '@/utils/text-file';
+
+type Preview =
+  | { status: 'loading' }
+  | { status: 'ready'; text: string; truncated: boolean }
+  | { status: 'error'; message: string };
 
 type Props = {
   fs: FileSystem;
@@ -29,6 +35,23 @@ export function FilesView({ fs, onChange, onNotice }: Props) {
   const entries = listDir(fs, dir);
   const crumbs = displayPath(dir).split('/').filter(Boolean);
 
+  const [viewing, setViewing] = useState<{ name: string; path: string } | null>(null);
+  const [preview, setPreview] = useState<Preview>({ status: 'loading' });
+  // Only the latest open request may update the sheet, so a slow reply can't show the wrong file.
+  const openId = useRef(0);
+
+  const openFile = async (name: string, path: string) => {
+    const id = (openId.current += 1);
+    setViewing({ name, path });
+    setPreview({ status: 'loading' });
+    const result = await labSessionService.readFile(path);
+    if (id !== openId.current) return;
+    setPreview('error' in result ? { status: 'error', message: result.error } : { status: 'ready', ...result });
+  };
+  const closeFile = () => {
+    openId.current += 1;
+    setViewing(null);
+  };
   const create = async () => {
     if (!creating || saving) return;
     setSaving(true);
@@ -95,7 +118,7 @@ export function FilesView({ fs, onChange, onNotice }: Props) {
             key={e.path}
             accessibilityRole="button"
             accessibilityLabel={`${e.type === 'dir' ? 'Folder' : 'File'} ${e.name}`}
-            onPress={() => (e.type === 'dir' ? setDir(e.path) : onNotice(`${e.name} · preview opens in the text editor (coming soon)`))}
+            onPress={() => (e.type === 'dir' ? setDir(e.path) : void openFile(e.name, e.path))}
             style={({ pressed }) => [styles.item, pressed && { backgroundColor: colors.slate }]}>
             <View style={[styles.itemIcon, { backgroundColor: e.type === 'dir' ? '#4A3A22' : colors.slate }]}>
               <Icon name={e.type === 'dir' ? 'folder' : 'file'} size={24} color={e.type === 'dir' ? colors.yellow : colors.lilacLine} />
@@ -104,7 +127,7 @@ export function FilesView({ fs, onChange, onNotice }: Props) {
               {e.name}
             </Txt>
             <Txt variant="small" color={colors.subtle} style={{ fontSize: 11 }}>
-              {e.type === 'dir' ? itemCount(listDir(fs, e.path).length) : 'File'}
+              {e.type === 'dir' ? itemCount(listDir(fs, e.path).length) : 'Tap to read'}
             </Txt>
           </Pressable>
         ))}
@@ -147,6 +170,54 @@ export function FilesView({ fs, onChange, onNotice }: Props) {
           </View>
         </KeyboardAvoidingView>
       </Modal>
+
+      <Modal visible={viewing !== null} transparent animationType="fade" onRequestClose={closeFile}>
+        <View style={styles.backdrop}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={closeFile} accessibilityLabel="Dismiss" />
+          <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, space.lg) }]}>
+            <View style={styles.grabber} />
+            <Txt variant="h2" numberOfLines={1}>
+              {viewing?.name}
+            </Txt>
+            <Txt variant="small" color={colors.muted} numberOfLines={1}>
+              {viewing ? displayPath(viewing.path) : ''}
+            </Txt>
+            <View style={styles.reader}>
+              {preview.status === 'loading' ? (
+                <View style={styles.readerCenter}>
+                  <ActivityIndicator color={colors.violet} />
+                </View>
+              ) : preview.status === 'error' ? (
+                <View style={styles.readerCenter}>
+                  <Icon name="file" size={26} color={colors.muted} />
+                  <Txt variant="body" color={colors.muted} align="center">
+                    {preview.message}
+                  </Txt>
+                </View>
+              ) : preview.text === '' ? (
+                <View style={styles.readerCenter}>
+                  <Icon name="file" size={26} color={colors.muted} />
+                  <Txt variant="body" color={colors.muted} align="center">
+                    This file is empty.
+                  </Txt>
+                </View>
+              ) : (
+                <ScrollView contentContainerStyle={{ padding: 14 }} showsVerticalScrollIndicator>
+                  <Txt variant="mono" selectable style={{ fontSize: 13, lineHeight: 19 }}>
+                    {preview.text}
+                  </Txt>
+                  {preview.truncated && (
+                    <Txt variant="small" color={colors.muted} style={{ marginTop: 12 }}>
+                      Showing the first {Math.round(PREVIEW_BYTES / 1000)} KB of this file.
+                    </Txt>
+                  )}
+                </ScrollView>
+              )}
+            </View>
+            <Button label="Close" variant="secondary" onPress={closeFile} style={{ marginTop: space.sm }} />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -181,6 +252,14 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.hairline, marginBottom: space.sm },
+  reader: {
+    height: 280,
+    marginTop: space.sm,
+    borderRadius: radii.md,
+    backgroundColor: colors.surface,
+    overflow: 'hidden',
+  },
+  readerCenter: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, padding: space.lg },
   input: {
     height: 54,
     borderRadius: radii.md,

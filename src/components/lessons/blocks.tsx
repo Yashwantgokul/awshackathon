@@ -71,13 +71,13 @@ function Visual({ kind }: { kind: VisualKind }) {
       return (
         <View style={styles.term}>
           <Txt variant="mono" color={colors.lavender}>
-            student@educloud:~$ <Txt variant="mono" color={colors.white}>pwd</Txt>
+            student@uptime:~$ <Txt variant="mono" color={colors.white}>pwd</Txt>
           </Txt>
           <Txt variant="mono" color="#B9B8C0">
             /home/student
           </Txt>
           <Txt variant="mono" color={colors.lavender}>
-            student@educloud:~$ <Txt variant="mono" color={colors.orange}>▍</Txt>
+            student@uptime:~$ <Txt variant="mono" color={colors.orange}>▍</Txt>
           </Txt>
         </View>
       );

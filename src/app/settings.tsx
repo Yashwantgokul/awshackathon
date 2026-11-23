@@ -8,12 +8,16 @@ import { Icon } from '@/components/common/icon';
 import { Row, RowGroup, ToggleRow } from '@/components/common/rows';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
+import { useAuth } from '@/auth/auth-provider';
 import { languages } from '@/i18n/strings';
 import { useAppStore } from '@/state/app-store';
+import { useCloudSync } from '@/state/cloud-sync';
 import { colors, radii, space } from '@/theme/tokens';
 
 export default function SettingsScreen() {
   const { state, actions } = useAppStore();
+  const { status, user, signOut } = useAuth();
+  const { error: syncError } = useCloudSync();
   const s = state.settings;
   const [confirmReset, setConfirmReset] = useState(false);
   const language = languages.find((l) => l.code === state.language);
@@ -22,6 +26,36 @@ export default function SettingsScreen() {
     <Screen>
       <ScreenHeader fallback="/profile" title="Settings" right={<View style={{ width: 46 }} />} />
       <View style={styles.body}>
+        <RowGroup title="Account">
+          {status === 'signedIn' ? (
+            <>
+              <Row
+                icon="shield"
+                label={user?.name ?? 'Signed in with Google'}
+                detail={syncError ?? user?.email ?? 'Your progress is saved to your account'}
+                bubble={colors.greenSoft}
+                tint={colors.green}
+              />
+              <Row
+                icon="refresh"
+                label="Sign out"
+                onPress={async () => {
+                  await signOut();
+                  actions.clearLocal();
+                  router.replace('/sign-in');
+                }}
+              />
+            </>
+          ) : (
+            <Row
+              icon="shield"
+              label="Sign in with Google"
+              detail="Save your progress to your account"
+              onPress={() => router.replace('/sign-in')}
+            />
+          )}
+        </RowGroup>
+
         <RowGroup title="Language">
           <Row
             icon="translate"
@@ -83,7 +117,7 @@ export default function SettingsScreen() {
         <RowGroup title="Privacy and about">
           <Row icon="shield" label="Privacy" detail="How your data is handled" onPress={() => router.push('/about')} bubble={colors.greenSoft} tint={colors.green} />
           <Row icon="help" label="Help and support" onPress={() => router.push('/help')} />
-          <Row icon="info" label="About EduCloud" value="v1.0 preview" onPress={() => router.push('/about')} />
+          <Row icon="info" label="About Uptime" value="v1.0 preview" onPress={() => router.push('/about')} />
         </RowGroup>
 
         <RowGroup title="Demo tools">

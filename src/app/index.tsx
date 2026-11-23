@@ -1,17 +1,22 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Logo, Sparkles } from '@/components/common/brand';
 import { Txt } from '@/components/common/txt';
+import { useAuth } from '@/auth/auth-provider';
 import { useAppStore } from '@/state/app-store';
+import { useCloudSync } from '@/state/cloud-sync';
 import { colors } from '@/theme/tokens';
 
 /** Branded splash: mark, name, tagline and a calm three-dot loader. */
 export default function SplashScreen() {
-  const { state } = useAppStore();
+  const { state, hydrated } = useAppStore();
+  const { status } = useAuth();
+  const { pull } = useCloudSync();
+  const routed = useRef(false);
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const enter = useState(() => new Animated.Value(0))[0];
@@ -35,14 +40,32 @@ export default function SplashScreen() {
       ),
     );
     loops.forEach((l) => l.start());
-    const timer = setTimeout(() => router.replace(state.onboarded ? '/home' : '/onboarding'), 2100);
-    return () => {
-      clearTimeout(timer);
-      loops.forEach((l) => l.stop());
-    };
-    // Navigate once, based on state at launch.
+    return () => loops.forEach((l) => l.stop());
+  }, [enter, dots]);
+
+  // Once the saved session has been read, load cloud progress (if signed in) and route.
+  useEffect(() => {
+    // Wait for the saved session and for progress saved on this device.
+    if (status === 'loading' || !hydrated || routed.current) return;
+    routed.current = true;
+    const minimumSplash = new Promise<void>((resolve) => setTimeout(resolve, 2100));
+    (async () => {
+      if (status === 'signedOut') {
+        await minimumSplash;
+        router.replace('/sign-in');
+        return;
+      }
+      // Don't hold the splash for more than a few seconds if the network is slow.
+      const loaded =
+        status === 'signedIn'
+          ? await Promise.race([pull(), new Promise<null>((resolve) => setTimeout(() => resolve(null), 6000))])
+          : null;
+      await minimumSplash;
+      router.replace((loaded?.onboarded ?? state.onboarded) ? '/home' : '/onboarding');
+    })();
+    // Navigate once, based on the state at launch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [status, hydrated]);
 
   const rise = enter.interpolate({ inputRange: [0, 1], outputRange: [18, 0] });
 
@@ -55,7 +78,7 @@ export default function SplashScreen() {
           <Logo size={84} />
         </View>
         <Txt variant="display" color={colors.white} style={{ fontSize: 38, lineHeight: 44 }}>
-          EduCloud
+          Uptime
         </Txt>
         <Txt variant="body" color="#EFEEFF" align="center">
           Your first computer, in your pocket.

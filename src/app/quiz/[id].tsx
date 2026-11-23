@@ -9,7 +9,7 @@ import { Icon } from '@/components/common/icon';
 import { ProgressBar, ProgressRing } from '@/components/common/progress';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
-import { Nila } from '@/components/companion/nila';
+import { Byte } from '@/components/companion/byte';
 import { useResource } from '@/hooks/use-resource';
 import { courseService } from '@/services';
 import { buildLesson } from '@/services/mock/courseService';
@@ -87,7 +87,7 @@ export default function QuizScreen() {
         }>
         <ScreenHeader icon="close" />
         <View style={styles.result}>
-          <Nila size={96} mood={score === 100 ? 'cheer' : passed ? 'happy' : 'sad'} />
+          <Byte size={120} pose={passed ? 'cheer' : 'idle'} mood={score === 100 ? 'excited' : passed ? 'happy' : 'thinking'} />
           <ProgressRing size={168} ratio={correct / total} stroke={10} color={passed ? colors.orange : colors.lavender} track={colors.surface}>
             <Txt variant="display" style={{ fontSize: 42, lineHeight: 46 }}>
               {score}%
@@ -195,7 +195,7 @@ export default function QuizScreen() {
 
         {phase === 'feedback' && (
           <View style={[styles.feedback, styles.feedbackRow, { backgroundColor: isCorrect ? colors.greenSoft : colors.peach }]}>
-            <Nila size={72} mood={isCorrect ? 'cheer' : 'thinking'} />
+            <Byte size={84} pose={isCorrect ? 'cheer' : 'idle'} mood={isCorrect ? 'excited' : 'thinking'} />
             <View style={{ flex: 1, gap: 6 }}>
               <View style={styles.feedbackHead}>
                 <Icon name={isCorrect ? 'sparkle' : 'info'} size={18} color={isCorrect ? colors.green : colors.orangeDeep} />

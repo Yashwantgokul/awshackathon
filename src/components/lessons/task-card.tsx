@@ -40,11 +40,23 @@ export function TaskCard({ task, compact }: { task: LabTask; compact?: boolean }
           {task.hint}
         </Txt>
       </View>
+      {task.secret && !compact && (
+        <View style={styles.secret}>
+          <Icon name="sparkle" size={16} color={colors.yellow} />
+          <Txt variant="small" color={colors.white} style={{ flex: 1 }}>
+            <Txt variant="label" color={colors.yellow} style={{ fontSize: 12.5 }}>
+              Secret mission:{' '}
+            </Txt>
+            {task.secret}
+          </Txt>
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  secret: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, padding: 12, borderRadius: 14, backgroundColor: colors.charcoal },
   card: {
     gap: 14,
     padding: 16,

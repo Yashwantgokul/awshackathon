@@ -18,7 +18,7 @@ export const mockProgress = {
   xp: 450,
   coins: 120,
   streak: 5,
-  completedLessons: ['mfc-1-1', 'mfc-1-2', 'mfc-1-3', 'web-1-1', 'web-1-2', 'kb-1-1'],
+  completedLessons: ['mfc-1-1', 'mfc-1-2', 'mfc-1-3', 'lx-1-1', 'git-1-1'],
   unlockedAchievements: ['first-step', 'five-day-streak'],
   /** Minutes learned over the last seven days; the last entry is today (not started yet). */
   weeklyMinutes: [0, 18, 9, 26, 14, 22, 0],

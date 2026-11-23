@@ -1,6 +1,7 @@
 import type { LabSessionService } from '@/services/contracts';
 import { labStages, mockLabService } from '@/services/mock/labService';
 import type { CommandResult, FileSystem, TerminalLineKind } from '@/types/lab';
+import { looksBinary, NOT_TEXT_MESSAGE, PREVIEW_BYTES, shellQuote } from '@/utils/text-file';
 
 import { errorMessage, LAB_API_URL, LabApiError, labRequest } from './client';
 
@@ -86,6 +87,26 @@ export const dockerLabService: LabSessionService = {
       });
     } catch (error) {
       return { fs, error: handleError(error) };
+    }
+  },
+
+  async readFile(path) {
+    if (looksBinary(path)) return { error: NOT_TEXT_MESSAGE };
+    if (!active) return { error: 'Your session has ended.' };
+    try {
+      // Reads one byte past the limit so a longer file can be flagged as cut off.
+      const result = await labRequest<CommandResponse>(`/v1/labs/${active.id}/commands`, {
+        method: 'POST',
+        body: { command: `head -c ${PREVIEW_BYTES + 1} -- ${shellQuote(path)}` },
+        token: active.token,
+      });
+      if (result.lines.some((l) => l.kind === 'error')) return { error: 'Could not open this file.' };
+      const text = result.lines.map((l) => l.text).join('\n');
+      if (text.includes('\u0000')) return { error: NOT_TEXT_MESSAGE };
+      const truncated = text.length > PREVIEW_BYTES;
+      return { text: truncated ? text.slice(0, PREVIEW_BYTES) : text, truncated };
+    } catch (error) {
+      return { error: handleError(error) };
     }
   },
 

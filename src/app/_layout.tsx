@@ -10,9 +10,11 @@ import { Stack } from 'expo-router';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AuthProvider } from '@/auth/auth-provider';
 import { JsSandboxHost } from '@/services/mock/js-sandbox';
 import { PySandboxHost } from '@/services/mock/py-sandbox';
 import { AppStoreProvider } from '@/state/app-store';
+import { CloudSyncProvider } from '@/state/cloud-sync';
 import { colors } from '@/theme/tokens';
 
 export default function RootLayout() {
@@ -28,7 +30,9 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
+      <AuthProvider>
       <AppStoreProvider>
+      <CloudSyncProvider>
         <Stack
           screenOptions={{
             headerShown: false,
@@ -36,6 +40,7 @@ export default function RootLayout() {
             animation: 'slide_from_right',
           }}>
           <Stack.Screen name="index" options={{ animation: 'fade' }} />
+          <Stack.Screen name="sign-in" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="onboarding/index" options={{ animation: 'fade' }} />
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="lab/launching" options={{ gestureEnabled: false, animation: 'fade' }} />
@@ -51,7 +56,9 @@ export default function RootLayout() {
         {/* One shared runner, because the IDE tab stays mounted under other screens. */}
         <JsSandboxHost />
         <PySandboxHost />
+      </CloudSyncProvider>
       </AppStoreProvider>
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }

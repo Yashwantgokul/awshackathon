@@ -12,6 +12,8 @@ export type LessonBlock =
 
 export interface LessonSection {
   heading: string;
+  /** What the student asks to open this section. */
+  ask?: string;
   blocks: LessonBlock[];
 }
 

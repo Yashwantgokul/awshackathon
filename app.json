@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "EduCloud",
+    "name": "Uptime",
     "slug": "learning-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "learningapp",
+    "scheme": "educloud",
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/images/icon.png",
@@ -26,6 +26,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-secure-store",
       [
         "expo-splash-screen",
         {
@@ -37,11 +38,12 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "EduCloud uses your photos so you can add them to the websites you build.",
-          "cameraPermission": "EduCloud uses your camera so you can add photos to the websites you build.",
+          "photosPermission": "Uptime uses your photos so you can add them to the websites you build.",
+          "cameraPermission": "Uptime uses your camera so you can add photos to the websites you build.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,

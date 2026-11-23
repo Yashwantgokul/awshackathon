@@ -8,9 +8,9 @@ import { useAppStore } from '@/state/app-store';
 import { colors, radii } from '@/theme/tokens';
 import type { LessonSection } from '@/types/lesson';
 
-import { Nila } from './nila';
+import { Byte } from './byte';
 
-/** Splits a section into Nila's spoken line and the blocks that follow it. */
+/** Splits a section into Byte's spoken line and the blocks that follow it. */
 export function splitSection(section: LessonSection) {
   const [first, ...rest] = section.blocks;
   if (first?.type === 'text') return { line: first.body, blocks: rest };
@@ -18,13 +18,15 @@ export function splitSection(section: LessonSection) {
 }
 
 /**
- * The heart of the reading screen: the student asks, Nila answers.
+ * The heart of the reading screen: the student asks, Byte answers.
  * Her line types out while her mouth moves; tap the bubble to skip ahead.
  */
 export function LessonChat({ section, line }: { section: LessonSection; line: string }) {
   const { state } = useAppStore();
   const still = state.settings.reduceMotion;
-  const prompt = sectionPrompts[section.heading] ?? { ask: `Can you explain "${section.heading}"?` };
+  const prompt = section.ask
+    ? { ask: section.ask, mood: sectionPrompts[section.heading]?.mood }
+    : (sectionPrompts[section.heading] ?? { ask: `Can you explain "${section.heading}"?` });
   const [shown, setShown] = useState(still ? line.length : 0);
   const [enter] = useState(() => new Animated.Value(still ? 1 : 0));
   const typing = shown < line.length;
@@ -58,11 +60,11 @@ export function LessonChat({ section, line }: { section: LessonSection; line: st
       </Animated.View>
 
       <Animated.View style={[styles.stage, pop(24)]}>
-        <View style={styles.nila}>
-          <Nila size={120} mood={typing ? 'happy' : (prompt.mood ?? 'happy')} talking={typing} />
+        <View style={styles.buddy}>
+          <Byte size={120} pose={typing ? 'point' : 'idle'} mood={typing ? 'happy' : (prompt.mood ?? 'happy')} talking={typing} />
           <View style={styles.name}>
             <Txt variant="label" color={colors.white} style={{ fontSize: 11 }}>
-              Nila
+              Byte
             </Txt>
           </View>
         </View>
@@ -102,7 +104,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.charcoal,
   },
   stage: { flexDirection: 'row', alignItems: 'flex-start', gap: 4 },
-  nila: { width: 112, alignItems: 'center', marginLeft: -10 },
+  buddy: { width: 104, alignItems: 'center', marginLeft: -6 },
   name: {
     marginTop: -12,
     paddingHorizontal: 10,

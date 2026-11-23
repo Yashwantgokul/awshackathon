@@ -16,7 +16,7 @@ import type { LaunchStageId } from '@/types/lab';
 
 const order: LaunchStageId[] = ['preparing', 'configuring', 'connecting', 'ready'];
 
-/** Provisioning sequence for the active lab service, with error and retry states. */
+/** Provisioning sequence for the active lab service (Docker, cloud or simulated), with error and retry states. */
 export default function LaunchingScreen() {
   const { lessonId } = useLocalSearchParams<{ lessonId?: string }>();
   const { state, actions } = useAppStore();
@@ -151,7 +151,7 @@ export default function LaunchingScreen() {
 
         <View style={styles.demo}>
           <Txt variant="small" color={colors.subtle} align="center">
-            {labSessionService.isSimulated ? 'Demo mode · simulated on this device' : 'Private Linux container · Docker'}
+            {labSessionService.isSimulated ? 'Demo mode · simulated on this device' : 'Live practice computer'}
           </Txt>
         </View>
       </View>

@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { achievements as allAchievements } from '@/data/achievements';
@@ -25,7 +26,9 @@ import type {
  * Client-side app state. Lives for the app session only: there is no backend
  * yet, and a real build would hydrate this from the progress API.
  */
-interface AppState {
+export interface AppState {
+  /** Local calendar day (YYYY-MM-DD) the daily counters belong to. */
+  day: string;
   onboarded: boolean;
   language: LanguageCode;
   profile: UserProfile;
@@ -60,6 +63,50 @@ interface AppState {
   lastReward: LessonReward | null;
 }
 
+/** Fields that are saved to the cloud. The live lab session and last reward stay on the device. */
+const SNAPSHOT_KEYS = [
+  'day',
+  'onboarded',
+  'language',
+  'profile',
+  'xp',
+  'coins',
+  'streak',
+  'completed',
+  'unlocked',
+  'quizScores',
+  'weeklyMinutes',
+  'activity',
+  'settings',
+  'labOpened',
+  'avatarSet',
+  'today',
+  'claimedQuests',
+  'inventory',
+] as const satisfies readonly (keyof AppState)[];
+
+export type StateSnapshot = Pick<AppState, (typeof SNAPSHOT_KEYS)[number]>;
+
+export function toSnapshot(state: AppState): StateSnapshot {
+  const out: Record<string, unknown> = {};
+  for (const key of SNAPSHOT_KEYS) out[key] = state[key];
+  return out as unknown as StateSnapshot;
+}
+
+/** Copies only known keys whose type matches the defaults, so a bad or old save can't break the app. */
+function mergeSnapshot(base: AppState, raw: Record<string, unknown>): AppState {
+  const next: Record<string, unknown> = { ...base };
+  for (const key of SNAPSHOT_KEYS) {
+    const value = raw[key];
+    const fallback = base[key];
+    if (value === undefined || value === null) continue;
+    const sameKind =
+      Array.isArray(fallback) === Array.isArray(value) && typeof fallback === typeof value;
+    if (sameKind) next[key] = value;
+  }
+  return next as unknown as AppState;
+}
+
 const idleLab = (): LabSession => ({
   status: 'idle',
   startedAt: null,
@@ -68,7 +115,37 @@ const idleLab = (): LabSession => ({
   cwd: '/home/student',
 });
 
+const STORAGE_KEY = 'educloud:progress:v1';
+
+const dayKey = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const daysBetween = (from: string, to: string) =>
+  Math.round((new Date(`${to}T00:00:00`).getTime() - new Date(`${from}T00:00:00`).getTime()) / 86400000);
+
+/**
+ * Moves saved progress to today: resets daily quests, shifts the weekly chart,
+ * and spends a streak freeze (or breaks the streak) if a day was missed.
+ */
+function rollDay(s: AppState): AppState {
+  const today = dayKey();
+  const gap = daysBetween(s.day, today);
+  if (gap <= 0) return s;
+  const weekly = [...s.weeklyMinutes.slice(Math.min(gap, 7)), ...Array(Math.min(gap, 7)).fill(0)];
+  const learnedLastDay = s.weeklyMinutes[s.weeklyMinutes.length - 1] > 0;
+  // Missed days: every day between the last active day and today, minus the last day itself if it had study.
+  const missed = gap - 1 + (learnedLastDay ? 0 : 1);
+  let { streak } = s;
+  const inventory = { ...s.inventory };
+  if (missed > 0 && streak > 0) {
+    if (missed <= inventory.freeze) inventory.freeze -= missed;
+    else streak = 0;
+  }
+  return { ...s, day: today, weeklyMinutes: weekly, streak, inventory, today: { lessons: 0, xp: 0, practice: 0 }, claimedQuests: [] };
+}
+
 const initialState: AppState = {
+  day: dayKey(),
   onboarded: false,
   language: 'en',
   profile: mockProfile,
@@ -132,6 +209,10 @@ function withAchievements(state: AppState): { state: AppState; fresh: string[] }
 }
 
 interface Actions {
+  /** Replaces local progress with a saved cloud snapshot and returns what the app now holds. */
+  hydrate: (snapshot: Record<string, unknown>) => StateSnapshot;
+  /** Wipes all local progress, used on sign-out so the next account starts clean. */
+  clearLocal: () => void;
   completeOnboarding: () => void;
   setLanguage: (code: LanguageCode) => void;
   updateProfile: (patch: Partial<UserProfile>) => void;
@@ -158,10 +239,11 @@ interface Actions {
   applyDsaReward: (reward: DsaReward) => void;
 }
 
-const StoreContext = createContext<{ state: AppState; actions: Actions } | null>(null);
+const StoreContext = createContext<{ state: AppState; actions: Actions; hydrated: boolean } | null>(null);
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(initialState);
+  const [hydrated, setHydrated] = useState(false);
   // Mirror of the latest state so actions can return computed results.
   const ref = useRef(state);
   const hydratedDsa = useRef(false);
@@ -205,6 +287,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
 
   const actions = useMemo<Actions>(
     () => ({
+      hydrate: (snapshot) => {
+        const next = rollDay({ ...mergeSnapshot(ref.current, snapshot), lab: idleLab(), lastReward: null });
+        commit(next);
+        return toSnapshot(next);
+      },
+      clearLocal: () => commit({ ...initialState, lab: idleLab() }),
       completeOnboarding: () => patch((s) => ({ ...s, onboarded: true })),
       setLanguage: (language) => patch((s) => ({ ...s, language })),
       updateProfile: (p) =>
@@ -426,7 +514,29 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     [commit, patch],
   );
 
-  const value = useMemo(() => ({ state, actions }), [state, actions]);
+  // Restore saved progress once, then roll it forward to today.
+  useEffect(() => {
+    AsyncStorage.getItem(STORAGE_KEY)
+      .then((raw) => {
+        if (!raw) return;
+        const saved = JSON.parse(raw) as Partial<AppState>;
+        commit(rollDay({ ...initialState, ...saved, lab: idleLab(), lastReward: null }));
+      })
+      .catch(() => {})
+      .finally(() => setHydrated(true));
+  }, [commit]);
+
+  // Save after changes, skipping the live lab session and the one-off reward screen.
+  useEffect(() => {
+    if (!hydrated) return;
+    const timer = setTimeout(() => {
+      const { lab: _lab, lastReward: _reward, ...rest } = state;
+      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(rest)).catch(() => {});
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [state, hydrated]);
+
+  const value = useMemo(() => ({ state, actions, hydrated }), [state, actions, hydrated]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

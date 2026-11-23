@@ -11,6 +11,10 @@ export interface UserProfile {
   joined: string;
   avatar: AvatarConfig;
   bio: string;
+  /** Why they are learning, picked in onboarding. */
+  goal?: string;
+  /** Terminal experience, picked in onboarding. */
+  experience?: string;
 }
 
 export interface Achievement {

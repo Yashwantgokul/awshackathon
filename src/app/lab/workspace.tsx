@@ -70,6 +70,8 @@ export default function WorkspaceScreen() {
   const end = () => {
     setConfirmEnd(false);
     const lessonId = lab.lessonId;
+    // Frees the cloud computer right away instead of waiting for it to time out.
+    void labSessionService.endSession();
     actions.endLab();
     if (lessonId) router.replace({ pathname: '/lesson/[id]', params: { id: lessonId } });
     else router.replace('/home');
@@ -97,7 +99,7 @@ export default function WorkspaceScreen() {
             <View style={styles.status}>
               <View style={styles.live} />
               <Txt variant="small" color={colors.subtle} style={{ fontSize: 11.5 }}>
-                {labSessionService.isSimulated ? 'Demo preview' : 'Linux container'} · {formatClock(remaining)} left
+                {labSessionService.isSimulated ? 'Demo preview' : 'Live computer'} · {formatClock(remaining)} left
               </Txt>
             </View>
           </View>
@@ -126,7 +128,7 @@ export default function WorkspaceScreen() {
               <Sparkles width={360} height={420} />
               <View style={styles.panel}>
                 <Txt variant="small" color={colors.white} style={styles.panelText}>
-                  educloud
+                  uptime
                 </Txt>
                 <Txt variant="small" color={colors.white} style={styles.panelText}>
                   {formatClock(remaining)}

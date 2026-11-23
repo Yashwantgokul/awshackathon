@@ -1,11 +1,12 @@
 /**
- * Frontend-only simulation of an EduCloud virtual computer.
+ * Frontend-only simulation of an Uptime virtual computer.
  * Nothing here touches the host machine or a network: the "terminal" is a
  * tiny interpreter over an in-memory file map. A real implementation would
  * provision a container on EC2 and stream it; the contract stays the same.
  */
 import type { LabSessionService } from '@/services/contracts';
-import type { CommandResult, FileSystem, FsEntry, LabTask, LaunchStage, TerminalLineKind, VerifyResult } from '@/types/lab';
+import { looksBinary, NOT_TEXT_MESSAGE } from '@/utils/text-file';
+import type { CommandResult, FileSystem, FsEntry, FsEntryType, LabTask, LaunchStage, TerminalLineKind, VerifyResult } from '@/types/lab';
 
 export const HOME = '/home/student';
 
@@ -15,6 +16,12 @@ export const labStages: LaunchStage[] = [
   { id: 'connecting', title: 'Connecting to your virtual computer', detail: 'Opening a secure preview session' },
   { id: 'ready', title: 'Workspace ready', detail: 'Everything is set. Have fun exploring!' },
 ];
+
+/** Starter files have a little content; anything the student makes in the simulation is empty. */
+const SAMPLE_FILES: Record<string, string> = {
+  [`${HOME}/Documents/welcome.txt`]:
+    'Welcome to Uptime!\n\nThis is your practice computer. Explore the folders, make new ones, and try the terminal.',
+};
 
 const NAME_PATTERN = /^[A-Za-z0-9._-]+$/;
 
@@ -93,7 +100,7 @@ const HELP = [
 
 const BLOCKED = new Set(['rm', 'sudo', 'mv', 'cp', 'chmod', 'chown', 'curl', 'wget', 'apt', 'kill', 'shutdown', 'reboot']);
 
-function runCommand(input: string, fs: FileSystem, cwd: string): CommandResult {
+function runCommandSync(input: string, fs: FileSystem, cwd: string): CommandResult {
   const out = (kind: TerminalLineKind, text: string) => ({ kind, text });
   const [command, ...args] = input.trim().split(/\s+/);
   const result: CommandResult = { lines: [], fs, cwd };
@@ -165,11 +172,8 @@ function runCommand(input: string, fs: FileSystem, cwd: string): CommandResult {
   return result;
 }
 
-const STAGE_DELAYS = [1300, 1500, 1400];
-
-/** Compares a file list with a task's goal. Shared with the Docker Lab API. */
-export function checkTask(task: LabTask, fs: FileSystem): VerifyResult {
-  const exists = fs[task.check.path];
+/** Turns what exists at the task's path into the pass/fail message shown on the check screen. */
+export function describeCheck(task: LabTask, exists: FsEntryType | null | undefined): VerifyResult {
   const want = task.check.kind === 'dirExists' ? 'dir' : 'file';
   const name = task.check.path.split('/').pop();
   if (exists === want) {
@@ -189,13 +193,24 @@ export function checkTask(task: LabTask, fs: FileSystem): VerifyResult {
   };
 }
 
+const STAGE_DELAYS = [1300, 1500, 1400];
+
+/** Compares a file list with a task's goal. Shared with the Docker Lab API. */
+export function checkTask(task: LabTask, fs: FileSystem): VerifyResult {
+  return describeCheck(task, fs[task.check.path]);
+}
+
 export const mockLabService: LabSessionService = {
   stages: labStages,
   sessionMinutes: 45,
   isSimulated: true,
   createWorkspace,
-  runCommand: async (input, fs, cwd) => runCommand(input, fs, cwd),
+  runCommand: async (input, fs, cwd) => runCommandSync(input, fs, cwd),
   createEntry: async (fs, dir, name, type) => addEntry(fs, dir, name, type),
+  readFile: async (path) => {
+    if (looksBinary(path)) return { error: NOT_TEXT_MESSAGE };
+    return { text: SAMPLE_FILES[path] ?? '', truncated: false };
+  },
   openDesktop: async () => null,
   refreshFiles: async () => null,
   endSession: async () => {},
@@ -231,7 +246,7 @@ export const mockLabService: LabSessionService = {
   },
   verifyTask(task, fs) {
     return new Promise((resolve) => {
-      setTimeout(() => resolve(checkTask(task, fs)), 1100);
+      setTimeout(() => resolve(describeCheck(task, fs[task.check.path])), 1100);
     });
   },
 };

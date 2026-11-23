@@ -10,7 +10,7 @@ import { colors, radii, space } from '@/theme/tokens';
 const steps: { icon: IconName; title: string; body: string }[] = [
   { icon: 'book', title: 'Learn', body: 'Short lessons explain one idea at a time, with pictures and examples.' },
   { icon: 'monitor', title: 'Practise', body: 'Open a temporary virtual computer to try it for real.' },
-  { icon: 'check', title: 'Prove it', body: 'EduCloud checks your work, then rewards you with XP and badges.' },
+  { icon: 'check', title: 'Prove it', body: 'Uptime checks your work, then rewards you with XP and badges.' },
 ];
 
 const privacy = [
@@ -29,7 +29,7 @@ export default function AboutScreen() {
             <Logo size={64} />
           </View>
           <Txt variant="h1" color={colors.white}>
-            EduCloud
+            Uptime
           </Txt>
           <Txt variant="body" color="#EFEEFF" align="center">
             Your first computer, in your pocket.
@@ -44,7 +44,7 @@ export default function AboutScreen() {
         <View style={{ gap: space.sm }}>
           <Txt variant="h2">Why we built it</Txt>
           <Txt variant="body" color={colors.muted}>
-            Many students own a smartphone but rarely get time on a computer. EduCloud turns that phone into
+            Many students own a smartphone but rarely get time on a computer. Uptime turns that phone into
             a practical computer lab, so anyone can learn files, documents and Linux by doing.
           </Txt>
         </View>

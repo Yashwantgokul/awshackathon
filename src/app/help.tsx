@@ -11,7 +11,7 @@ import { colors, radii, space } from '@/theme/tokens';
 
 const faqs = [
   {
-    q: 'Do I need a computer to use EduCloud?',
+    q: 'Do I need a computer to use Uptime?',
     a: 'No. Lessons, quizzes and the virtual lab all run on your phone. The lab gives you a computer screen inside the app.',
   },
   {
