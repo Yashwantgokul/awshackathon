@@ -17,7 +17,18 @@ Remove `EXPO_PUBLIC_LAB_API_URL` from `.env.local` to go back to the simulated l
 
 ## Container limits
 
-Each lab has no network, 128 MB of memory, 0.25 CPU, 64 processes and 20 MB of storage. It runs as a non-root user with no Linux capabilities and a read-only system. Commands stop after 10 seconds. Labs end after 45 minutes, or after 15 idle minutes.
+Every lab has no network and runs as a non-root user with no Linux capabilities and a read-only system. Commands stop after 10 seconds. Labs end after 45 minutes, or after 15 idle minutes.
+
+| Lab | Memory | CPU | Processes | Home storage |
+| --- | --- | --- | --- | --- |
+| Virtual Lab with desktop | 512 MB | 1 | 256 | 64 MB |
+| Key Hunt | 128 MB | 0.25 | 64 | 20 MB |
+
+## Linux desktop
+
+The Virtual Lab runs a real XFCE desktop with a file manager, terminal, text editor, image viewer and task manager. The desktop starts when the student first opens the Desktop tab and uses about 120 MB with an app open. Two desktops can run at once by default. Change this with `LAB_MAX_DESKTOPS`.
+
+The picture streams through `docker exec`, so the container keeps `--network none` and opens no ports. Only the viewer page served by this API can connect, and it needs a private key issued to that lab. If the desktop image is missing, labs fall back to Files and Terminal until you run `npm run lab:build`.
 
 ## System Design Lab
 

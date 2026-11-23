@@ -10,6 +10,7 @@ import { Icon, type IconName } from '@/components/common/icon';
 import { Toast, useToast } from '@/components/common/toast';
 import { Txt } from '@/components/common/txt';
 import { TaskCard } from '@/components/lessons/task-card';
+import { DesktopView } from '@/components/virtual-lab/desktop-view';
 import { FilesView } from '@/components/virtual-lab/files-view';
 import { TerminalView } from '@/components/virtual-lab/terminal-view';
 import { labTasks } from '@/data/lessons';
@@ -43,6 +44,7 @@ export default function WorkspaceScreen() {
   const { lab } = state;
   const task = lab.lessonId ? labTasks[lab.lessonId] : undefined;
   const [view, setView] = useState<View_>(task ? 'task' : 'desktop');
+  const realDesktop = !labSessionService.isSimulated;
   const [full, setFull] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const toast = useToast();
@@ -54,6 +56,16 @@ export default function WorkspaceScreen() {
     if (lab.status !== 'ready') router.replace('/lab');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const openView = (next: View_) => {
+    setView(next);
+    // Picks up anything the student changed in the graphical desktop.
+    if (realDesktop && (next === 'files' || next === 'terminal')) {
+      void labSessionService.refreshFiles().then((fs) => {
+        if (fs) actions.setLabFs(fs);
+      });
+    }
+  };
 
   const end = () => {
     setConfirmEnd(false);
@@ -102,41 +114,46 @@ export default function WorkspaceScreen() {
       )}
 
       <KeyboardAvoidingView
-        style={[styles.stage, full && { marginHorizontal: 0, borderRadius: 0 }]}
+        style={[styles.stage, (full || (realDesktop && view === 'desktop')) && styles.stageEdge]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={insets.top}>
-        <View style={[styles.pane, view !== 'desktop' && styles.hidden]}>
-          <View style={styles.desktop}>
-            <Sparkles width={360} height={420} />
-            <View style={styles.panel}>
-              <Txt variant="small" color={colors.white} style={styles.panelText}>
-                educloud
-              </Txt>
-              <Txt variant="small" color={colors.white} style={styles.panelText}>
-                {formatClock(remaining)}
-              </Txt>
+        {/* A real desktop stays laid out while hidden, so its screen size never collapses. */}
+        <View style={[styles.pane, view !== 'desktop' && (realDesktop ? styles.behind : styles.hidden)]}>
+          {realDesktop ? (
+            <DesktopView active={view === 'desktop'} />
+          ) : (
+            <View style={styles.desktop}>
+              <Sparkles width={360} height={420} />
+              <View style={styles.panel}>
+                <Txt variant="small" color={colors.white} style={styles.panelText}>
+                  educloud
+                </Txt>
+                <Txt variant="small" color={colors.white} style={styles.panelText}>
+                  {formatClock(remaining)}
+                </Txt>
+              </View>
+              <View style={styles.apps}>
+                {desktopApps.map((a) => (
+                  <Pressable key={a.label} accessibilityRole="button" accessibilityLabel={`Open ${a.label}`} onPress={() => openView(a.go)} style={styles.app}>
+                    <View style={styles.appIcon}>
+                      <Icon name={a.icon} size={26} color={a.tint} />
+                    </View>
+                    <Txt variant="label" color={colors.white}>
+                      {a.label}
+                    </Txt>
+                  </Pressable>
+                ))}
+              </View>
+              <View style={styles.welcome}>
+                <Txt variant="title" color={colors.white}>
+                  Welcome to your workspace
+                </Txt>
+                <Txt variant="small" color="#EFEEFF">
+                  Tap an app to begin. Everything here is a safe practice space.
+                </Txt>
+              </View>
             </View>
-            <View style={styles.apps}>
-              {desktopApps.map((a) => (
-                <Pressable key={a.label} accessibilityRole="button" accessibilityLabel={`Open ${a.label}`} onPress={() => setView(a.go)} style={styles.app}>
-                  <View style={styles.appIcon}>
-                    <Icon name={a.icon} size={26} color={a.tint} />
-                  </View>
-                  <Txt variant="label" color={colors.white}>
-                    {a.label}
-                  </Txt>
-                </Pressable>
-              ))}
-            </View>
-            <View style={styles.welcome}>
-              <Txt variant="title" color={colors.white}>
-                Welcome to your workspace
-              </Txt>
-              <Txt variant="small" color="#EFEEFF">
-                Tap an app to begin. Everything here is a safe practice space.
-              </Txt>
-            </View>
-          </View>
+          )}
         </View>
 
         <View style={[styles.pane, view !== 'files' && styles.hidden]}>
@@ -154,8 +171,8 @@ export default function WorkspaceScreen() {
                 <TaskCard task={task} />
                 <Button label="Check my work" icon="check" variant="accent" onPress={() => router.push('/lab/verify')} />
                 <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <Button label="Open Files" variant="light" size="md" onPress={() => setView('files')} style={{ flex: 1 }} />
-                  <Button label="Terminal" variant="light" size="md" onPress={() => setView('terminal')} style={{ flex: 1 }} />
+                  <Button label="Open Files" variant="light" size="md" onPress={() => openView('files')} style={{ flex: 1 }} />
+                  <Button label="Terminal" variant="light" size="md" onPress={() => openView('terminal')} style={{ flex: 1 }} />
                 </View>
               </>
             ) : (
@@ -174,7 +191,11 @@ export default function WorkspaceScreen() {
         </View>
 
         {full && (
-          <Pressable accessibilityRole="button" accessibilityLabel="Exit full screen" onPress={() => setFull(false)} style={styles.collapse}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Exit full screen"
+            onPress={() => setFull(false)}
+            style={[styles.collapse, realDesktop && view === 'desktop' ? styles.collapseLow : styles.collapseHigh]}>
             <Icon name="collapse" size={18} color={colors.white} />
           </Pressable>
         )}
@@ -188,7 +209,7 @@ export default function WorkspaceScreen() {
               key={t.id}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
-              onPress={() => setView(t.id)}
+              onPress={() => openView(t.id)}
               style={[styles.dockItem, active && styles.dockActive]}>
               <Icon name={t.icon} size={20} color={active ? colors.ink : colors.subtle} strokeWidth={2} />
               <Txt variant="small" color={active ? colors.ink : colors.subtle} style={styles.dockLabel}>
@@ -239,8 +260,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#5A2A26',
   },
   stage: { flex: 1, marginHorizontal: 10, borderRadius: radii.lg, overflow: 'hidden', backgroundColor: colors.graphite },
+  stageEdge: { marginHorizontal: 0, borderRadius: 0 },
   pane: { flex: 1 },
   hidden: { display: 'none' },
+  behind: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: 0, zIndex: -1, pointerEvents: 'none' },
   taskPane: { backgroundColor: colors.graphite },
   desktop: { flex: 1, backgroundColor: colors.violet, overflow: 'hidden' },
   panel: {
@@ -276,7 +299,6 @@ const styles = StyleSheet.create({
   collapse: {
     position: 'absolute',
     right: 12,
-    top: 12,
     width: 40,
     height: 40,
     borderRadius: 20,
@@ -284,6 +306,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  collapseHigh: { top: 12 },
+  // Keeps this button off the title bars, where each window has its close button.
+  collapseLow: { bottom: 92 },
   dock: { flexDirection: 'row', gap: 6, paddingHorizontal: 10, paddingTop: 10 },
   dockItem: { flex: 1, height: 56, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 2 },
   dockActive: { backgroundColor: colors.orange },

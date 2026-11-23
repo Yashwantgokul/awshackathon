@@ -52,6 +52,12 @@ export interface CommandResult {
   clear?: boolean;
 }
 
+/** Where the app loads the student's graphical desktop from. */
+export interface DesktopConnection {
+  url: string;
+  origin: string;
+}
+
 export type LabSessionStatus = 'idle' | 'ready';
 
 export interface LabSession {

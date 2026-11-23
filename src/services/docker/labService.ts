@@ -2,7 +2,7 @@ import type { LabSessionService } from '@/services/contracts';
 import { labStages, mockLabService } from '@/services/mock/labService';
 import type { CommandResult, FileSystem, TerminalLineKind } from '@/types/lab';
 
-import { errorMessage, LabApiError, labRequest } from './client';
+import { errorMessage, LAB_API_URL, LabApiError, labRequest } from './client';
 
 type CreatedLab = { id: string; token: string; cwd: string; fs: FileSystem };
 type CommandResponse = {
@@ -13,6 +13,7 @@ type CommandResponse = {
 };
 
 const START_TIMEOUT = 90000;
+const DESKTOP_TIMEOUT = 60000;
 
 let active: { id: string; token: string } | null = null;
 
@@ -100,6 +101,33 @@ export const dockerLabService: LabSessionService = {
       });
     } catch (error) {
       return { passed: false, title: 'Could not check your work', message: handleError(error) };
+    }
+  },
+
+  async openDesktop() {
+    if (!active || !LAB_API_URL) throw new Error('Your session has ended. Tap End, then start a new lab.');
+    const { id, token } = active;
+    try {
+      const { key } = await labRequest<{ key: string }>(`/v1/labs/${id}/desktop`, {
+        method: 'POST',
+        token,
+        timeoutMs: DESKTOP_TIMEOUT,
+      });
+      return { url: `${LAB_API_URL}/desktop/#lab=${id}&key=${key}`, origin: LAB_API_URL };
+    } catch (error) {
+      throw new Error(handleError(error));
+    }
+  },
+
+  async refreshFiles() {
+    if (!active) return null;
+    const { id, token } = active;
+    try {
+      const { fs } = await labRequest<{ fs: FileSystem }>(`/v1/labs/${id}/files`, { token });
+      return active?.id === id ? fs : null;
+    } catch (error) {
+      handleError(error);
+      return null;
     }
   },
 

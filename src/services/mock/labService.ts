@@ -196,6 +196,8 @@ export const mockLabService: LabSessionService = {
   createWorkspace,
   runCommand: async (input, fs, cwd) => runCommand(input, fs, cwd),
   createEntry: async (fs, dir, name, type) => addEntry(fs, dir, name, type),
+  openDesktop: async () => null,
+  refreshFiles: async () => null,
   endSession: async () => {},
   launch({ onStage, simulateFailure }) {
     const timers: ReturnType<typeof setTimeout>[] = [];

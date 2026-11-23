@@ -6,6 +6,7 @@
 import type { Course } from '@/types/course';
 import type {
   CommandResult,
+  DesktopConnection,
   FileSystem,
   FsEntryType,
   LabTask,
@@ -79,5 +80,9 @@ export interface LabSessionService {
   verifyTask(task: LabTask, fs: FileSystem): Promise<VerifyResult>;
   runCommand(input: string, fs: FileSystem, cwd: string): Promise<CommandResult>;
   createEntry(fs: FileSystem, dir: string, name: string, type: FsEntryType): Promise<{ fs: FileSystem; error: string | null }>;
+  /** Starts the graphical desktop. Null means this lab has no real desktop. */
+  openDesktop(): Promise<DesktopConnection | null>;
+  /** Latest files, including changes made in the desktop. Null if unavailable. */
+  refreshFiles(): Promise<FileSystem | null>;
   endSession(): Promise<void>;
 }

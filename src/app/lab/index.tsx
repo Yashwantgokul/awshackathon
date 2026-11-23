@@ -17,16 +17,17 @@ const simulated = labSessionService.isSimulated;
 
 const specs: { icon: IconName; label: string; value: string }[] = [
   { icon: 'clock', label: 'Session', value: `${labSessionService.sessionMinutes} minutes` },
-  { icon: 'layers', label: 'System', value: simulated ? 'Linux desktop' : 'Debian Linux' },
+  { icon: 'layers', label: 'System', value: simulated ? 'Linux desktop' : 'Debian · XFCE' },
   { icon: 'wifi', label: 'Connection', value: simulated ? 'Demo preview' : 'Docker · no internet' },
-  { icon: 'cpu', label: 'Resources', value: simulated ? '2 vCPU · 4 GB*' : '0.25 CPU · 128 MB' },
+  { icon: 'cpu', label: 'Resources', value: simulated ? '2 vCPU · 4 GB*' : '1 CPU · 512 MB' },
 ];
 
 const tools: { icon: IconName; label: string; ready: boolean }[] = [
+  ...(simulated ? [] : [{ icon: 'grid' as const, label: 'Full desktop', ready: true }]),
   { icon: 'folder', label: 'Files', ready: true },
   { icon: 'terminal', label: 'Terminal', ready: true },
   { icon: 'task', label: 'Task checker', ready: true },
-  { icon: 'file', label: 'Text editor', ready: false },
+  { icon: 'file', label: 'Text editor', ready: !simulated },
 ];
 
 export default function LabIntroScreen() {

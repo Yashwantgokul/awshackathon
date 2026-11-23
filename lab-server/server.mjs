@@ -13,6 +13,7 @@ import { labTasks } from '../src/data/lessons.ts';
 import { createRoom, judgeUnlock } from '../src/services/mock/huntService.ts';
 import { checkTask } from '../src/services/mock/labService.ts';
 
+import { createDesktopBridge } from './desktop-bridge.mjs';
 import { createDesignRunner } from './design-runner.mjs';
 
 const PORT = Number(process.env.LAB_PORT ?? 8787);
@@ -61,6 +62,7 @@ class HttpError extends Error {
 
 const quote = (value) => `'${String(value).replace(/'/g, `'\\''`)}'`;
 let design;
+let desktop;
 
 function docker(args, { input = '', timeoutMs = 30000 } = {}) {
   return new Promise((resolve, reject) => {
@@ -147,6 +149,7 @@ async function seedFiles(lab, files, readOnly) {
 
 function removeLab(lab) {
   if (labs.get(lab.id) === lab) labs.delete(lab.id);
+  desktop?.close(lab);
   return docker(['rm', '-f', lab.name]).catch(() => {});
 }
 
@@ -173,6 +176,11 @@ async function createLab({ kind, studentKey, levelId }) {
   await Promise.all([...labs.values()].filter((l) => l.owner === owner).map(removeLab));
   makeRoom();
 
+  const hasDesktop = kind === 'workspace' && desktop.available;
+  const limits = hasDesktop
+    ? { image: desktop.image, memory: '512m', cpus: '1', pids: '256', home: '64m', tmp: '64m' }
+    : { image: IMAGE, memory: '128m', cpus: '0.25', pids: '64', home: '20m', tmp: '10m' };
+
   const id = randomBytes(12).toString('hex');
   const now = Date.now();
   const lab = {
@@ -180,6 +188,11 @@ async function createLab({ kind, studentKey, levelId }) {
     owner,
     kind,
     level,
+    hasDesktop,
+    desktopOn: false,
+    desktopKey: null,
+    desktopStart: null,
+    desktopStream: null,
     key: null,
     token: randomBytes(32).toString('hex'),
     name: `educloud-lab-${id}`,
@@ -200,18 +213,18 @@ async function createLab({ kind, studentKey, levelId }) {
         '--label', `educloud.expires=${lab.expiresAt}`,
         '--hostname', kind === 'hunt' ? 'kurinji' : 'educloud',
         '--network', 'none',
-        '--memory', '128m',
-        '--memory-swap', '128m',
-        '--cpus', '0.25',
-        '--pids-limit', '64',
+        '--memory', limits.memory,
+        '--memory-swap', limits.memory,
+        '--cpus', limits.cpus,
+        '--pids-limit', limits.pids,
         '--cap-drop', 'ALL',
         '--security-opt', 'no-new-privileges',
         '--read-only',
-        '--tmpfs', `${HOME}:rw,nosuid,nodev,size=20m,uid=1000,gid=1000,mode=700`,
-        '--tmpfs', '/tmp:rw,noexec,nosuid,nodev,size=10m,uid=1000,gid=1000,mode=700',
+        '--tmpfs', `${HOME}:rw,nosuid,nodev,size=${limits.home},uid=1000,gid=1000,mode=700`,
+        '--tmpfs', `/tmp:rw,noexec,nosuid,nodev,size=${limits.tmp},uid=1000,gid=1000,mode=700`,
         '--user', '1000:1000',
         '--workdir', HOME,
-        IMAGE,
+        limits.image,
         'sleep', String(SESSION_SECONDS),
       ],
       { timeoutMs: 60000 },
@@ -227,12 +240,12 @@ async function createLab({ kind, studentKey, levelId }) {
       lab.key = room.key;
       await seedFiles(lab, room.files, true);
     } else {
-      await seedFiles(lab, WORKSPACE_FILES, false);
+      await seedFiles(lab, hasDesktop ? { ...WORKSPACE_FILES, 'Desktop/': null } : WORKSPACE_FILES, false);
     }
     const fs = await listFiles(lab);
     lab.ready = true;
     lab.lastUsed = Date.now();
-    return { id, token: lab.token, cwd: HOME, fs, expiresAt: lab.expiresAt };
+    return { id, token: lab.token, cwd: HOME, fs, expiresAt: lab.expiresAt, hasDesktop };
   } catch (error) {
     void removeLab(lab);
     throw error;
@@ -405,6 +418,8 @@ function send(res, status, body) {
 }
 
 const originAllowed = (origin) => LOCAL_ORIGIN.test(origin) || EXTRA_ORIGINS.includes(origin);
+const hostAllowed = (host) => !!ACCESS_TOKEN || LOOPBACK.test(host);
+const FRAME_ORIGINS = ['http://localhost:*', 'https://localhost:*', 'http://127.0.0.1:*', 'https://127.0.0.1:*', ...EXTRA_ORIGINS];
 
 function accessAllowed(req) {
   if (!ACCESS_TOKEN) return true;
@@ -415,9 +430,10 @@ function accessAllowed(req) {
 
 async function handle(req, res) {
   const origin = req.headers.origin;
-  if (origin && !originAllowed(origin)) return send(res, 403, { error: 'origin_not_allowed', message: 'Origin not allowed.' });
+  const ownPage = origin === `http://${req.headers.host}` || origin === `https://${req.headers.host}`;
+  if (origin && !ownPage && !originAllowed(origin)) return send(res, 403, { error: 'origin_not_allowed', message: 'Origin not allowed.' });
   // Blocks DNS rebinding: a website cannot reach this API through its own hostname.
-  if (!ACCESS_TOKEN && !LOOPBACK.test(req.headers.host ?? '')) {
+  if (!hostAllowed(req.headers.host ?? '')) {
     return send(res, 403, { error: 'host_not_allowed', message: 'Host not allowed.' });
   }
   if (origin) {
@@ -433,6 +449,8 @@ async function handle(req, res) {
 
   const { pathname } = new URL(req.url, 'http://lab.local');
   if (req.method === 'GET' && pathname === '/health') return send(res, 200, { ok: true, labs: labs.size, max: MAX_LABS });
+  // The viewer holds no secrets. Its stream needs a key from an authorized request.
+  if (desktop.serve(req, res, pathname)) return undefined;
   if (!accessAllowed(req)) return send(res, 401, { error: 'access_denied', message: 'Access denied.' });
 
   if (req.method === 'POST' && pathname === '/v1/labs') {
@@ -454,7 +472,7 @@ async function handle(req, res) {
     return send(res, 405, { error: 'method_not_allowed', message: 'Method not allowed.' });
   }
 
-  const match = pathname.match(/^\/v1\/labs\/([a-f0-9]{24})(?:\/(commands|files|verify))?$/);
+  const match = pathname.match(/^\/v1\/labs\/([a-f0-9]{24})(?:\/(commands|files|verify|desktop))?$/);
   if (!match) return send(res, 404, { error: 'not_found', message: 'Not found.' });
   const [, id, action] = match;
   const lab = findLab(req, id);
@@ -462,6 +480,13 @@ async function handle(req, res) {
   if (req.method === 'DELETE' && !action) {
     await removeLab(lab);
     return send(res, 200, { ok: true });
+  }
+  if (action === 'desktop') {
+    if (req.method !== 'POST') return send(res, 405, { error: 'method_not_allowed', message: 'Method not allowed.' });
+    return send(res, 200, await desktop.open(lab));
+  }
+  if (req.method === 'GET' && action === 'files') {
+    return send(res, 200, { fs: await inOrder(lab, () => listFiles(lab)) });
   }
   if (req.method === 'POST' && action) {
     const body = await readJson(req);
@@ -510,6 +535,14 @@ const server = createServer((req, res) => {
     return send(res, 500, { error: 'server_error', message: 'Something went wrong.' });
   });
 });
+server.on('upgrade', (req, socket) => {
+  try {
+    desktop.upgrade(req, socket);
+  } catch (error) {
+    console.error('[lab] desktop connection failed', error);
+    socket.destroy();
+  }
+});
 
 async function start() {
   if (!LOOPBACK.test(HOST) && !ACCESS_TOKEN) {
@@ -528,6 +561,15 @@ async function start() {
   await removeOrphans();
   design = createDesignRunner({ docker, HttpError });
   await design.cleanup();
+  desktop = createDesktopBridge({
+    docker,
+    HttpError,
+    labs,
+    hostAllowed,
+    frameOrigins: () => FRAME_ORIGINS,
+    removeLab,
+  });
+  if (!(await desktop.prepare())) console.warn('[lab] Desktop image not found. Run npm run lab:build to enable the desktop.');
   setInterval(() => void reap().catch(() => {}), Math.min(30000, Math.max(1000, SESSION_SECONDS * 250))).unref();
   process.on('SIGINT', () => void shutdown());
   process.on('SIGTERM', () => void shutdown());
