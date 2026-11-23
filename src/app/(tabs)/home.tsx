@@ -14,6 +14,7 @@ import {
   StreakStrip,
 } from '@/components/dashboard/sections';
 import { DesignCard } from '@/components/design/design-card';
+import { DsaQuestCard } from '@/components/dsa/quest-card';
 import { HuntCard } from '@/components/hunt/hunt-card';
 import { RcaArenaCard } from '@/components/rca/arena-card';
 import { courses } from '@/data/courses';
@@ -76,6 +77,7 @@ export default function HomeScreen() {
           />
         )}
 
+        <DsaQuestCard />
         <RcaArenaCard />
         <HuntCard />
         <DesignCard />

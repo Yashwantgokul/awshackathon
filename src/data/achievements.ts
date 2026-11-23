@@ -15,4 +15,9 @@ export const achievements: Achievement[] = [
   { id: 'rising-star', title: 'Rising Star', description: 'Earn 1,000 XP.', art: 'starPerson', tone: 'violet' },
   { id: 'course-complete', title: 'Graduate', description: 'Finish every lesson in a course.', art: 'trophy', tone: 'violet' },
   { id: 'first-website', title: 'First Website', description: 'Publish your first website.', art: 'starPerson', tone: 'orange' },
+  { id: 'dsa-unit-1', title: 'Big-O Spotter', description: 'Pass the DSA Quest Complexity checkpoint.', art: 'orb', tone: 'violet' },
+  { id: 'dsa-unit-2', title: 'Array Walker', description: 'Pass the DSA Quest Arrays and Strings checkpoint.', art: 'pickaxe', tone: 'orange' },
+  { id: 'dsa-unit-3', title: 'Hash Hero', description: 'Pass the DSA Quest Hashing checkpoint.', art: 'pennant', tone: 'lilac' },
+  { id: 'first-hard-problem', title: 'Legend', description: 'Solve your first Legendary problem.', art: 'trophy', tone: 'yellow' },
+  { id: 'thirty-day-streak', title: 'Unstoppable', description: 'Keep a 30-day streak.', art: 'fireHand', tone: 'orange' },
 ];

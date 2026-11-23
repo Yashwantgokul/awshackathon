@@ -10,6 +10,8 @@ import { Stack } from 'expo-router';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { JsSandboxHost } from '@/services/mock/js-sandbox';
+import { PySandboxHost } from '@/services/mock/py-sandbox';
 import { AppStoreProvider } from '@/state/app-store';
 import { colors } from '@/theme/tokens';
 
@@ -43,7 +45,12 @@ export default function RootLayout() {
           <Stack.Screen name="hunt/[id]" options={{ gestureEnabled: false }} />
           <Stack.Screen name="design/[id]" options={{ gestureEnabled: false }} />
           <Stack.Screen name="web-lab/[projectId]" options={{ gestureEnabled: false, contentStyle: { backgroundColor: colors.night } }} />
+          <Stack.Screen name="dsa/lesson/[id]" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="dsa/problem/[id]" options={{ gestureEnabled: false, contentStyle: { backgroundColor: colors.night } }} />
         </Stack>
+        {/* One shared runner, because the IDE tab stays mounted under other screens. */}
+        <JsSandboxHost />
+        <PySandboxHost />
       </AppStoreProvider>
     </SafeAreaProvider>
   );

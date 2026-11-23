@@ -1,11 +1,23 @@
-import { readSandboxMessage, RUN_TIMEOUT_MS, sandboxDocument, timedOut, type SandboxOutcome } from './js-sandbox-document';
+import {
+  didNotStart,
+  partialBuffer,
+  readSandboxMessage,
+  readSandboxPartial,
+  readSandboxStarted,
+  RUN_TIMEOUT_MS,
+  sandboxDocument,
+  START_TIMEOUT_MS,
+  timedOut,
+  type SandboxOutcome,
+} from './js-sandbox-document';
 
 let counter = 0;
 
 /** Runs code in a hidden, sandboxed frame. Removing the frame stops it. */
-export function runInSandbox(source: string, stdin: string): Promise<SandboxOutcome> {
+export function runInSandbox(source: string, stdin: string, limitMs: number = RUN_TIMEOUT_MS): Promise<SandboxOutcome> {
   counter += 1;
   const id = `run-${Date.now()}-${counter}`;
+  const partial = partialBuffer();
   return new Promise((resolve) => {
     const frame = document.createElement('iframe');
     frame.setAttribute('sandbox', 'allow-scripts');
@@ -16,14 +28,24 @@ export function runInSandbox(source: string, stdin: string): Promise<SandboxOutc
       clearTimeout(timer);
       window.removeEventListener('message', listen);
       frame.remove();
-      resolve(outcome);
+      resolve(partial.merge(outcome));
     };
     const listen = (event: MessageEvent) => {
       if (event.source !== frame.contentWindow) return;
+      if (readSandboxStarted(event.data, id)) {
+        clearTimeout(timer);
+        timer = setTimeout(() => finish(timedOut(limitMs)), limitMs);
+        return;
+      }
+      const line = readSandboxPartial(event.data, id);
+      if (line !== null) {
+        partial.add(line);
+        return;
+      }
       const outcome = readSandboxMessage(event.data, id);
       if (outcome) finish(outcome);
     };
-    const timer = setTimeout(() => finish(timedOut()), RUN_TIMEOUT_MS);
+    let timer = setTimeout(() => finish(didNotStart()), START_TIMEOUT_MS);
     window.addEventListener('message', listen);
     frame.srcdoc = sandboxDocument(id, source, stdin);
     document.body.appendChild(frame);

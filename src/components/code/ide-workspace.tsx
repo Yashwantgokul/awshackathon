@@ -11,7 +11,7 @@ import { findIdeLanguage, ideLanguages, type CodeSnippetTemplate } from '@/data/
 import { useCodeT, type CodeStringKey } from '@/i18n/code-strings';
 import { codeRunnerService } from '@/services';
 import { loadSnippets, saveSnippets } from '@/services/local/code-storage';
-import { JsSandboxHost } from '@/services/mock/js-sandbox';
+import { PYTHON_DOWNLOAD_MB } from '@/services/mock/py-sandbox-document';
 import { colors, fonts, radii, space, TAB_BAR_HEIGHT } from '@/theme/tokens';
 import type { CodeSnippet, RunResult, RunStatus } from '@/types/code-runner';
 
@@ -52,6 +52,7 @@ export function IdeWorkspace() {
   const [stdin, setStdin] = useState('');
   const [result, setResult] = useState<RunResult | null>(null);
   const [running, setRunning] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   const [snippetsOpen, setSnippetsOpen] = useState(false);
   const [naming, setNaming] = useState(false);
   const [newName, setNewName] = useState('');
@@ -112,10 +113,16 @@ export function IdeWorkspace() {
     setRunning(true);
     setPanel('output');
     try {
+      if (codeRunnerService.needsPreparing?.(languageId)) {
+        setPreparing(true);
+        await codeRunnerService.prepare?.(languageId);
+        setPreparing(false);
+      }
       setResult(await codeRunnerService.run({ languageId, source: active.source, stdin }));
     } catch (error) {
       setResult({ status: 'internal_error', stdout: '', stderr: error instanceof Error ? error.message : 'Could not run.' });
     } finally {
+      setPreparing(false);
       setRunning(false);
     }
   };
@@ -156,7 +163,6 @@ export function IdeWorkspace() {
   return (
     <KeyboardAvoidingView style={[styles.root, { paddingTop: insets.top + 4, paddingBottom: bottom }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <StatusBar style="light" />
-      <JsSandboxHost />
       {!keyboard && (
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
@@ -238,6 +244,7 @@ export function IdeWorkspace() {
         {panel === 'output' && (
           <ScrollView style={styles.pane} contentContainerStyle={styles.output}>
             {running && <ActivityIndicator color={colors.orange} />}
+            {preparing && <Txt variant="small" color={colors.subtle} align="center">{t('preparingPython').replace('{mb}', String(PYTHON_DOWNLOAD_MB))}</Txt>}
             {!running && !result && <Txt variant="small" color={colors.subtle}>{t('outputEmpty')}</Txt>}
             {!running && result && status && (
               <>

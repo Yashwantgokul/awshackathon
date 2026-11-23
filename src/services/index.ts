@@ -1,7 +1,9 @@
-import type { CodeRunnerService, CourseService, DesignLabService, HuntService, LabSessionService, RcaService, SiteDeployService } from './contracts';
+import type { CodeRunnerService, CourseService, DesignLabService, DsaPathService, HuntService, JudgeService, LabSessionService, RcaService, SiteDeployService } from './contracts';
 import { dockerSiteService } from './docker/siteService';
 import { mockCodeRunner } from './mock/codeRunner';
 import { mockCourseService } from './mock/courseService';
+import { mockDsaPathService } from './mock/dsaPathService';
+import { mockJudgeService } from './mock/judgeService';
 import { LAB_API_URL } from './docker/client';
 import { dockerDesignService } from './docker/designService';
 import { dockerHuntService } from './docker/huntService';
@@ -24,5 +26,8 @@ export const designLabService: DesignLabService = dockerDesignService;
 export const codeRunnerService: CodeRunnerService = mockCodeRunner;
 // Swap for the API Gateway deploy client when the AWS path exists.
 export const siteDeployService: SiteDeployService = dockerSiteService;
+export const dsaPathService: DsaPathService = mockDsaPathService;
+// Swap for Judge0JudgeService. Hidden tests then stay on the server.
+export const judgeService: JudgeService = mockJudgeService;
 
 export * as progressService from './mock/progressService';

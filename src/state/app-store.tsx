@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { achievements as allAchievements } from '@/data/achievements';
 import { dailyQuests, QUEST_CHEST, shopItems, type ShopItemId } from '@/data/quests';
@@ -6,7 +6,10 @@ import { RCA_START_RATING } from '@/data/rca-tiers';
 import { defaultSettings, mockActivity, mockProfile, mockProgress } from '@/data/user';
 import { labSessionService, progressService } from '@/services';
 import { findLessonContext, flatLessons } from '@/services/mock/courseService';
+import { dsaStore } from '@/services/mock/dsaProgressStore';
 import type { DesignProgress, DesignResult } from '@/types/design';
+import type { DsaReward } from '@/types/dsa';
+import { streakEventFor } from '@/utils/dsa-rules';
 import type { HuntClear, HuntProgress } from '@/types/hunt';
 import type { FileSystem, LabSession } from '@/types/lab';
 import type { RcaProgress, RcaResult } from '@/types/rca';
@@ -51,6 +54,8 @@ interface AppState {
   design: DesignProgress;
   /** Sites this student has published at least once. */
   publishedSites: string[];
+  /** Badges earned in DSA Quest. */
+  dsaBadges: string[];
   lab: LabSession;
   lastReward: LessonReward | null;
 }
@@ -85,6 +90,7 @@ const initialState: AppState = {
   hunt: { studentKey: Math.random().toString(36).slice(2, 12), cleared: {} },
   design: { runs: {}, passed: {} },
   publishedSites: [],
+  dsaBadges: [],
   lab: idleLab(),
   lastReward: null,
 };
@@ -111,6 +117,7 @@ function withAchievements(state: AppState): { state: AppState; fresh: string[] }
     coins: state.coins,
     avatarSet: state.avatarSet,
     sitePublished: state.publishedSites.length > 0,
+    dsaBadges: state.dsaBadges,
   });
   const fresh = earned.filter((id) => !state.unlocked.includes(id));
   if (!fresh.length) return { state, fresh };
@@ -147,6 +154,8 @@ interface Actions {
   recordDesignRun: (result: DesignResult, reward: { title: string; xp: number; coins: number }) => void;
   /** Rewards the first publish of a site. Later deploys change nothing. */
   recordSiteDeploy: (siteId: string) => void;
+  /** Applies a DSA Quest reward decided by the path service. */
+  applyDsaReward: (reward: DsaReward) => void;
 }
 
 const StoreContext = createContext<{ state: AppState; actions: Actions } | null>(null);
@@ -155,6 +164,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(initialState);
   // Mirror of the latest state so actions can return computed results.
   const ref = useRef(state);
+  const hydratedDsa = useRef(false);
 
   const commit = useCallback((next: AppState) => {
     ref.current = next;
@@ -164,6 +174,34 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     (fn: (s: AppState) => AppState) => commit(fn(ref.current)),
     [commit],
   );
+
+  // DSA progress is saved on the device, so its XP and streak come back on launch.
+  useEffect(() => {
+    let active = true;
+    void dsaStore.hydrate().then((saved) => {
+      if (!active || hydratedDsa.current) return;
+      hydratedDsa.current = true;
+      patch((s) => {
+        const lapsed = !!saved.lastActiveDay && streakEventFor(saved, Date.now()).event === 'reset';
+        const streak = saved.lastActiveDay ? (lapsed ? 0 : saved.streak) : s.streak;
+        return withAchievements({
+          ...s,
+          xp: s.xp + saved.xpEarned,
+          streak,
+          dsaBadges: saved.badges,
+          inventory: { ...s.inventory, freeze: saved.wallet.streakFreezes },
+        }).state;
+      });
+    });
+    const stop = dsaStore.subscribe(() => {
+      const freeze = dsaStore.get().wallet.streakFreezes;
+      patch((s) => (s.inventory.freeze === freeze ? s : { ...s, inventory: { ...s.inventory, freeze } }));
+    });
+    return () => {
+      active = false;
+      stop();
+    };
+  }, [patch]);
 
   const actions = useMemo<Actions>(
     () => ({
@@ -260,7 +298,27 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setLabCwd: (cwd) => patch((s) => ({ ...s, lab: { ...s.lab, cwd } })),
       resetDemo: () => {
         void labSessionService.endSession();
+        void dsaStore.reset();
         commit({ ...initialState, onboarded: true, lab: idleLab() });
+      },
+      applyDsaReward: (reward) => {
+        const s = ref.current;
+        const weekly = [...s.weeklyMinutes];
+        const firstToday = weekly[weekly.length - 1] === 0;
+        weekly[weekly.length - 1] += 5;
+        const streak = reward.streakEvent === 'reset' ? 1 : reward.streakEvent === 'extend' && firstToday ? s.streak + 1 : s.streak;
+        const log = reward.xp > 0 ? [activity('lesson', `DSA Quest: ${reward.title}`, `+${reward.xp} XP`), ...s.activity] : s.activity;
+        const { state: next } = withAchievements({
+          ...s,
+          xp: s.xp + reward.xp,
+          streak,
+          weeklyMinutes: weekly,
+          dsaBadges: [...new Set([...s.dsaBadges, ...reward.badges])],
+          today: { ...s.today, xp: s.today.xp + reward.xp, lessons: s.today.lessons + (reward.firstClear ? 1 : 0), practice: s.today.practice + 1 },
+          activity: log,
+        });
+        commit(next);
+        dsaStore.update((p) => (p.streak === streak ? p : { ...p, streak }));
       },
       recordDesignRun: (result, reward) =>
         patch((s) => {
@@ -361,6 +419,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         const item = shopItems.find((i) => i.id === id);
         if (!item || s.coins < item.price || s.inventory[id] >= item.max) return false;
         commit({ ...s, coins: s.coins - item.price, inventory: { ...s.inventory, [id]: s.inventory[id] + 1 } });
+        if (id === 'freeze') dsaStore.update((p) => ({ ...p, wallet: { ...p.wallet, streakFreezes: p.wallet.streakFreezes + 1 } }));
         return true;
       },
     }),

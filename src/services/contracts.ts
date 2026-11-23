@@ -5,6 +5,18 @@
  */
 import type { Course } from '@/types/course';
 import type {
+  ComplexityPoint,
+  DsaLanguage,
+  DsaReward,
+  Exercise,
+  ExerciseAnswer,
+  ExerciseResult,
+  JudgeRequest,
+  TestResult,
+  Unit,
+  Verdict,
+} from '@/types/dsa';
+import type {
   CommandResult,
   DesktopConnection,
   FileSystem,
@@ -25,7 +37,37 @@ import type { DeployedSite, DeployFile, DeployResult } from '@/types/web-lab';
 export interface CodeRunnerService {
   readonly mode: 'practice' | 'cloud';
   languages(): Promise<RunnerLanguage[]>;
+  /** True when a language must load before its first run. */
+  needsPreparing?(languageId: string): boolean;
+  /** Loads a language ahead of a run. Resolves to false if it cannot load. */
+  prepare?(languageId: string): Promise<boolean>;
   run(request: RunRequest): Promise<RunResult>;
+}
+
+/** DSA Quest path and rewards. In cloud mode the server awards everything. */
+export interface DsaPathService {
+  getPath(userId: string): Promise<Unit[]>;
+  getLesson(lessonId: string): Promise<Exercise[]>;
+  submitExercise(id: string, answer: ExerciseAnswer): Promise<ExerciseResult>;
+  finishLesson(lessonId: string, mistakes: number): Promise<DsaReward>;
+  /** A wrong answer on a lesson's scored final exercise costs one energy. */
+  chargeWrongAnswer(): Promise<void>;
+  /** Scores a Submit. A wrong answer costs one energy. */
+  recordSubmission(problemId: string, language: DsaLanguage, verdict: Verdict, isDaily: boolean): Promise<DsaReward | null>;
+  unlockHint(problemId: string): Promise<boolean>;
+  markEditorialRead(problemId: string): Promise<void>;
+  buyStreakFreeze(): Promise<boolean>;
+}
+
+/** Runs problems against tests. Judge0 replaces the mock in src/services/index.ts. */
+export interface JudgeService {
+  readonly mode: 'practice' | 'cloud';
+  /** Public and custom tests. Free and unlimited. */
+  run(problemId: string, request: JudgeRequest): Promise<TestResult[]>;
+  /** Public and hidden tests. Hidden inputs are never returned. */
+  submit(problemId: string, request: JudgeRequest): Promise<Verdict>;
+  /** Runtime by input size. Empty until Judge0 is linked. */
+  complexity(problemId: string, request: JudgeRequest): Promise<ComplexityPoint[]>;
 }
 
 export type DeployStage = 'upload' | 'check';

@@ -4,6 +4,8 @@ export interface RunRequest {
   languageId: string;
   source: string;
   stdin?: string;
+  /** Overrides the runner's default limit for the whole program. */
+  timeLimitMs?: number;
 }
 
 export interface RunResult {

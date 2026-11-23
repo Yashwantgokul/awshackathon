@@ -9,6 +9,7 @@ import { Screen } from '@/components/common/screen';
 import { Sticker } from '@/components/common/sticker';
 import { Txt } from '@/components/common/txt';
 import { CourseCard } from '@/components/courses/course-card';
+import { DsaQuestCard } from '@/components/dsa/quest-card';
 import { categories } from '@/data/courses';
 import { useResource } from '@/hooks/use-resource';
 import { useT } from '@/i18n/strings';
@@ -126,6 +127,10 @@ export default function LearnScreen() {
             {filtered.length === 1 ? 'course' : 'courses'}
           </Txt>
         )}
+
+        <View style={styles.inset}>
+          <DsaQuestCard />
+        </View>
 
         <View style={[styles.inset, { gap: 14 }]}>
           {loading && !courses ? (
