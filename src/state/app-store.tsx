@@ -18,7 +18,7 @@ import type {
  * Client-side app state. Lives for the app session only: there is no backend
  * yet, and a real build would hydrate this from the progress API.
  */
-interface AppState {
+export interface AppState {
   onboarded: boolean;
   language: LanguageCode;
   profile: UserProfile;
@@ -41,6 +41,49 @@ interface AppState {
   inventory: Record<ShopItemId, number>;
   lab: LabSession;
   lastReward: LessonReward | null;
+}
+
+/** Fields that are saved to the cloud. The live lab session and last reward stay on the device. */
+const SNAPSHOT_KEYS = [
+  'onboarded',
+  'language',
+  'profile',
+  'xp',
+  'coins',
+  'streak',
+  'completed',
+  'unlocked',
+  'quizScores',
+  'weeklyMinutes',
+  'activity',
+  'settings',
+  'labOpened',
+  'avatarSet',
+  'today',
+  'claimedQuests',
+  'inventory',
+] as const satisfies readonly (keyof AppState)[];
+
+export type StateSnapshot = Pick<AppState, (typeof SNAPSHOT_KEYS)[number]>;
+
+export function toSnapshot(state: AppState): StateSnapshot {
+  const out: Record<string, unknown> = {};
+  for (const key of SNAPSHOT_KEYS) out[key] = state[key];
+  return out as unknown as StateSnapshot;
+}
+
+/** Copies only known keys whose type matches the defaults, so a bad or old save can't break the app. */
+function mergeSnapshot(base: AppState, raw: Record<string, unknown>): AppState {
+  const next: Record<string, unknown> = { ...base };
+  for (const key of SNAPSHOT_KEYS) {
+    const value = raw[key];
+    const fallback = base[key];
+    if (value === undefined || value === null) continue;
+    const sameKind =
+      Array.isArray(fallback) === Array.isArray(value) && typeof fallback === typeof value;
+    if (sameKind) next[key] = value;
+  }
+  return next as unknown as AppState;
 }
 
 const idleLab = (): LabSession => ({
@@ -106,6 +149,10 @@ function withAchievements(state: AppState): { state: AppState; fresh: string[] }
 }
 
 interface Actions {
+  /** Replaces local progress with a saved cloud snapshot and returns what the app now holds. */
+  hydrate: (snapshot: Record<string, unknown>) => StateSnapshot;
+  /** Wipes all local progress, used on sign-out so the next account starts clean. */
+  clearLocal: () => void;
   completeOnboarding: () => void;
   setLanguage: (code: LanguageCode) => void;
   updateProfile: (patch: Partial<UserProfile>) => void;
@@ -140,6 +187,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
 
   const actions = useMemo<Actions>(
     () => ({
+      hydrate: (snapshot) => {
+        const next = { ...mergeSnapshot(ref.current, snapshot), lab: idleLab(), lastReward: null };
+        commit(next);
+        return toSnapshot(next);
+      },
+      clearLocal: () => commit({ ...initialState, lab: idleLab() }),
       completeOnboarding: () => patch((s) => ({ ...s, onboarded: true })),
       setLanguage: (language) => patch((s) => ({ ...s, language })),
       updateProfile: (p) =>

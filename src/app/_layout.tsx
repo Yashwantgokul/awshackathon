@@ -10,7 +10,9 @@ import { Stack } from 'expo-router';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AuthProvider } from '@/auth/auth-provider';
 import { AppStoreProvider } from '@/state/app-store';
+import { CloudSyncProvider } from '@/state/cloud-sync';
 import { colors } from '@/theme/tokens';
 
 export default function RootLayout() {
@@ -26,7 +28,9 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
+      <AuthProvider>
       <AppStoreProvider>
+      <CloudSyncProvider>
         <Stack
           screenOptions={{
             headerShown: false,
@@ -34,13 +38,16 @@ export default function RootLayout() {
             animation: 'slide_from_right',
           }}>
           <Stack.Screen name="index" options={{ animation: 'fade' }} />
+          <Stack.Screen name="sign-in" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="onboarding/index" options={{ animation: 'fade' }} />
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="lab/launching" options={{ gestureEnabled: false, animation: 'fade' }} />
           <Stack.Screen name="lab/workspace" options={{ gestureEnabled: false, animation: 'fade' }} />
           <Stack.Screen name="complete" options={{ gestureEnabled: false, animation: 'fade' }} />
         </Stack>
+      </CloudSyncProvider>
       </AppStoreProvider>
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }
