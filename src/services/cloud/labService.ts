@@ -6,6 +6,7 @@ import { API_URL } from '@/auth/config';
 import type { LabSessionService } from '@/services/contracts';
 import { describeCheck, mockLabService } from '@/services/mock/labService';
 import type { CommandResult, FileSystem } from '@/types/lab';
+import { looksBinary, NOT_TEXT_MESSAGE, PREVIEW_BYTES, shellQuote } from '@/utils/text-file';
 
 type TokenProvider = () => Promise<string | null>;
 let getToken: TokenProvider = async () => null;
@@ -180,6 +181,23 @@ export const cloudLabService: LabSessionService = {
     const out = await cloudLabService.runCommand(`${type === 'dir' ? 'mkdir' : 'touch'} ${name}`, fs, dir);
     const failed = out.lines.find((l) => l.kind === 'error');
     return { fs: out.fs, error: failed ? failed.text : null };
+  },
+
+  async readFile(path) {
+    if (looksBinary(path)) return { error: NOT_TEXT_MESSAGE };
+    if (!sessionId) return { error: 'No virtual computer is running.' };
+    // Reads one byte past the limit so a longer file can be flagged as cut off.
+    const res = await api('POST', `/lab/sessions/${sessionId}/exec`, {
+      command: `head -c ${PREVIEW_BYTES + 1} -- ${shellQuote(path)}`,
+      cwd: '/home/student',
+    }).catch(() => null);
+    if (!res) return { error: UNREACHABLE };
+    if (res.status !== 200) return { error: (res.data.message as string) ?? 'Could not open this file.' };
+    const output = String(res.data.output ?? '');
+    if (res.data.exitCode !== 0) return { error: output.replace(/^.*?: /, '') || 'Could not open this file.' };
+    if (output.includes('\u0000')) return { error: NOT_TEXT_MESSAGE };
+    const truncated = output.length > PREVIEW_BYTES;
+    return { text: truncated ? output.slice(0, PREVIEW_BYTES) : output, truncated };
   },
 
   endSession,

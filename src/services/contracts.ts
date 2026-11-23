@@ -52,6 +52,8 @@ export interface LabSessionService {
     name: string,
     type: 'dir' | 'file',
   ): Promise<{ fs: FileSystem; error: string | null }>;
+  /** Reads the start of a text file for the Files app's viewer. */
+  readFile(path: string): Promise<{ text: string; truncated: boolean } | { error: string }>;
   /** Ends the session and frees its computer. Safe to call when nothing is running. */
   endSession(): Promise<void>;
 }

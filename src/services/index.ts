@@ -35,6 +35,7 @@ export const labSessionService: LabSessionService = {
   verifyTask: (task, fs) => active().verifyTask(task, fs),
   runCommand: (input, fs, cwd) => active().runCommand(input, fs, cwd),
   createEntry: (fs, dir, name, type) => active().createEntry(fs, dir, name, type),
+  readFile: (path) => active().readFile(path),
   endSession: () => active().endSession(),
 };
 

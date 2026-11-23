@@ -5,6 +5,7 @@
  * provision a container on EC2 and stream it; the contract stays the same.
  */
 import type { LabSessionService } from '@/services/contracts';
+import { looksBinary, NOT_TEXT_MESSAGE } from '@/utils/text-file';
 import type {
   CommandResult,
   FileSystem,
@@ -24,6 +25,12 @@ const stages: LaunchStage[] = [
   { id: 'connecting', title: 'Connecting to your virtual computer', detail: 'Opening a secure preview session' },
   { id: 'ready', title: 'Workspace ready', detail: 'Everything is set. Have fun exploring!' },
 ];
+
+/** Starter files have a little content; anything the student makes in the simulation is empty. */
+const SAMPLE_FILES: Record<string, string> = {
+  [`${HOME}/Documents/welcome.txt`]:
+    'Welcome to EduCloud!\n\nThis is your practice computer. Explore the folders, make new ones, and try the terminal.',
+};
 
 const NAME_PATTERN = /^[A-Za-z0-9._-]+$/;
 
@@ -205,6 +212,10 @@ export const mockLabService: LabSessionService = {
   runCommand: async (input, fs, cwd) => runCommandSync(input, fs, cwd),
   createEntry: async (fs, dir, name, type) => addEntry(fs, dir, name, type),
   loadFs: async () => null,
+  readFile: async (path) => {
+    if (looksBinary(path)) return { error: NOT_TEXT_MESSAGE };
+    return { text: SAMPLE_FILES[path] ?? '', truncated: false };
+  },
   endSession: async () => {},
   launch({ onStage, simulateFailure }) {
     const timers: ReturnType<typeof setTimeout>[] = [];
