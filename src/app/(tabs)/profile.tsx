@@ -173,7 +173,7 @@ export default function ProfileScreen() {
 
         <RowGroup title="Support">
           <Row icon="help" label="Help and support" onPress={() => router.push('/help')} bubble={colors.greenSoft} tint={colors.green} />
-          <Row icon="info" label="About EduCloud" onPress={() => router.push('/about')} />
+          <Row icon="info" label="About Uptime" onPress={() => router.push('/about')} />
         </RowGroup>
       </View>
     </Screen>

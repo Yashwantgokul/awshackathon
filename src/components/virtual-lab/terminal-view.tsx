@@ -18,7 +18,7 @@ type Props = {
 
 let lineId = 0;
 const welcome = (): TerminalLine[] => [
-  { id: (lineId += 1), kind: 'system', text: 'EduCloud practice terminal · safe to experiment' },
+  { id: (lineId += 1), kind: 'system', text: 'Uptime practice terminal · safe to experiment' },
   { id: (lineId += 1), kind: 'system', text: 'Type help to see the commands you can use.' },
 ];
 
@@ -57,7 +57,7 @@ export function TerminalView({ fs, cwd, onFs, onCwd, suggestions }: Props) {
     requestAnimationFrame(() => scroll.current?.scrollToEnd({ animated: true }));
   };
 
-  const prompt = (path: string) => `student@educloud:${displayPath(path)}$`;
+  const prompt = (path: string) => `student@uptime:${displayPath(path)}$`;
 
   return (
     <View style={styles.root}>

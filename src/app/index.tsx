@@ -78,7 +78,7 @@ export default function SplashScreen() {
           <Logo size={84} />
         </View>
         <Txt variant="display" color={colors.white} style={{ fontSize: 38, lineHeight: 44 }}>
-          EduCloud
+          Uptime
         </Txt>
         <Txt variant="body" color="#EFEEFF" align="center">
           Your first computer, in your pocket.

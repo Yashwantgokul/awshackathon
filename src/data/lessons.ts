@@ -87,7 +87,7 @@ const authored: Record<string, LessonSection[]> = {
           items: [
             'Android and iOS run on phones.',
             'Windows and macOS run on many laptops.',
-            'Linux runs most servers and the EduCloud virtual computer.',
+            'Linux runs most servers and the Uptime virtual computer.',
           ],
         },
         { type: 'tip', body: 'Skills you learn on one OS carry over. Files, folders and apps work in similar ways everywhere.' },
@@ -165,7 +165,7 @@ const authored: Record<string, LessonSection[]> = {
       blocks: [
         {
           type: 'text',
-          body: 'You will open a real-feeling virtual computer and create a folder named MyFirstLab. EduCloud will check your work.',
+          body: 'You will open a real-feeling virtual computer and create a folder named MyFirstLab. Uptime will check your work.',
         },
       ],
     },
@@ -238,7 +238,7 @@ const authored: Record<string, LessonSection[]> = {
       heading: 'Typing instead of tapping',
       blocks: [
         { type: 'text', body: 'The terminal lets you control a computer by typing commands. Each command is a short instruction.' },
-        { type: 'visual', visual: 'terminal', caption: 'student@educloud:~$ is the prompt. It waits for you.' },
+        { type: 'visual', visual: 'terminal', caption: 'student@uptime:~$ is the prompt. It waits for you.' },
         { type: 'analogy', title: 'Like sending a text message', body: 'You type a message, press send, and the computer replies.' },
       ],
     },
@@ -288,7 +288,7 @@ const briefs: Record<string, { body: string; points: string[]; tip: string }> = 
   },
   'lx-1-3': {
     body: 'The prompt tells you who you are, which computer you are on and which folder you are in.',
-    points: ['student is your user name.', 'educloud is the computer name.', '~ means your home folder.'],
+    points: ['student is your user name.', 'uptime is the computer name.', '~ means your home folder.'],
     tip: 'The $ sign means the computer is ready for your next command.',
   },
   'lx-2-1': {
@@ -298,7 +298,7 @@ const briefs: Record<string, { body: string; points: string[]; tip: string }> = 
   },
   'lx-2-2': {
     body: 'ls lists the contents of a folder. Folders and files appear side by side.',
-    points: ['ls lists the current folder.', 'ls Documents lists another folder.', 'Folders end with / in EduCloud.'],
+    points: ['ls lists the current folder.', 'ls Documents lists another folder.', 'Folders end with / in Uptime.'],
     tip: 'If ls shows nothing, the folder is empty.',
   },
 

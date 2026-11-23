@@ -1,5 +1,5 @@
 /**
- * Frontend-only simulation of an EduCloud virtual computer.
+ * Frontend-only simulation of an Uptime virtual computer.
  * Nothing here touches the host machine or a network: the "terminal" is a
  * tiny interpreter over an in-memory file map. A real implementation would
  * provision a container on EC2 and stream it; the contract stays the same.
@@ -29,7 +29,7 @@ const stages: LaunchStage[] = [
 /** Starter files have a little content; anything the student makes in the simulation is empty. */
 const SAMPLE_FILES: Record<string, string> = {
   [`${HOME}/Documents/welcome.txt`]:
-    'Welcome to EduCloud!\n\nThis is your practice computer. Explore the folders, make new ones, and try the terminal.',
+    'Welcome to Uptime!\n\nThis is your practice computer. Explore the folders, make new ones, and try the terminal.',
 };
 
 const NAME_PATTERN = /^[A-Za-z0-9._-]+$/;

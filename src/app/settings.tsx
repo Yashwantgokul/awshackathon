@@ -117,7 +117,7 @@ export default function SettingsScreen() {
         <RowGroup title="Privacy and about">
           <Row icon="shield" label="Privacy" detail="How your data is handled" onPress={() => router.push('/about')} bubble={colors.greenSoft} tint={colors.green} />
           <Row icon="help" label="Help and support" onPress={() => router.push('/help')} />
-          <Row icon="info" label="About EduCloud" value="v1.0 preview" onPress={() => router.push('/about')} />
+          <Row icon="info" label="About Uptime" value="v1.0 preview" onPress={() => router.push('/about')} />
         </RowGroup>
 
         <RowGroup title="Demo tools">

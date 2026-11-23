@@ -3,12 +3,12 @@ import Svg, { Path, Rect } from 'react-native-svg';
 
 import { colors } from '@/theme/tokens';
 
-/** EduCloud mark: a cloud carrying a tiny screen with a terminal prompt. */
+/** Uptime mark: a cloud carrying a tiny screen with a terminal prompt. */
 type LogoProps = { size?: number; cloud?: string; screen?: string; prompt?: string };
 
 export function Logo({ size = 72, cloud = colors.white, screen = colors.charcoal, prompt = colors.orange }: LogoProps) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 72 72" accessibilityLabel="EduCloud">
+    <Svg width={size} height={size} viewBox="0 0 72 72" accessibilityLabel="Uptime">
       <Path
         d="M20 56a14 14 0 0 1-1.8-27.9A19 19 0 0 1 54.6 25 15.5 15.5 0 0 1 53 56z"
         fill={cloud}

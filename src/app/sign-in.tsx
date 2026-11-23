@@ -82,7 +82,7 @@ export default function SignInScreen() {
           <Logo size={84} />
         </View>
         <Txt variant="display" color={colors.white} style={{ fontSize: 34, lineHeight: 40 }}>
-          Welcome to EduCloud
+          Welcome to Uptime
         </Txt>
         <Txt variant="body" color="#EFEEFF" align="center">
           Your first computer, in your pocket.

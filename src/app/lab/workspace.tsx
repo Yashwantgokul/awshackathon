@@ -112,7 +112,7 @@ export default function WorkspaceScreen() {
             <Sparkles width={360} height={420} />
             <View style={styles.panel}>
               <Txt variant="small" color={colors.white} style={styles.panelText}>
-                educloud
+                uptime
               </Txt>
               <Txt variant="small" color={colors.white} style={styles.panelText}>
                 {formatClock(remaining)}

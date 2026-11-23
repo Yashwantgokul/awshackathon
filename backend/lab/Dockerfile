@@ -3,7 +3,7 @@ FROM node:22-bookworm-slim
 # The student's account, with the same starter folders as the in-app practice computer.
 RUN useradd -m -u 1001 -s /bin/dash student \
  && mkdir -p /home/student/Documents /home/student/Downloads /home/student/Pictures \
- && echo "Welcome to EduCloud!" > /home/student/Documents/welcome.txt \
+ && echo "Welcome to Uptime!" > /home/student/Documents/welcome.txt \
  && touch /home/student/Downloads/lesson-notes.pdf /home/student/Pictures/wallpaper.jpg \
  && chown -R student:student /home/student
 
