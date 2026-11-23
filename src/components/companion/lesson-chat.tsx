@@ -8,9 +8,9 @@ import { useAppStore } from '@/state/app-store';
 import { colors, radii } from '@/theme/tokens';
 import type { LessonSection } from '@/types/lesson';
 
-import { Mascot } from './mascot';
+import { Byte } from './byte';
 
-/** Splits a section into Nimbus's spoken line and the blocks that follow it. */
+/** Splits a section into Byte's spoken line and the blocks that follow it. */
 export function splitSection(section: LessonSection) {
   const [first, ...rest] = section.blocks;
   if (first?.type === 'text') return { line: first.body, blocks: rest };
@@ -18,7 +18,7 @@ export function splitSection(section: LessonSection) {
 }
 
 /**
- * The heart of the reading screen: the student asks, Nimbus answers.
+ * The heart of the reading screen: the student asks, Byte answers.
  * Her line types out while her mouth moves; tap the bubble to skip ahead.
  */
 export function LessonChat({ section, line }: { section: LessonSection; line: string }) {
@@ -61,10 +61,10 @@ export function LessonChat({ section, line }: { section: LessonSection; line: st
 
       <Animated.View style={[styles.stage, pop(24)]}>
         <View style={styles.buddy}>
-          <Mascot size={112} mood={typing ? 'happy' : (prompt.mood ?? 'happy')} talking={typing} />
+          <Byte size={120} pose={typing ? 'point' : 'idle'} mood={typing ? 'happy' : (prompt.mood ?? 'happy')} talking={typing} />
           <View style={styles.name}>
             <Txt variant="label" color={colors.white} style={{ fontSize: 11 }}>
-              Nimbus
+              Byte
             </Txt>
           </View>
         </View>

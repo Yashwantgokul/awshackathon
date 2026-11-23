@@ -5,7 +5,7 @@ import { ScreenHeader } from '@/components/common/header';
 import { Screen } from '@/components/common/screen';
 import { Toast, useToast } from '@/components/common/toast';
 import { Txt } from '@/components/common/txt';
-import { Mascot } from '@/components/companion/mascot';
+import { Byte } from '@/components/companion/byte';
 import { Coin, StatIcon } from '@/components/game/game-icon';
 import { SpinningCoin } from '@/components/game/rewards';
 import { shopItems, type ShopItemId } from '@/data/quests';
@@ -52,7 +52,7 @@ export default function ShopScreen() {
         <ScreenHeader fallback="/progress" title="Shop" right={<View style={{ width: 46 }} />} />
         <View style={styles.body}>
           <View style={styles.hero}>
-            <Mascot size={104} mood="cheer" />
+            <Byte size={110} pose="wave" mood="excited" />
             <View style={{ flex: 1, gap: 4 }}>
               <Txt variant="kicker" color={colors.subtle}>
                 YOUR WALLET

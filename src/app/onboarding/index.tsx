@@ -1,204 +1,231 @@
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
-import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { CourseArt } from '@/components/common/art';
 import { Logo, Sparkles } from '@/components/common/brand';
 import { Button } from '@/components/common/button';
+import { Icon, type IconName } from '@/components/common/icon';
 import { Screen } from '@/components/common/screen';
-import { Icon } from '@/components/common/icon';
 import { Txt } from '@/components/common/txt';
+import { Byte, type ByteMood, type BytePose } from '@/components/companion/byte';
+import { useAppStore } from '@/state/app-store';
 import { colors, radii, space } from '@/theme/tokens';
-import type { ArtKind } from '@/types/course';
 
-type Slide = {
+type Choice = { id: string; label: string; icon: IconName };
+type Step = {
   key: string;
-  kicker: string;
-  title: string;
-  body: string;
-  bg: string;
-  art: ArtKind;
-  badge: 'phone' | 'cloud' | 'xp';
+  line: string;
+  pose: BytePose;
+  mood: ByteMood;
+  choices?: Choice[];
+  /** Profile field the answer is saved to. */
+  saveAs?: 'goal' | 'experience';
+  cta?: string;
 };
 
-const slides: Slide[] = [
+const steps: Step[] = [
+  { key: 'hi', line: "Hi! I'm Byte, your guide in Uptime.", pose: 'wave', mood: 'excited', cta: 'Hi, Byte!' },
   {
-    key: 'learn',
-    kicker: 'STEP 1',
-    title: 'Learn computer skills',
-    body: 'Build practical skills like files, documents and the terminal, using only your phone.',
-    bg: colors.violet,
-    art: 'computer',
-    badge: 'phone',
+    key: 'what',
+    line: "I'll teach you Linux, Git and the cloud by doing it on real computers, right from your phone.",
+    pose: 'point',
+    mood: 'happy',
+    cta: 'Sounds good',
   },
   {
-    key: 'lab',
-    kicker: 'STEP 2',
-    title: 'Your own virtual computer',
-    body: 'When a lesson needs practice, open a temporary computer that runs right inside the app.',
-    bg: colors.charcoal,
-    art: 'terminal',
-    badge: 'cloud',
+    key: 'goal',
+    line: 'What brings you here?',
+    pose: 'idle',
+    mood: 'thinking',
+    saveAs: 'goal',
+    choices: [
+      { id: 'job', label: 'Get job-ready', icon: 'target' },
+      { id: 'college', label: 'Do better in college', icon: 'book' },
+      { id: 'build', label: 'Build my own projects', icon: 'terminal' },
+      { id: 'curious', label: 'Just curious', icon: 'sparkle' },
+    ],
   },
   {
-    key: 'do',
-    kicker: 'STEP 3',
-    title: 'Learn by doing',
-    body: 'Short lessons, hands-on tasks and quick quizzes. Earn XP and watch your progress grow.',
-    bg: colors.orange,
-    art: 'folders',
-    badge: 'xp',
+    key: 'level',
+    line: 'Have you used a terminal before?',
+    pose: 'idle',
+    mood: 'surprised',
+    saveAs: 'experience',
+    choices: [
+      { id: 'never', label: 'Never. What is that?', icon: 'help' },
+      { id: 'little', label: 'A little', icon: 'terminal' },
+      { id: 'often', label: 'Yes, I use it often', icon: 'bolt' },
+    ],
   },
+  { key: 'ready', line: "Perfect. Let's set up your language and make your avatar!", pose: 'cheer', mood: 'excited', cta: "Let's go" },
 ];
 
-function Badge({ kind }: { kind: Slide['badge'] }) {
-  if (kind === 'cloud') {
-    return (
-      <View style={[styles.badge, { backgroundColor: colors.violet }]}>
-        <Logo size={44} />
-      </View>
-    );
-  }
-  if (kind === 'xp') {
-    return (
-      <View style={[styles.badgePill, { backgroundColor: colors.charcoal }]}>
-        <Icon name="bolt" size={16} color={colors.yellow} />
-        <Txt variant="label" color={colors.white}>
-          +50 XP
-        </Txt>
-      </View>
-    );
-  }
-  return (
-    <View style={[styles.badge, { backgroundColor: colors.white }]}>
-      <Icon name="book" size={26} color={colors.violetDeep} />
-    </View>
-  );
-}
-
+/** Byte walks in, says hi and gets to know the student before they start. */
 export default function OnboardingScreen() {
-  const { width, height } = useWindowDimensions();
-  const cardHeight = Math.max(240, Math.min(380, height * 0.42));
-  const [page, setPage] = useState(0);
-  const list = useRef<FlatList<Slide>>(null);
-  const last = page === slides.length - 1;
-  const cardWidth = width - space.gutter * 2;
+  const { width } = useWindowDimensions();
+  const { state, actions } = useAppStore();
+  const still = state.settings.reduceMotion;
+  const [index, setIndex] = useState(0);
+  const [arrived, setArrived] = useState(still);
+  const [walk] = useState(() => new Animated.Value(still ? 0 : 1));
+  const step = steps[index];
+  const [typed, setTyped] = useState({ key: step.key, n: still ? step.line.length : 0 });
+  const shown = typed.key === step.key ? typed.n : 0;
+  const talking = arrived && shown < step.line.length;
+  const size = Math.min(width * 0.62, 260);
 
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const next = Math.round(e.nativeEvent.contentOffset.x / width);
-    if (next !== page) setPage(next);
+  // Byte walks in from the right edge before saying anything.
+  useEffect(() => {
+    if (still) return;
+    Animated.timing(walk, { toValue: 0, duration: 1700, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(() =>
+      setArrived(true),
+    );
+  }, [walk, still]);
+
+  // Typewriter for Byte's line.
+  useEffect(() => {
+    if (!arrived || shown >= step.line.length) return;
+    const t = setTimeout(() => setTyped({ key: step.key, n: Math.min(step.line.length, shown + 2) }), shown === 0 ? 250 : 28);
+    return () => clearTimeout(t);
+  }, [arrived, shown, step]);
+
+  const next = () => {
+    if (index < steps.length - 1) setIndex(index + 1);
+    else router.push('/onboarding/language');
+  };
+  const answer = (choice: Choice) => {
+    if (step.saveAs) actions.updateProfile({ [step.saveAs]: choice.id });
+    next();
   };
 
-  const finish = () => router.push('/onboarding/language');
-  const advance = () => {
-    if (last) return finish();
-    list.current?.scrollToIndex({ index: page + 1, animated: true });
-    setPage(page + 1);
-  };
+  const pose: BytePose = arrived ? step.pose : 'walk';
+  const translateX = walk.interpolate({ inputRange: [0, 1], outputRange: [0, width * 0.9] });
 
   return (
     <Screen
+      background={colors.violet}
+      statusBar="light"
       scroll={false}
       footer={
-        <>
-          <View style={styles.dots} accessibilityLabel={`Slide ${page + 1} of ${slides.length}`}>
-            {slides.map((s, i) => (
-              <View key={s.key} style={[styles.dot, i === page && styles.dotActive]} />
-            ))}
-          </View>
-          <Button
-            label={last ? 'Get started' : 'Continue'}
-            iconRight="arrowRight"
-            onPress={advance}
-          />
-        </>
+        arrived && step.cta ? <Button label={step.cta} variant="light" iconRight="arrowRight" onPress={next} /> : undefined
       }>
+      <View pointerEvents="none" style={styles.sparkles}>
+        <Sparkles width={width} height={420} />
+      </View>
       <View style={styles.top}>
         <View style={styles.brand}>
-          <Logo size={30} cloud={colors.violet} />
-          <Txt variant="title">EduCloud</Txt>
+          <Logo size={30} />
+          <Txt variant="title" color={colors.white}>
+            Uptime
+          </Txt>
         </View>
-        {!last && (
-          <Pressable accessibilityRole="button" onPress={finish} hitSlop={12} style={styles.skip}>
-            <Txt variant="label" color={colors.muted}>
+        <View style={styles.dots} accessibilityLabel={`Step ${index + 1} of ${steps.length}`}>
+          {steps.map((s, i) => (
+            <View key={s.key} style={[styles.dot, i <= index && styles.dotOn]} />
+          ))}
+        </View>
+        {index < 2 && (
+          <Pressable accessibilityRole="button" onPress={() => router.push('/onboarding/language')} hitSlop={10}>
+            <Txt variant="label" color="#E6E4FF">
               Skip
             </Txt>
           </Pressable>
         )}
       </View>
-      <FlatList
-        ref={list}
-        data={slides}
-        horizontal
-        pagingEnabled
-        bounces={false}
-        showsHorizontalScrollIndicator={false}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        keyExtractor={(s) => s.key}
-        getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
-        renderItem={({ item }) => (
-          <View style={{ width, paddingHorizontal: space.gutter }}>
-            <View style={[styles.card, { backgroundColor: item.bg, width: cardWidth, height: cardHeight }]}>
-              <Sparkles width={cardWidth} height={cardHeight} variant={item.bg === colors.charcoal ? 'dark' : 'hero'} />
-              <CourseArt kind={item.art} width={Math.min(cardWidth * 0.72, 250)} />
-              <View style={styles.badgeSlot}>
-                <Badge kind={item.badge} />
+
+      <View style={styles.stage}>
+        <Pressable
+          accessibilityRole="text"
+          accessibilityLabel={step.line}
+          onPress={() => setTyped({ key: step.key, n: step.line.length })}
+          style={[styles.bubble, !arrived && { opacity: 0 }]}>
+          <Txt variant="h3" style={{ fontSize: 20, lineHeight: 27 }}>
+            {step.line.slice(0, shown)}
+            <Txt variant="h3" style={{ fontSize: 20, lineHeight: 27, color: 'transparent' }}>
+              {step.line.slice(shown)}
+            </Txt>
+          </Txt>
+          <View style={styles.tail} />
+        </Pressable>
+
+        <Animated.View style={{ transform: [{ translateX }] }}>
+          <Byte size={size} pose={pose} mood={step.mood} talking={talking} />
+        </Animated.View>
+      </View>
+
+      {arrived && step.choices && (
+        <View style={styles.choices}>
+          {step.choices.map((c) => (
+            <Pressable
+              key={c.id}
+              accessibilityRole="button"
+              onPress={() => answer(c)}
+              style={({ pressed }) => [styles.choice, pressed && { transform: [{ scale: 0.98 }] }]}>
+              <View style={styles.choiceIcon}>
+                <Icon name={c.icon} size={18} color={colors.violetDeep} />
               </View>
-            </View>
-            <View style={styles.copy}>
-              <Txt variant="kicker" color={colors.orangeDeep}>
-                {item.kicker}
+              <Txt variant="title" style={{ flex: 1 }}>
+                {c.label}
               </Txt>
-              <Txt variant="h1">{item.title}</Txt>
-              <Txt variant="body" color={colors.muted}>
-                {item.body}
-              </Txt>
-            </View>
-          </View>
-        )}
-      />
+              <Icon name="chevronRight" size={16} color={colors.muted} />
+            </Pressable>
+          ))}
+        </View>
+      )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  sparkles: { position: 'absolute', top: 70, left: 0 },
   top: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: space.md,
     paddingHorizontal: space.gutter,
-    height: 48,
+    paddingTop: space.md,
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  skip: { height: 40, justifyContent: 'center', paddingHorizontal: 6 },
-  card: {
-    borderRadius: radii.xxl,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    marginTop: space.md,
+  dots: { flex: 1, flexDirection: 'row', justifyContent: 'center', gap: 6 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.35)' },
+  dotOn: { width: 20, backgroundColor: colors.white },
+  stage: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: space.md, overflow: 'hidden' },
+  bubble: {
+    marginHorizontal: space.gutter,
+    marginBottom: space.md,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+    borderRadius: radii.xl,
+    backgroundColor: colors.white,
+    alignSelf: 'stretch',
   },
-  badgeSlot: { position: 'absolute', left: 20, bottom: 20 },
-  badge: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
-  badgePill: {
+  tail: {
+    position: 'absolute',
+    bottom: -8,
+    alignSelf: 'center',
+    left: '50%',
+    marginLeft: -9,
+    width: 18,
+    height: 18,
+    backgroundColor: colors.white,
+    transform: [{ rotate: '45deg' }],
+  },
+  choices: { paddingHorizontal: space.gutter, paddingBottom: space.lg, gap: 8 },
+  choice: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    height: 44,
-    paddingHorizontal: 16,
-    borderRadius: 22,
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: radii.lg,
+    backgroundColor: colors.white,
   },
-  copy: { gap: space.sm, paddingTop: space.xxl, paddingBottom: space.lg },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginBottom: space.sm },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.hairline },
-  dotActive: { width: 24, backgroundColor: colors.charcoal },
+  choiceIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.lilacSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });
