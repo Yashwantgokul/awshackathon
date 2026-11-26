@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta id="viewport" name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>Uptime Desktop</title>
+    <link rel="stylesheet" href="/desktop/client.css" />
+  </head>
+  <body>
+    <main id="screen" aria-label="Linux desktop"></main>
+    <div id="status" role="status">
+      <div id="spinner"></div>
+      <p id="status-text">Connecting to your desktop</p>
+      <button id="reconnect" type="button" hidden>Reconnect</button>
+    </div>
+    <textarea id="keys" aria-label="Type on the desktop" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+    <nav id="bar" role="toolbar" aria-label="Keyboard controls">
+      <button type="button" data-action="keyboard" aria-label="Open keyboard">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5" /><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14.5h8" /></svg>
+      </button>
+      <button type="button" data-key="XK_Escape" data-code="Escape">Esc</button>
+      <button type="button" data-key="XK_Tab" data-code="Tab">Tab</button>
+      <button type="button" data-modifier="XK_Control_L" data-code="ControlLeft" aria-pressed="false">Ctrl</button>
+      <button type="button" data-modifier="XK_Alt_L" data-code="AltLeft" aria-pressed="false">Alt</button>
+      <button type="button" data-key="XK_Left" data-code="ArrowLeft" aria-label="Left arrow">←</button>
+      <button type="button" data-key="XK_Up" data-code="ArrowUp" aria-label="Up arrow">↑</button>
+      <button type="button" data-key="XK_Down" data-code="ArrowDown" aria-label="Down arrow">↓</button>
+      <button type="button" data-key="XK_Right" data-code="ArrowRight" aria-label="Right arrow">→</button>
+    </nav>
+    <script type="module" src="/desktop/client.js"></script>
+  </body>
+</html>

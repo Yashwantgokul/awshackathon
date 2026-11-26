@@ -1,0 +1,10 @@
+{
+  "name": "educloud-design-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ioredis": "5.4.2",
+    "pg": "8.13.1"
+  }
+}

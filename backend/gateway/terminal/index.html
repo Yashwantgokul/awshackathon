@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Uptime Terminal</title>
+    <link rel="stylesheet" href="/terminal/client.css" />
+  </head>
+  <body>
+    <div id="term"></div>
+    <div id="status" role="status"><p id="status-text">Connecting to your terminal</p><button id="reconnect" type="button" hidden>Reconnect</button></div>
+    <nav id="bar" role="toolbar" aria-label="Terminal keys">
+      <button type="button" data-send="&#27;">Esc</button>
+      <button type="button" data-send="&#9;">Tab</button>
+      <button type="button" data-ctrl="true" aria-pressed="false">Ctrl</button>
+      <button type="button" data-send="&#3;">^C</button>
+      <button type="button" data-send="&#27;[D" aria-label="Left">←</button>
+      <button type="button" data-send="&#27;[A" aria-label="Up">↑</button>
+      <button type="button" data-send="&#27;[B" aria-label="Down">↓</button>
+      <button type="button" data-send="&#27;[C" aria-label="Right">→</button>
+      <button type="button" data-send="|">|</button>
+      <button type="button" data-send="~">~</button>
+      <button type="button" data-send="/">/</button>
+    </nav>
+    <script src="/terminal/client.js"></script>
+  </body>
+</html>
