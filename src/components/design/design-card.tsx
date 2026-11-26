@@ -1,0 +1,43 @@
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Icon } from '@/components/common/icon';
+import { Txt } from '@/components/common/txt';
+import { designScenarios } from '@/data/design-scenarios';
+import { useAppStore } from '@/state/app-store';
+import { colors, radii } from '@/theme/tokens';
+
+/** Home screen entry point for the System Design Lab. */
+export function DesignCard() {
+  const { state } = useAppStore();
+  const passed = Object.keys(state.design.passed).length;
+  const total = designScenarios.length;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`System Design Lab. ${passed} of ${total} scenarios passed`}
+      onPress={() => router.push('/design')}
+      style={({ pressed }) => [styles.card, pressed && { opacity: 0.9 }]}>
+      <View style={styles.icon}>
+        <Icon name="layers" size={25} color={colors.ink} />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt variant="kicker" color="#5B4614">
+          REAL LOAD TESTS
+        </Txt>
+        <Txt variant="h3" numberOfLines={1}>
+          System Design Lab
+        </Txt>
+        <Txt variant="small" color="#5B4614" numberOfLines={1}>
+          Deploy it, test it, see the p95 · {passed}/{total}
+        </Txt>
+      </View>
+      <Icon name="chevronRight" size={18} color={colors.ink} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radii.xl, backgroundColor: colors.yellow },
+  icon: { width: 52, height: 52, borderRadius: 18, backgroundColor: colors.yellowSoft, alignItems: 'center', justifyContent: 'center' },
+});

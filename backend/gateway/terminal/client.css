@@ -1,0 +1,10 @@
+html, body { margin: 0; height: 100%; background: #0d0d0f; overflow: hidden; font-family: system-ui, sans-serif; }
+body { display: flex; flex-direction: column; }
+#term { flex: 1; min-height: 0; padding: 8px 6px 0 8px; box-sizing: border-box; }
+#status { position: absolute; inset: 0 0 auto 0; text-align: center; padding: 10px; color: #cfcfd6; font-size: 13px; background: #0d0d0fcc; z-index: 5; }
+#status[hidden] { display: none; }
+#status button { margin-left: 8px; }
+#bar { display: flex; gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); overflow-x: auto; background: #17171b; }
+#bar button { flex: none; min-width: 40px; height: 34px; border: 0; border-radius: 8px; background: #2a2a31; color: #f3f3f6; font: 600 13px ui-monospace, monospace; }
+#bar button[aria-pressed="true"] { background: #7f5af0; }
+.xterm .xterm-viewport { background: #0d0d0f !important; }

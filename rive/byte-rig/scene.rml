@@ -1,0 +1,437 @@
+<Rive version="1" kind="fragment">
+    <!--
+      Byte, the Uptime learning buddy.
+      Inputs (set from the app):
+        pose    0 idle · 1 walk · 2 wave · 3 cheer · 4 point
+        mood    0 happy · 1 thinking · 2 surprised · 3 excited
+        talking true while Byte is speaking (mouth flaps)
+      Coordinates follow the 1254px master sheet (assets/byte/source/byte-1-master.png).
+    -->
+    <Artboard defaultStateMachineId="0:7" styleId="0:5" width="1254" height="1254" name="Byte" id="0:2">
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+
+        <StateMachine name="Byte" id="0:7">
+            <StateMachineNumber name="pose" id="0:40"/>
+            <StateMachineNumber name="mood" id="0:41"/>
+            <StateMachineBool name="talking" id="0:42"/>
+
+            <!-- Body: what the arms, legs and whole character are doing -->
+            <StateMachineLayer name="Body" id="0:8">
+                <AnyState x="0" y="-160"/>
+                <ExitState x="900" y="-160"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:500"/>
+                </EntryState>
+                <AnimationState x="160" y="0" animationId="0:400" id="0:500">
+                    <StateTransition stateToId="0:501" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="1"/></StateTransition>
+                    <StateTransition stateToId="0:502" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="2"/></StateTransition>
+                    <StateTransition stateToId="0:503" duration="150"><TransitionNumberCondition inputId="0:40" opValue="equal" value="3"/></StateTransition>
+                    <StateTransition stateToId="0:504" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="4"/></StateTransition>
+                </AnimationState>
+                <AnimationState x="320" y="0" animationId="0:401" id="0:501">
+                    <StateTransition stateToId="0:500" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="0"/></StateTransition>
+                    <StateTransition stateToId="0:502" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="2"/></StateTransition>
+                    <StateTransition stateToId="0:503" duration="150"><TransitionNumberCondition inputId="0:40" opValue="equal" value="3"/></StateTransition>
+                    <StateTransition stateToId="0:504" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="4"/></StateTransition>
+                </AnimationState>
+                <AnimationState x="480" y="0" animationId="0:402" id="0:502">
+                    <StateTransition stateToId="0:500" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="0"/></StateTransition>
+                    <StateTransition stateToId="0:501" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="1"/></StateTransition>
+                    <StateTransition stateToId="0:503" duration="150"><TransitionNumberCondition inputId="0:40" opValue="equal" value="3"/></StateTransition>
+                    <StateTransition stateToId="0:504" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="4"/></StateTransition>
+                </AnimationState>
+                <AnimationState x="640" y="0" animationId="0:403" id="0:503">
+                    <StateTransition stateToId="0:500" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="0"/></StateTransition>
+                    <StateTransition stateToId="0:501" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="1"/></StateTransition>
+                    <StateTransition stateToId="0:502" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="2"/></StateTransition>
+                    <StateTransition stateToId="0:504" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="4"/></StateTransition>
+                </AnimationState>
+                <AnimationState x="800" y="0" animationId="0:404" id="0:504">
+                    <StateTransition stateToId="0:500" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="0"/></StateTransition>
+                    <StateTransition stateToId="0:501" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="1"/></StateTransition>
+                    <StateTransition stateToId="0:502" duration="200"><TransitionNumberCondition inputId="0:40" opValue="equal" value="2"/></StateTransition>
+                    <StateTransition stateToId="0:503" duration="150"><TransitionNumberCondition inputId="0:40" opValue="equal" value="3"/></StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+
+            <!-- Eyes and brows: the mood -->
+            <StateMachineLayer name="Eyes" id="0:9">
+                <AnyState x="0" y="-160"/>
+                <ExitState x="700" y="-160"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:510"/>
+                </EntryState>
+                <AnimationState x="160" y="0" animationId="0:410" id="0:510">
+                    <StateTransition stateToId="0:511"><TransitionNumberCondition inputId="0:41" opValue="equal" value="1"/></StateTransition>
+                    <StateTransition stateToId="0:512"><TransitionNumberCondition inputId="0:41" opValue="equal" value="2"/></StateTransition>
+                    <StateTransition stateToId="0:513"><TransitionNumberCondition inputId="0:41" opValue="equal" value="3"/></StateTransition>
+                </AnimationState>
+                <AnimationState x="320" y="0" animationId="0:411" id="0:511">
+                    <StateTransition stateToId="0:510"><TransitionNumberCondition inputId="0:41" opValue="equal" value="0"/></StateTransition>
+                    <StateTransition stateToId="0:512"><TransitionNumberCondition inputId="0:41" opValue="equal" value="2"/></StateTransition>
+                    <StateTransition stateToId="0:513"><TransitionNumberCondition inputId="0:41" opValue="equal" value="3"/></StateTransition>
+                </AnimationState>
+                <AnimationState x="480" y="0" animationId="0:412" id="0:512">
+                    <StateTransition stateToId="0:510"><TransitionNumberCondition inputId="0:41" opValue="equal" value="0"/></StateTransition>
+                    <StateTransition stateToId="0:511"><TransitionNumberCondition inputId="0:41" opValue="equal" value="1"/></StateTransition>
+                    <StateTransition stateToId="0:513"><TransitionNumberCondition inputId="0:41" opValue="equal" value="3"/></StateTransition>
+                </AnimationState>
+                <AnimationState x="640" y="0" animationId="0:413" id="0:513">
+                    <StateTransition stateToId="0:510"><TransitionNumberCondition inputId="0:41" opValue="equal" value="0"/></StateTransition>
+                    <StateTransition stateToId="0:511"><TransitionNumberCondition inputId="0:41" opValue="equal" value="1"/></StateTransition>
+                    <StateTransition stateToId="0:512"><TransitionNumberCondition inputId="0:41" opValue="equal" value="2"/></StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+
+            <!-- Mouth: talking flaps, otherwise a resting shape that matches the mood -->
+            <StateMachineLayer name="Mouth" id="0:10">
+                <AnyState x="0" y="-160"/>
+                <ExitState x="900" y="-160"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:520"/>
+                </EntryState>
+                <AnimationState x="160" y="0" animationId="0:420" id="0:520">
+                    <StateTransition stateToId="0:524"><TransitionBoolCondition inputId="0:42" opValue="equal"/></StateTransition>
+                    <StateTransition stateToId="0:521"><TransitionNumberCondition inputId="0:41" opValue="equal" value="1"/></StateTransition>
+                    <StateTransition stateToId="0:522"><TransitionNumberCondition inputId="0:41" opValue="equal" value="2"/></StateTransition>
+                    <StateTransition stateToId="0:523"><TransitionNumberCondition inputId="0:41" opValue="equal" value="3"/></StateTransition>
+                </AnimationState>
+                <AnimationState x="320" y="0" animationId="0:421" id="0:521">
+                    <StateTransition stateToId="0:524"><TransitionBoolCondition inputId="0:42" opValue="equal"/></StateTransition>
+                    <StateTransition stateToId="0:520"><TransitionNumberCondition inputId="0:41" opValue="equal" value="0"/></StateTransition>
+                    <StateTransition stateToId="0:522"><TransitionNumberCondition inputId="0:41" opValue="equal" value="2"/></StateTransition>
+                    <StateTransition stateToId="0:523"><TransitionNumberCondition inputId="0:41" opValue="equal" value="3"/></StateTransition>
+                </AnimationState>
+                <AnimationState x="480" y="0" animationId="0:422" id="0:522">
+                    <StateTransition stateToId="0:524"><TransitionBoolCondition inputId="0:42" opValue="equal"/></StateTransition>
+                    <StateTransition stateToId="0:520"><TransitionNumberCondition inputId="0:41" opValue="equal" value="0"/></StateTransition>
+                    <StateTransition stateToId="0:521"><TransitionNumberCondition inputId="0:41" opValue="equal" value="1"/></StateTransition>
+                    <StateTransition stateToId="0:523"><TransitionNumberCondition inputId="0:41" opValue="equal" value="3"/></StateTransition>
+                </AnimationState>
+                <AnimationState x="640" y="0" animationId="0:423" id="0:523">
+                    <StateTransition stateToId="0:524"><TransitionBoolCondition inputId="0:42" opValue="equal"/></StateTransition>
+                    <StateTransition stateToId="0:520"><TransitionNumberCondition inputId="0:41" opValue="equal" value="0"/></StateTransition>
+                    <StateTransition stateToId="0:521"><TransitionNumberCondition inputId="0:41" opValue="equal" value="1"/></StateTransition>
+                    <StateTransition stateToId="0:522"><TransitionNumberCondition inputId="0:41" opValue="equal" value="2"/></StateTransition>
+                </AnimationState>
+                <AnimationState x="800" y="0" animationId="0:424" id="0:524">
+                    <StateTransition stateToId="0:520"><TransitionBoolCondition inputId="0:42" opValue="notEqual"/><TransitionNumberCondition inputId="0:41" opValue="equal" value="0"/></StateTransition>
+                    <StateTransition stateToId="0:521"><TransitionBoolCondition inputId="0:42" opValue="notEqual"/><TransitionNumberCondition inputId="0:41" opValue="equal" value="1"/></StateTransition>
+                    <StateTransition stateToId="0:522"><TransitionBoolCondition inputId="0:42" opValue="notEqual"/><TransitionNumberCondition inputId="0:41" opValue="equal" value="2"/></StateTransition>
+                    <StateTransition stateToId="0:523"><TransitionBoolCondition inputId="0:42" opValue="notEqual"/><TransitionNumberCondition inputId="0:41" opValue="equal" value="3"/></StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <!-- The character. The first child declared paints on top. -->
+        <Node name="Byte" id="0:300">
+            <Node name="Face" id="0:301">
+                <Image x="639" y="618" assetId="0:120" opacity="1" name="mouth-small" id="0:220"/>
+                <Image x="639" y="612" assetId="0:121" opacity="0" name="mouth-medium" id="0:221"/>
+                <Image x="639" y="612" assetId="0:122" opacity="0" name="mouth-big" id="0:222"/>
+                <Image x="639" y="608" assetId="0:123" opacity="0" name="mouth-smile" id="0:223"/>
+                <Image x="639" y="614" assetId="0:124" opacity="0" name="mouth-o" id="0:224"/>
+                <Image x="639" y="612" assetId="0:125" opacity="0" name="mouth-flat" id="0:225"/>
+                <Image x="639" y="612" assetId="0:126" opacity="0" name="mouth-frown" id="0:226"/>
+
+                <Image x="636" y="525" assetId="0:130" opacity="1" name="eyes-open" id="0:230"/>
+                <Image x="636" y="536" assetId="0:131" opacity="0" name="eyes-blink" id="0:231"/>
+                <Image x="636" y="528" assetId="0:132" opacity="0" name="eyes-happy" id="0:232"/>
+                <Image x="636" y="522" assetId="0:133" opacity="0" name="eyes-wide" id="0:233"/>
+                <Image x="636" y="536" assetId="0:134" opacity="0" name="eyes-think" id="0:234"/>
+                <Image x="636" y="522" assetId="0:135" opacity="0" name="eyes-wink" id="0:235"/>
+
+                <Image x="636" y="430" assetId="0:140" opacity="0" name="brows-neutral" id="0:240"/>
+                <Image x="636" y="424" assetId="0:141" opacity="0" name="brows-raised" id="0:241"/>
+                <Image x="636" y="428" assetId="0:142" opacity="0" name="brows-think" id="0:242"/>
+                <Image x="636" y="430" assetId="0:143" opacity="0" name="brows-worried" id="0:243"/>
+
+                <Image x="636" y="598" assetId="0:150" name="blush" id="0:250"/>
+            </Node>
+
+            <!-- Arms paint in front, so raised arms stay visible when waving and cheering -->
+            <Node x="345" y="712" name="Arm L" id="0:310">
+                <Image x="-36" y="107" assetId="0:101" name="arm-left" id="0:201"/>
+            </Node>
+            <Node x="902" y="712" name="Arm R" id="0:311">
+                <Image x="37" y="108" assetId="0:102" name="arm-right" id="0:202"/>
+            </Node>
+
+            <Image x="330" y="525" assetId="0:108" name="cup-left" id="0:208"/>
+            <Image x="632" y="352" scaleX="1.22" scaleY="1.1" assetId="0:107" name="band" id="0:207"/>
+            <Image x="612" y="523" assetId="0:100" name="body" id="0:200"/>
+
+            <Image x="950" y="512" assetId="0:109" name="cup-right" id="0:209"/>
+
+            <Node x="490" y="740" name="Leg L" id="0:320">
+                <Image x="-12" y="290" assetId="0:105" name="shoe-left" id="0:205"/>
+                <Image x="0" y="127" assetId="0:103" name="leg-left" id="0:203"/>
+            </Node>
+            <Node x="745" y="740" name="Leg R" id="0:321">
+                <Image x="17" y="290" assetId="0:106" name="shoe-right" id="0:206"/>
+                <Image x="0" y="128" assetId="0:104" name="leg-right" id="0:204"/>
+            </Node>
+        </Node>
+
+        <!-- Body timelines -->
+        <LinearAnimation loopValue="loop" duration="120" name="idle" id="0:400">
+            <KeyedObject objectId="0:300"><KeyedProperty property="y">
+                <KeyFrameDouble value="0" interpolationType="linear"/>
+                <KeyFrameDouble value="-10" interpolationType="linear" frame="60"/>
+                <KeyFrameDouble value="0" interpolationType="linear" frame="120"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:310"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="0.04" interpolationType="linear"/>
+                <KeyFrameDouble value="-0.04" interpolationType="linear" frame="60"/>
+                <KeyFrameDouble value="0.04" interpolationType="linear" frame="120"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:311"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="-0.04" interpolationType="linear"/>
+                <KeyFrameDouble value="0.04" interpolationType="linear" frame="60"/>
+                <KeyFrameDouble value="-0.04" interpolationType="linear" frame="120"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:320"><KeyedProperty property="rotation"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:321"><KeyedProperty property="rotation"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation loopValue="loop" duration="48" name="walk" id="0:401">
+            <KeyedObject objectId="0:300"><KeyedProperty property="y">
+                <KeyFrameDouble value="0" interpolationType="linear"/>
+                <KeyFrameDouble value="-16" interpolationType="linear" frame="12"/>
+                <KeyFrameDouble value="0" interpolationType="linear" frame="24"/>
+                <KeyFrameDouble value="-16" interpolationType="linear" frame="36"/>
+                <KeyFrameDouble value="0" interpolationType="linear" frame="48"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:320"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="0.32" interpolationType="linear"/>
+                <KeyFrameDouble value="-0.32" interpolationType="linear" frame="24"/>
+                <KeyFrameDouble value="0.32" interpolationType="linear" frame="48"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:321"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="-0.32" interpolationType="linear"/>
+                <KeyFrameDouble value="0.32" interpolationType="linear" frame="24"/>
+                <KeyFrameDouble value="-0.32" interpolationType="linear" frame="48"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:310"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="-0.45" interpolationType="linear"/>
+                <KeyFrameDouble value="0.45" interpolationType="linear" frame="24"/>
+                <KeyFrameDouble value="-0.45" interpolationType="linear" frame="48"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:311"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="0.45" interpolationType="linear"/>
+                <KeyFrameDouble value="-0.45" interpolationType="linear" frame="24"/>
+                <KeyFrameDouble value="0.45" interpolationType="linear" frame="48"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation loopValue="loop" duration="60" name="wave" id="0:402">
+            <KeyedObject objectId="0:300"><KeyedProperty property="y">
+                <KeyFrameDouble value="0" interpolationType="linear"/>
+                <KeyFrameDouble value="-6" interpolationType="linear" frame="30"/>
+                <KeyFrameDouble value="0" interpolationType="linear" frame="60"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:311"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="-2.3" interpolationType="linear"/>
+                <KeyFrameDouble value="-2.75" interpolationType="linear" frame="15"/>
+                <KeyFrameDouble value="-2.3" interpolationType="linear" frame="30"/>
+                <KeyFrameDouble value="-2.75" interpolationType="linear" frame="45"/>
+                <KeyFrameDouble value="-2.3" interpolationType="linear" frame="60"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:310"><KeyedProperty property="rotation"><KeyFrameDouble value="0.05"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:320"><KeyedProperty property="rotation"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:321"><KeyedProperty property="rotation"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation loopValue="loop" duration="60" name="cheer" id="0:403">
+            <KeyedObject objectId="0:300"><KeyedProperty property="y">
+                <KeyFrameDouble value="0" interpolationType="linear"/>
+                <KeyFrameDouble value="-90" interpolationType="linear" frame="16"/>
+                <KeyFrameDouble value="0" interpolationType="linear" frame="32"/>
+                <KeyFrameDouble value="0" interpolationType="linear" frame="60"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:310"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="2.2" interpolationType="linear"/>
+                <KeyFrameDouble value="2.6" interpolationType="linear" frame="16"/>
+                <KeyFrameDouble value="2.2" interpolationType="linear" frame="32"/>
+                <KeyFrameDouble value="2.2" interpolationType="linear" frame="60"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:311"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="-2.2" interpolationType="linear"/>
+                <KeyFrameDouble value="-2.6" interpolationType="linear" frame="16"/>
+                <KeyFrameDouble value="-2.2" interpolationType="linear" frame="32"/>
+                <KeyFrameDouble value="-2.2" interpolationType="linear" frame="60"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:320"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="0" interpolationType="linear"/>
+                <KeyFrameDouble value="-0.35" interpolationType="linear" frame="16"/>
+                <KeyFrameDouble value="0" interpolationType="linear" frame="32"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:321"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="0" interpolationType="linear"/>
+                <KeyFrameDouble value="0.35" interpolationType="linear" frame="16"/>
+                <KeyFrameDouble value="0" interpolationType="linear" frame="32"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation loopValue="loop" duration="120" name="point" id="0:404">
+            <KeyedObject objectId="0:300"><KeyedProperty property="y">
+                <KeyFrameDouble value="0" interpolationType="linear"/>
+                <KeyFrameDouble value="-8" interpolationType="linear" frame="60"/>
+                <KeyFrameDouble value="0" interpolationType="linear" frame="120"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:311"><KeyedProperty property="rotation">
+                <KeyFrameDouble value="-1.35" interpolationType="linear"/>
+                <KeyFrameDouble value="-1.5" interpolationType="linear" frame="60"/>
+                <KeyFrameDouble value="-1.35" interpolationType="linear" frame="120"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:310"><KeyedProperty property="rotation"><KeyFrameDouble value="0.05"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:320"><KeyedProperty property="rotation"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:321"><KeyedProperty property="rotation"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <!-- Eye timelines: every one keys every eye and brow so moods never overlap -->
+        <LinearAnimation loopValue="loop" duration="240" name="eyes-happy" id="0:410">
+            <KeyedObject objectId="0:230"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="1"/><KeyFrameDouble value="0" frame="200"/><KeyFrameDouble value="1" frame="208"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:231"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0"/><KeyFrameDouble value="1" frame="200"/><KeyFrameDouble value="0" frame="208"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:232"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:233"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:234"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:235"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:240"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:241"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:242"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:243"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation loopValue="loop" duration="240" name="eyes-thinking" id="0:411">
+            <KeyedObject objectId="0:230"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:231"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:232"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:233"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:234"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:235"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:240"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:241"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:242"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:243"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation loopValue="loop" duration="240" name="eyes-surprised" id="0:412">
+            <KeyedObject objectId="0:230"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:231"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0"/><KeyFrameDouble value="1" frame="210"/><KeyFrameDouble value="0" frame="218"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:232"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:233"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="1"/><KeyFrameDouble value="0" frame="210"/><KeyFrameDouble value="1" frame="218"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:234"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:235"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:240"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:241"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:242"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:243"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation loopValue="loop" duration="240" name="eyes-excited" id="0:413">
+            <KeyedObject objectId="0:230"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:231"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:232"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:233"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:234"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:235"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:240"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:241"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:242"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:243"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <!-- Mouth timelines: rest shapes per mood, plus talking -->
+        <LinearAnimation loopValue="loop" duration="60" name="mouth-happy" id="0:420">
+            <KeyedObject objectId="0:220"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:221"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:222"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:223"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:224"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:225"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:226"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="60" name="mouth-thinking" id="0:421">
+            <KeyedObject objectId="0:220"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:221"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:222"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:223"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:224"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:225"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:226"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="60" name="mouth-surprised" id="0:422">
+            <KeyedObject objectId="0:220"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:221"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:222"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:223"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:224"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:225"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:226"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="60" name="mouth-excited" id="0:423">
+            <KeyedObject objectId="0:220"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:221"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:222"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:223"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:224"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:225"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:226"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="32" name="mouth-talk" id="0:424">
+            <KeyedObject objectId="0:220"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="1"/><KeyFrameDouble value="0" frame="8"/><KeyFrameDouble value="0" frame="16"/><KeyFrameDouble value="0" frame="24"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:221"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0"/><KeyFrameDouble value="1" frame="8"/><KeyFrameDouble value="0" frame="16"/><KeyFrameDouble value="0" frame="24"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:222"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:223"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0"/><KeyFrameDouble value="0" frame="8"/><KeyFrameDouble value="1" frame="16"/><KeyFrameDouble value="0" frame="24"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:224"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0"/><KeyFrameDouble value="0" frame="8"/><KeyFrameDouble value="0" frame="16"/><KeyFrameDouble value="1" frame="24"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:225"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:226"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <ImageAsset file="img/body.png" name="body" id="0:100"/>
+    <ImageAsset file="img/arm-left.png" name="arm-left" id="0:101"/>
+    <ImageAsset file="img/arm-right.png" name="arm-right" id="0:102"/>
+    <ImageAsset file="img/leg-left.png" name="leg-left" id="0:103"/>
+    <ImageAsset file="img/leg-right.png" name="leg-right" id="0:104"/>
+    <ImageAsset file="img/shoe-left.png" name="shoe-left" id="0:105"/>
+    <ImageAsset file="img/shoe-right.png" name="shoe-right" id="0:106"/>
+    <ImageAsset file="img/band.png" name="band" id="0:107"/>
+    <ImageAsset file="img/cup-left.png" name="cup-left" id="0:108"/>
+    <ImageAsset file="img/cup-right.png" name="cup-right" id="0:109"/>
+    <ImageAsset file="img/mouth-small.png" name="mouth-small" id="0:120"/>
+    <ImageAsset file="img/mouth-medium.png" name="mouth-medium" id="0:121"/>
+    <ImageAsset file="img/mouth-big.png" name="mouth-big" id="0:122"/>
+    <ImageAsset file="img/mouth-smile.png" name="mouth-smile" id="0:123"/>
+    <ImageAsset file="img/mouth-o.png" name="mouth-o" id="0:124"/>
+    <ImageAsset file="img/mouth-flat.png" name="mouth-flat" id="0:125"/>
+    <ImageAsset file="img/mouth-frown.png" name="mouth-frown" id="0:126"/>
+    <ImageAsset file="img/eyes-open.png" name="eyes-open" id="0:130"/>
+    <ImageAsset file="img/eyes-blink.png" name="eyes-blink" id="0:131"/>
+    <ImageAsset file="img/eyes-happy.png" name="eyes-happy" id="0:132"/>
+    <ImageAsset file="img/eyes-wide.png" name="eyes-wide" id="0:133"/>
+    <ImageAsset file="img/eyes-think.png" name="eyes-think" id="0:134"/>
+    <ImageAsset file="img/eyes-wink.png" name="eyes-wink" id="0:135"/>
+    <ImageAsset file="img/brows-neutral.png" name="brows-neutral" id="0:140"/>
+    <ImageAsset file="img/brows-raised.png" name="brows-raised" id="0:141"/>
+    <ImageAsset file="img/brows-think.png" name="brows-think" id="0:142"/>
+    <ImageAsset file="img/brows-worried.png" name="brows-worried" id="0:143"/>
+    <ImageAsset file="img/blush.png" name="blush" id="0:150"/>
+</Rive>

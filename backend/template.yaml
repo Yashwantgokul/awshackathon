@@ -1,0 +1,990 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: EduCloud backend - Cognito (Google), HTTP API with JWT authorizer, Lambda, DynamoDB.
+
+Parameters:
+  GoogleClientId:
+    Type: String
+    Default: ''
+    Description: Google OAuth client ID. Leave empty to deploy without Google sign-in.
+  GoogleClientSecret:
+    Type: String
+    Default: ''
+    NoEcho: true
+    Description: Google OAuth client secret.
+  DomainPrefix:
+    Type: String
+    Default: educloud-auth-210856
+    Description: Globally unique prefix for the Cognito Hosted UI domain.
+  AppRedirectUri:
+    Type: String
+    Default: educloud://auth
+  WebRedirectUri:
+    Type: String
+    Default: http://localhost:8081/auth
+    Description: Redirect for the web build. Add the production web URL here when there is one.
+
+  LabVpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC that lab containers run in (the default VPC is fine).
+  LabSubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Public subnets for lab containers.
+  LabImageTag:
+    Type: String
+    Default: latest
+  LabMaxSessions:
+    Type: Number
+    Default: 3
+    Description: Most lab containers that may run at once, to cap cost.
+  LabMaxMinutes:
+    Type: Number
+    Default: 30
+  LabIdleMinutes:
+    Type: Number
+    Default: 10
+  DesignInstanceType:
+    Type: String
+    Default: t4g.xlarge
+    Description: Machine for the System Design test bench. It only runs while someone is using it.
+  DesignAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64
+  RunnerEnabled:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: Use false for the very first deploy, before the runner image has been pushed.
+  GatewayImageTag:
+    Type: String
+    Default: latest
+  GatewayDesiredCount:
+    Type: Number
+    Default: 1
+    Description: Set to 0 for the very first deploy, before the gateway image has been pushed.
+
+Conditions:
+  RunnerOn: !Equals [!Ref RunnerEnabled, 'true']
+  UseGoogle: !And
+    - !Not [!Equals [!Ref GoogleClientId, '']]
+    - !Not [!Equals [!Ref GoogleClientSecret, '']]
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [arm64]
+    Timeout: 10
+    MemorySize: 256
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref AppTable
+
+Resources:
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: educloud-users
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Schema:
+        - Name: email
+          Required: true
+          Mutable: true
+
+  GoogleProvider:
+    Type: AWS::Cognito::UserPoolIdentityProvider
+    Condition: UseGoogle
+    Properties:
+      UserPoolId: !Ref UserPool
+      ProviderName: Google
+      ProviderType: Google
+      ProviderDetails:
+        client_id: !Ref GoogleClientId
+        client_secret: !Ref GoogleClientSecret
+        authorize_scopes: openid email profile
+      AttributeMapping:
+        email: email
+        name: name
+        username: sub
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      ClientName: educloud-app
+      GenerateSecret: false
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email, profile]
+      CallbackURLs: [!Ref AppRedirectUri, !Ref WebRedirectUri, !Sub 'https://${WebDistribution.DomainName}/auth']
+      LogoutURLs: [!Ref AppRedirectUri, !Ref WebRedirectUri, !Sub 'https://${WebDistribution.DomainName}/auth']
+      SupportedIdentityProviders: !If
+        - UseGoogle
+        - [!Ref GoogleProvider]
+        - [COGNITO]
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      RefreshTokenValidity: 30
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+      PreventUserExistenceErrors: ENABLED
+
+  UserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Ref DomainPrefix
+      UserPoolId: !Ref UserPool
+
+  AppTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ['*']
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, PUT, POST, DELETE, OPTIONS]
+      Auth:
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
+              audience: [!Ref UserPoolClient]
+
+  StateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: state.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AppTable
+      Events:
+        Get:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /me/state, Method: GET}
+        Put:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /me/state, Method: PUT}
+
+  # ---------------------------------------------------------------- Web hosting
+  # Private bucket, served only through CloudFront (origin access control).
+  WebBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  WebOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub ${AWS::StackName}-web
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  WebDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: EduCloud web app
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: web
+            DomainName: !GetAtt WebBucket.RegionalDomainName
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+            OriginAccessControlId: !GetAtt WebOriginAccessControl.Id
+          - Id: gateway
+            DomainName: !GetAtt GatewayLoadBalancer.DNSName
+            CustomOriginConfig:
+              OriginProtocolPolicy: http-only
+              HTTPPort: 80
+              OriginReadTimeout: 60
+              OriginKeepaliveTimeout: 60
+        CacheBehaviors:
+          # Live terminal and desktop: viewer pages and websockets go to the gateway, never cached.
+          - PathPattern: /terminal/*
+            TargetOriginId: gateway
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: 216adef6-5c7f-47e4-b989-5492eafa07d3
+          - PathPattern: /desktop/*
+            TargetOriginId: gateway
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: 216adef6-5c7f-47e4-b989-5492eafa07d3
+          - PathPattern: /v1/labs/*
+            TargetOriginId: gateway
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: 216adef6-5c7f-47e4-b989-5492eafa07d3
+        DefaultCacheBehavior:
+          TargetOriginId: web
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          AllowedMethods: [GET, HEAD, OPTIONS]
+          CachedMethods: [GET, HEAD]
+          # Managed policies: CachingOptimized and SecurityHeadersPolicy.
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
+        # Single-page app: unknown paths such as /home or /auth load index.html and the router takes over.
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 0
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 0
+
+  WebBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudfront.amazonaws.com}
+            Action: s3:GetObject
+            Resource: !Sub ${WebBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${WebDistribution}
+
+  # ---------------------------------------------------------------- Student sites
+  # Published student websites. Served from their own CloudFront address, a different origin from
+  # the app, so a student's page can never read the app's data.
+  SitesBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      CorsConfiguration:
+        CorsRules:
+          # The app uploads straight to S3 with a signed URL, which is the permission.
+          - AllowedMethods: [PUT]
+            AllowedOrigins: ['*']
+            AllowedHeaders: ['*']
+            MaxAge: 3000
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-staging
+            Status: Enabled
+            Prefix: staging/
+            ExpirationInDays: 1
+
+  SitesRewriteFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub ${AWS::StackName}-sites-rewrite
+      AutoPublish: true
+      FunctionConfig:
+        Comment: /site/ serves /site/index.html; /site redirects to /site/
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var r = event.request;
+          var u = r.uri;
+          if (u === '/') return { statusCode: 404, statusDescription: 'Not Found' };
+          if (u.charAt(u.length - 1) === '/') { r.uri = u + 'index.html'; return r; }
+          var last = u.split('/').pop();
+          if (last.indexOf('.') === -1) {
+            return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: u + '/' } } };
+          }
+          return r;
+        }
+
+  SitesHeadersPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub ${AWS::StackName}-sites-headers
+        SecurityHeadersConfig:
+          ContentSecurityPolicy:
+            Override: true
+            ContentSecurityPolicy: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          ContentTypeOptions:
+            Override: true
+          ReferrerPolicy:
+            Override: true
+            ReferrerPolicy: strict-origin-when-cross-origin
+          StrictTransportSecurity:
+            Override: true
+            AccessControlMaxAgeSec: 31536000
+
+  SitesDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Uptime student sites
+        HttpVersion: http2and3
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: sites
+            DomainName: !GetAtt SitesBucket.RegionalDomainName
+            OriginPath: /live
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+            OriginAccessControlId: !GetAtt WebOriginAccessControl.Id
+        DefaultCacheBehavior:
+          TargetOriginId: sites
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          # Managed CachingDisabled: publishing, rollback and unpublishing apply immediately.
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+          ResponseHeadersPolicyId: !Ref SitesHeadersPolicy
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt SitesRewriteFunction.FunctionARN
+
+  SitesBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SitesBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudfront.amazonaws.com}
+            Action: s3:GetObject
+            Resource: !Sub ${SitesBucket.Arn}/live/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${SitesDistribution}
+
+  SitesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: sites.handler
+      Timeout: 30
+      MemorySize: 512
+      Environment:
+        Variables:
+          SITES_BUCKET: !Ref SitesBucket
+          SITES_HOST: !GetAtt SitesDistribution.DomainName
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AppTable
+        - S3CrudPolicy:
+            BucketName: !Ref SitesBucket
+      Events:
+        Start:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /sites/deploy/start, Method: POST}
+        Commit:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /sites/deploy/commit, Method: POST}
+        List:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /sites, Method: GET}
+        Rollback:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/sites/{id}/rollback', Method: POST}
+        Unpublish:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/sites/{id}', Method: DELETE}
+
+  # ---------------------------------------------------------------- Virtual lab
+  LabRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: educloud-lab
+      EmptyOnDelete: true
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules":[{"rulePriority":1,"description":"Keep the last 5 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":5},"action":{"type":"expire"}}]}
+
+  LabCluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: educloud-lab
+
+  LabLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /educloud/lab
+      RetentionInDays: 7
+
+  LabSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Lab containers. Port 8080 is protected by a per-session secret token.
+      VpcId: !Ref LabVpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          CidrIp: 0.0.0.0/0
+          Description: Lab API, reached by the lab Lambda (no fixed IP). Needs the session token.
+
+  LabExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ecs-tasks.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+
+  LabTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: educloud-lab
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '1024'
+      Memory: '2048'
+      RuntimePlatform:
+        CpuArchitecture: ARM64
+        OperatingSystemFamily: LINUX
+      ExecutionRoleArn: !GetAtt LabExecutionRole.Arn
+      ContainerDefinitions:
+        - Name: lab
+          Image: !Sub ${LabRepository.RepositoryUri}:${LabImageTag}
+          Essential: true
+          PortMappings:
+            - ContainerPort: 8080
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref LabLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: lab
+
+  LabFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: lab.handler
+      Timeout: 30
+      Environment:
+        Variables:
+          CLUSTER: !Ref LabCluster
+          TASK_DEFINITION: !Ref LabTaskDefinition
+          SUBNETS: !Join [',', !Ref LabSubnetIds]
+          SECURITY_GROUP: !Ref LabSecurityGroup
+          MAX_SESSIONS: !Ref LabMaxSessions
+          MAX_MINUTES: !Ref LabMaxMinutes
+          IDLE_MINUTES: !Ref LabIdleMinutes
+          WEB_HOST: !GetAtt WebDistribution.DomainName
+          HUNT_SECRET_ARN: !Ref DesignAccessSecret
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AppTable
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: [ecs:RunTask]
+              Resource: !Ref LabTaskDefinition
+              Condition:
+                ArnEquals:
+                  ecs:cluster: !GetAtt LabCluster.Arn
+            - Effect: Allow
+              Action: [ecs:StopTask, ecs:DescribeTasks]
+              Resource: !Sub arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:task/${LabCluster}/*
+            - Effect: Allow
+              Action: [ecs:ListTasks]
+              Resource: '*'
+            - Effect: Allow
+              Action: [iam:PassRole]
+              Resource: !GetAtt LabExecutionRole.Arn
+            - Effect: Allow
+              Action: [ec2:DescribeNetworkInterfaces]
+              Resource: '*'
+            - Effect: Allow
+              Action: [secretsmanager:GetSecretValue]
+              Resource: !Ref DesignAccessSecret
+      Events:
+        Start:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /lab/sessions, Method: POST}
+        Status:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/lab/sessions/{id}', Method: GET}
+        Stop:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/lab/sessions/{id}', Method: DELETE}
+        Exec:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/lab/sessions/{id}/exec', Method: POST}
+        Tree:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/lab/sessions/{id}/tree', Method: GET}
+        Verify:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/lab/sessions/{id}/verify', Method: POST}
+        Terminal:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/lab/sessions/{id}/terminal', Method: POST}
+        Desktop:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/lab/sessions/{id}/desktop', Method: POST}
+        HuntOpen:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/lab/sessions/{id}/hunt/open', Method: POST}
+        HuntCommand:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/lab/sessions/{id}/hunt/command', Method: POST}
+
+  # ------------------------------------------------- Code runner and DSA judge
+  # Student programs run on the runner: a Lambda with compilers, in a VPC with no internet route,
+  # and a role that can only write logs. The judge (with its hidden tests) is a separate function.
+  RunnerRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: educloud-runner
+      EmptyOnDelete: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules":[{"rulePriority":1,"description":"Keep the last 3 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":3},"action":{"type":"expire"}}]}
+
+  RunnerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Code runner. No inbound traffic, and the subnets have no route out for Lambda.
+      VpcId: !Ref LabVpcId
+
+  RunnerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        # Only logs and network interfaces. Nothing a student's program could use.
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+
+  RunnerFunction:
+    Type: AWS::Lambda::Function
+    Condition: RunnerOn
+    Properties:
+      FunctionName: educloud-runner
+      PackageType: Image
+      Code:
+        ImageUri: !Sub ${RunnerRepository.RepositoryUri}:latest
+      Architectures: [arm64]
+      MemorySize: 2048
+      Timeout: 60
+      Role: !GetAtt RunnerRole.Arn
+      VpcConfig:
+        SecurityGroupIds: [!GetAtt RunnerSecurityGroup.GroupId]
+        SubnetIds: !Ref LabSubnetIds
+
+  CodeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: code.handler
+      Timeout: 90
+      MemorySize: 512
+      Environment:
+        Variables:
+          RUNNER_FUNCTION: !If [RunnerOn, educloud-runner, '']
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AppTable
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: [lambda:InvokeFunction]
+              Resource: !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:educloud-runner
+      Events:
+        Run:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /code/run, Method: POST}
+        JudgeRun:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/judge/{id}/run', Method: POST}
+        JudgeSubmit:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/judge/{id}/submit', Method: POST}
+        JudgeComplexity:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/judge/{id}/complexity', Method: POST}
+
+  # ------------------------------------------------- System Design test bench
+  # One Docker machine that deploys a student's design as real containers and load-tests it.
+  # It starts on demand and stops itself after 20 idle minutes.
+  DesignBundleBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  DesignAccessSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Shared token between the API and the System Design test bench.
+      GenerateSecretString:
+        PasswordLength: 48
+        ExcludePunctuation: true
+
+  DesignRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: bench
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetObject]
+                Resource: !Sub ${DesignBundleBucket.Arn}/*
+              - Effect: Allow
+                Action: [secretsmanager:GetSecretValue]
+                Resource: !Ref DesignAccessSecret
+
+  DesignInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref DesignRole]
+
+  DesignSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Test bench API. Every request needs the shared access token.
+      VpcId: !Ref LabVpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8787
+          ToPort: 8787
+          CidrIp: 0.0.0.0/0
+          Description: Called by the API (no fixed address); needs the access token.
+
+  DesignInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref DesignAmiId
+      InstanceType: !Ref DesignInstanceType
+      IamInstanceProfile: !Ref DesignInstanceProfile
+      SubnetId: !Select [0, !Ref LabSubnetIds]
+      SecurityGroupIds: [!GetAtt DesignSecurityGroup.GroupId]
+      InstanceInitiatedShutdownBehavior: stop
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 30
+            VolumeType: gp3
+            Encrypted: true
+      Tags:
+        - Key: Name
+          Value: uptime-design-bench
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          exec > /var/log/uptime-design-boot.log 2>&1
+          set -x
+          dnf install -y docker tar gzip
+          curl -fsSL https://rpm.nodesource.com/setup_22.x | bash -
+          dnf install -y nodejs
+          systemctl enable --now docker
+          mkdir -p /opt/uptime-design
+          cat > /usr/local/bin/uptime-design-start <<'EOS'
+          #!/bin/bash
+          set -e
+          until aws s3 cp s3://${DesignBundleBucket}/design-bundle.tgz /tmp/design-bundle.tgz --region ${AWS::Region}; do sleep 15; done
+          rm -rf /opt/uptime-design/*
+          tar -xzf /tmp/design-bundle.tgz -C /opt/uptime-design
+          docker image inspect educloud-design-app:1 >/dev/null 2>&1 || docker build -t educloud-design-app:1 /opt/uptime-design/lab-server/design-app
+          for i in postgres:16-alpine redis:7-alpine nginx:1.27-alpine grafana/k6:1.0.0; do
+            docker image inspect $i >/dev/null 2>&1 || docker pull $i
+          done
+          printf 'DESIGN_ACCESS_TOKEN=%s\n' "$(aws secretsmanager get-secret-value --secret-id ${DesignAccessSecret} --region ${AWS::Region} --query SecretString --output text)" > /etc/uptime-design.env
+          chmod 600 /etc/uptime-design.env
+          EOS
+          chmod 755 /usr/local/bin/uptime-design-start
+          cat > /etc/systemd/system/uptime-design.service <<'EOS'
+          [Unit]
+          Description=Uptime System Design test bench
+          After=docker.service network-online.target
+          Requires=docker.service
+
+          [Service]
+          ExecStartPre=/usr/local/bin/uptime-design-start
+          EnvironmentFile=-/etc/uptime-design.env
+          WorkingDirectory=/opt/uptime-design
+          ExecStart=/usr/bin/node --experimental-strip-types --no-warnings --import ./lab-server/register.mjs lab-server/design-server.mjs
+          Restart=always
+          RestartSec=5
+          TimeoutStartSec=0
+
+          [Install]
+          WantedBy=multi-user.target
+          EOS
+          systemctl daemon-reload
+          systemctl enable --now uptime-design
+
+  DesignFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: design.handler
+      Timeout: 25
+      Environment:
+        Variables:
+          DESIGN_INSTANCE_ID: !Ref DesignInstance
+          DESIGN_SECRET_ARN: !Ref DesignAccessSecret
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AppTable
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: [ec2:DescribeInstances]
+              Resource: '*'
+            - Effect: Allow
+              Action: [ec2:StartInstances]
+              Resource: !Sub arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/${DesignInstance}
+            - Effect: Allow
+              Action: [secretsmanager:GetSecretValue]
+              Resource: !Ref DesignAccessSecret
+      Events:
+        Submit:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /design/runs, Method: POST}
+        State:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/design/runs/{id}', Method: GET}
+        Cancel:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/design/runs/{id}', Method: DELETE}
+
+  # ------------------------------------------------- Gateway (live terminal and desktop)
+  GatewayRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: educloud-gateway
+      EmptyOnDelete: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules":[{"rulePriority":1,"description":"Keep the last 5 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":5},"action":{"type":"expire"}}]}
+
+  GatewayLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /educloud/gateway
+      RetentionInDays: 7
+
+  GatewayLoadBalancerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Gateway load balancer. Reached through CloudFront; every websocket needs a session key.
+      VpcId: !Ref LabVpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+
+  GatewaySecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Gateway tasks, reachable only from the load balancer.
+      VpcId: !Ref LabVpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          SourceSecurityGroupId: !GetAtt GatewayLoadBalancerSecurityGroup.GroupId
+
+  GatewayLoadBalancer:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Type: application
+      Scheme: internet-facing
+      Subnets: !Ref LabSubnetIds
+      SecurityGroups: [!GetAtt GatewayLoadBalancerSecurityGroup.GroupId]
+      LoadBalancerAttributes:
+        - Key: idle_timeout.timeout_seconds
+          Value: '3600'
+
+  GatewayTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !Ref LabVpcId
+      Protocol: HTTP
+      Port: 8080
+      TargetType: ip
+      HealthCheckPath: /healthz
+      HealthCheckIntervalSeconds: 15
+      HealthyThresholdCount: 2
+      TargetGroupAttributes:
+        - Key: deregistration_delay.timeout_seconds
+          Value: '10'
+
+  GatewayListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref GatewayLoadBalancer
+      Port: 80
+      Protocol: HTTP
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref GatewayTargetGroup
+
+  GatewayTaskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ecs-tasks.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: read-sessions
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem]
+                Resource: !GetAtt AppTable.Arn
+
+  GatewayTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: educloud-gateway
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '256'
+      Memory: '512'
+      RuntimePlatform:
+        CpuArchitecture: ARM64
+        OperatingSystemFamily: LINUX
+      ExecutionRoleArn: !GetAtt LabExecutionRole.Arn
+      TaskRoleArn: !GetAtt GatewayTaskRole.Arn
+      ContainerDefinitions:
+        - Name: gateway
+          Image: !Sub ${GatewayRepository.RepositoryUri}:${GatewayImageTag}
+          Essential: true
+          PortMappings:
+            - ContainerPort: 8080
+          Environment:
+            - Name: TABLE_NAME
+              Value: !Ref AppTable
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref GatewayLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: gateway
+
+  GatewayService:
+    Type: AWS::ECS::Service
+    DependsOn: GatewayListener
+    Properties:
+      Cluster: !Ref LabCluster
+      ServiceName: educloud-gateway
+      LaunchType: FARGATE
+      DesiredCount: !Ref GatewayDesiredCount
+      TaskDefinition: !Ref GatewayTaskDefinition
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: ENABLED
+          Subnets: !Ref LabSubnetIds
+          SecurityGroups: [!GetAtt GatewaySecurityGroup.GroupId]
+      LoadBalancers:
+        - ContainerName: gateway
+          ContainerPort: 8080
+          TargetGroupArn: !Ref GatewayTargetGroup
+
+Outputs:
+  ApiUrl:
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  HostedUiDomain:
+    Value: !Sub https://${DomainPrefix}.auth.${AWS::Region}.amazoncognito.com
+  GoogleRedirectUriForConsole:
+    Description: Add this as an Authorised redirect URI in Google Cloud Console.
+    Value: !Sub https://${DomainPrefix}.auth.${AWS::Region}.amazoncognito.com/oauth2/idpresponse
+  LabRepositoryUri:
+    Value: !GetAtt LabRepository.RepositoryUri
+  LabClusterName:
+    Value: !Ref LabCluster
+  DesignBundleBucket:
+    Value: !Ref DesignBundleBucket
+  RunnerRepositoryUri:
+    Value: !GetAtt RunnerRepository.RepositoryUri
+  GatewayRepositoryUri:
+    Value: !GetAtt GatewayRepository.RepositoryUri
+  WebBucketName:
+    Value: !Ref WebBucket
+  WebDistributionId:
+    Value: !Ref WebDistribution
+  SitesUrl:
+    Description: Where published student sites live.
+    Value: !Sub https://${SitesDistribution.DomainName}
+  WebUrl:
+    Description: Where the hosted web app lives.
+    Value: !Sub https://${WebDistribution.DomainName}

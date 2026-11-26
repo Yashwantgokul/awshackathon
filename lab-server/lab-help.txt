@@ -1,0 +1,15 @@
+This is a real Linux computer. Try:
+  pwd              show current folder
+  ls -la           list files
+  cd <folder>      change folder
+  mkdir <name>     create a folder
+  touch <name>     create a file
+  cat <file>       read a file
+  head / tail      first or last lines
+  grep <word>      keep matching lines
+  find <path>      search for files
+  sort  uniq  wc   order and count
+  cut  rev         slice or reverse text
+  clear            clean the screen
+In Key Hunt, open a door with:
+  unlock <key>     or   cat note.txt | unlock
