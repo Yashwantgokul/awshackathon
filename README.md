@@ -133,6 +133,19 @@ A path from Big-O to interview problems. Short drills lead into real problems th
 | :---: | :---: |
 | <img src="docs/screenshots/design-builder.png" width="180"> | <img src="docs/screenshots/design-report.png" width="180"> |
 
+### Home screen widgets
+
+Four widgets keep learning one glance away. They update on their own whenever progress changes, so the streak on the home screen is always today's.
+
+| Widget | Size | Shows |
+| --- | --- | --- |
+| **Streak** | Small | Day streak, XP and level |
+| **Continue learning** | Medium | The next lesson, its course and how far through you are |
+| **Learning heatmap** | Medium | The last 12 weeks as a contribution style grid, with active days and hours |
+| **My profile** | Small | Name, rank, level, XP and streak |
+
+They are built with `expo-widgets`, with a SwiftUI version for iOS and a Jetpack Compose version for Android (`src/widgets/`). Widgets are native, so they appear in the Android APK or a development build, and not in Expo Go, where the app simply runs without them. iOS widgets also need an Apple Developer account for the shared app group.
+
 ### Stay motivated
 
 | Achievements | Coin shop | Profile |
@@ -281,6 +294,7 @@ Progress is saved on the device first, so the app works with a weak connection. 
 | **System design bench** | EC2 with Docker, Postgres, Redis, Nginx and k6 |
 | **Hosting** | S3 and CloudFront |
 | **Infrastructure as code** | AWS CloudFormation through AWS SAM |
+| **Home screen widgets** | `expo-widgets` with SwiftUI (iOS) and Jetpack Compose (Android) |
 | **Languages in the app** | English and Tamil |
 
 ## Run it yourself
@@ -314,7 +328,7 @@ npx eas-cli@latest build -p android --profile preview
 
 This builds in Expo's cloud on their free plan (monthly build limit applies) and gives you a link and QR code for an `.apk`. Open it on an Android phone and allow "install from unknown sources". Share the same file with anyone.
 
-A standalone iPhone install outside Expo Go needs a paid Apple Developer account, so for the demo use Expo Go on iOS.
+A standalone iPhone install outside Expo Go needs a paid Apple Developer account, so for the demo use Expo Go on iOS. Expo Go does not show the home screen widgets. Install the APK to see them.
 
 ### Use the local Lab API (Docker)
 
@@ -369,7 +383,6 @@ docs/             Screenshots and planning notes
 
 ## What is next
 
-- **Home screen widgets** for the streak and the next lesson, using `expo-widgets`. They work in an Android APK, and iOS widgets need a paid Apple Developer account.
 - Full Tamil lesson content, then Hindi.
 - Weekly leagues and a teacher view for classes.
 
