@@ -12,6 +12,7 @@ import { Txt } from '@/components/common/txt';
 import { Byte } from '@/components/companion/byte';
 import { Coin, StatIcon } from '@/components/game/game-icon';
 import { HuntTerminal } from '@/components/hunt/hunt-terminal';
+import { StartingCard } from '@/components/hunt/starting-card';
 import { useResource } from '@/hooks/use-resource';
 import { huntService } from '@/services';
 import { useAppStore } from '@/state/app-store';
@@ -28,6 +29,8 @@ const copy = {
     teaches: 'You will use',
     enter: 'Enter the room',
     opening: 'Opening…',
+    starting: 'Starting your Linux computer',
+    startingLines: ['Getting a real computer ready, just for you.', 'Setting up the room and hiding the key.', 'Almost there. The first start takes about a minute.'] as [string, string, string],
     hints: 'Hints',
     hintCost: 'Each hint lowers this room\'s XP by 15%.',
     replayHint: 'This is a replay, so hints are free.',
@@ -52,6 +55,8 @@ const copy = {
     teaches: 'பயன்படுத்தும் கட்டளைகள்',
     enter: 'அறைக்குள் செல்லவும்',
     opening: 'திறக்கிறது…',
+    starting: 'உங்கள் லினக்ஸ் கணினி தொடங்குகிறது',
+    startingLines: ['உங்களுக்காக உண்மையான கணினியைத் தயார் செய்கிறோம்.', 'அறையை அமைத்து சாவியை மறைக்கிறோம்.', 'கிட்டத்தட்ட முடிந்தது. முதல் முறை சுமார் ஒரு நிமிடம் ஆகும்.'] as [string, string, string],
     hints: 'குறிப்புகள்',
     hintCost: 'ஒவ்வொரு குறிப்பும் இந்த அறையின் XP-ஐ 15% குறைக்கும்.',
     replayHint: 'இது மறுமுயற்சி, எனவே குறிப்புகள் இலவசம்.',
@@ -364,6 +369,7 @@ function HuntRoom({ level, next }: { level: HuntLevel; next: HuntLevel | null })
             <Txt variant="title">{level.coins}</Txt>
           </View>
         </View>
+        {opening && <StartingCard title={text.starting} lines={text.startingLines} />}
         {openError && (
           <Txt variant="small" color={colors.red}>
             {text.openError}
