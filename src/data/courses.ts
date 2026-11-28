@@ -8,6 +8,7 @@ export const categories: Category[] = [
   { id: 'cloud', title: 'Cloud & AWS', short: 'Cloud' },
   { id: 'ops', title: 'On-Call', short: 'On-call' },
   { id: 'coding', title: 'Web Development', short: 'Web dev' },
+  { id: 'dsa', title: 'DSA & Coding', short: 'DSA' },
 ];
 
 export const courses: Course[] = [

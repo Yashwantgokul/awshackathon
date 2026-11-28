@@ -90,6 +90,71 @@ function Keyboard() {
   );
 }
 
+
+/** DSA Quest: a binary tree on a code card, with braces. */
+function Dsa() {
+  return (
+    <G>
+      <Rect x="20" y="20" width="120" height="100" rx="14" fill={colors.white} stroke={INK} strokeWidth="2.5" />
+      <Path d="M80 44L56 70M80 44l24 26M56 70L44 94M56 70l12 24" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+      <Circle cx="80" cy="42" r="11" fill={colors.orange} stroke={INK} strokeWidth="2.2" />
+      <Circle cx="56" cy="70" r="10" fill={colors.yellow} stroke={INK} strokeWidth="2.2" />
+      <Circle cx="104" cy="70" r="10" fill={colors.lilac} stroke={INK} strokeWidth="2.2" />
+      <Circle cx="44" cy="96" r="9" fill={colors.lilacSoft} stroke={INK} strokeWidth="2" />
+      <Circle cx="68" cy="96" r="9" fill={colors.lilacSoft} stroke={INK} strokeWidth="2" />
+      <Path d="M30 32l-8 8 8 8M130 32l8 8-8 8" stroke={colors.violetDeep} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </G>
+  );
+}
+
+/** Key Hunt: a golden key leaving a locked folder. */
+function Key() {
+  return (
+    <G>
+      <Path d="M20 50a8 8 0 0 1 8-8h26l8 9h52a8 8 0 0 1 8 8v52a8 8 0 0 1-8 8H28a8 8 0 0 1-8-8z" fill={colors.lilacSoft} stroke={INK} strokeWidth="2.5" />
+      <Rect x="46" y="72" width="40" height="34" rx="8" fill={colors.indigoInk} stroke={INK} strokeWidth="2" />
+      <Path d="M54 72v-8a12 12 0 0 1 24 0v8" fill="none" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+      <Circle cx="66" cy="88" r="4" fill={colors.yellow} />
+      <G transform="rotate(-28 112 52)">
+        <Circle cx="112" cy="44" r="15" fill={colors.yellow} stroke={INK} strokeWidth="2.5" />
+        <Circle cx="112" cy="44" r="5.5" fill={colors.lilacSoft} stroke={INK} strokeWidth="2" />
+        <Rect x="108" y="58" width="8" height="40" rx="3" fill={colors.yellow} stroke={INK} strokeWidth="2.5" />
+        <Path d="M116 78h12M116 90h9" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
+      </G>
+    </G>
+  );
+}
+
+/** RCA Arena: a magnifier over a spiking graph. */
+function Incident() {
+  return (
+    <G>
+      <Rect x="14" y="26" width="118" height="84" rx="14" fill={colors.white} stroke={INK} strokeWidth="2.5" />
+      <Path d="M26 90l20-18 16 10 20-34 14 18 22-16" stroke={colors.alert} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <Path d="M26 98h96" stroke={colors.hairline} strokeWidth="2" strokeLinecap="round" />
+      <Circle cx="98" cy="56" r="4.5" fill={colors.alert} />
+      <Circle cx="108" cy="82" r="22" fill="rgba(255,255,255,0.7)" stroke={INK} strokeWidth="3" />
+      <Path d="M124 98l16 16" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+      <Path d="M100 80l6 6 11-12" stroke={colors.green} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </G>
+  );
+}
+
+/** System Design Lab: boxes joined into an architecture. */
+function Architecture() {
+  return (
+    <G>
+      <Path d="M80 44v22M80 66H44v18M80 66h36v18" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <Rect x="54" y="18" width="52" height="28" rx="8" fill={colors.orange} stroke={INK} strokeWidth="2.5" />
+      <Path d="M66 32h28" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+      <Rect x="18" y="84" width="52" height="30" rx="8" fill={colors.lilac} stroke={INK} strokeWidth="2.5" />
+      <Path d="M30 99h28" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+      <Rect x="90" y="84" width="52" height="30" rx="8" fill={colors.white} stroke={INK} strokeWidth="2.5" />
+      <Path d="M100 92v14M110 92v14M120 92v14M130 92v14" stroke={colors.green} strokeWidth="3" strokeLinecap="round" />
+    </G>
+  );
+}
+
 const drawings: Record<ArtKind, () => React.JSX.Element> = {
   computer: Computer,
   folders: Folders,
@@ -97,6 +162,10 @@ const drawings: Record<ArtKind, () => React.JSX.Element> = {
   docs: Docs,
   globe: Globe,
   keyboard: Keyboard,
+  dsa: Dsa,
+  key: Key,
+  incident: Incident,
+  architecture: Architecture,
 };
 
 export function CourseArt({ kind, width = 160 }: { kind: ArtKind; width?: number }) {

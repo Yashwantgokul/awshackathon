@@ -57,7 +57,7 @@ const steps: Step[] = [
       { id: 'often', label: 'Yes, I use it often', icon: 'bolt' },
     ],
   },
-  { key: 'ready', line: "Perfect. Let's set up your language and make your avatar!", pose: 'cheer', mood: 'excited', cta: "Let's go" },
+  { key: 'ready', line: "Perfect. Let's make your avatar!", pose: 'cheer', mood: 'excited', cta: "Let's go" },
 ];
 
 /** Byte walks in, says hi and gets to know the student before they start. */
@@ -91,7 +91,7 @@ export default function OnboardingScreen() {
 
   const next = () => {
     if (index < steps.length - 1) setIndex(index + 1);
-    else router.push('/onboarding/language');
+    else router.push('/onboarding/avatar');
   };
   const answer = (choice: Choice) => {
     if (step.saveAs) actions.updateProfile({ [step.saveAs]: choice.id });
@@ -125,7 +125,7 @@ export default function OnboardingScreen() {
           ))}
         </View>
         {index < 2 && (
-          <Pressable accessibilityRole="button" onPress={() => router.push('/onboarding/language')} hitSlop={10}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/onboarding/avatar')} hitSlop={10}>
             <Txt variant="label" color="#E6E4FF">
               Skip
             </Txt>

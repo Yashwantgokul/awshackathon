@@ -32,7 +32,7 @@ export default function AvatarStep() {
 
   return (
     <Screen footer={<Button label="Start learning" iconRight="arrowRight" onPress={finish} disabled={!valid} />}>
-      <ScreenHeader fallback="/onboarding/language" />
+      <ScreenHeader fallback="/onboarding" />
       <View style={styles.body}>
         <View style={[styles.stage, { backgroundColor: `#${avatar.bg}` }]}>
           <Sparkles width={340} height={200} />
