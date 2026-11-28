@@ -257,9 +257,9 @@ export function ActivityList({ items }: { items: ActivityItem[] }) {
   return (
     <View style={styles.activity}>
       {items.map((item, i) => {
-        const look = activityLook[item.kind];
+        const look = activityLook[item.kind] ?? activityLook.lesson;
         return (
-          <View key={item.id} style={[styles.activityRow, i > 0 && styles.activityBorder]}>
+          <View key={`${item.id}-${i}`} style={[styles.activityRow, i > 0 && styles.activityBorder]}>
             <View style={[styles.activityIcon, { backgroundColor: look.bg }]}>
               <Icon name={look.icon} size={17} color={look.fg} strokeWidth={2.2} />
             </View>
