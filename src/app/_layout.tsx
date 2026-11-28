@@ -16,6 +16,7 @@ import { PySandboxHost } from '@/services/mock/py-sandbox';
 import { AppStoreProvider } from '@/state/app-store';
 import { CloudSyncProvider } from '@/state/cloud-sync';
 import { colors } from '@/theme/tokens';
+import { WidgetSync } from '@/widgets/widget-sync';
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -33,6 +34,7 @@ export default function RootLayout() {
       <AuthProvider>
       <AppStoreProvider>
       <CloudSyncProvider>
+        <WidgetSync />
         <Stack
           screenOptions={{
             headerShown: false,
