@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { ByteTip } from '@/components/companion/byte-tip';
 import { ScreenHeader } from '@/components/common/header';
 import { Icon } from '@/components/common/icon';
 import { ProgressBar } from '@/components/common/progress';
@@ -81,6 +82,8 @@ export default function AchievementsScreen() {
             ))}
           </View>
         </View>
+
+        <ByteTip tip={{ line: `You have collected ${collected} of ${total} badges. ${rank.next ? `Earn ${rank.next - xp} more XP for the next rank.` : 'You hold the top rank!'}`, pose: collected > 0 ? 'cheer' : 'wave', mood: 'happy' }} />
 
         <View style={styles.stats}>
           <View style={[styles.stat, { backgroundColor: colors.lilacSoft }]}>

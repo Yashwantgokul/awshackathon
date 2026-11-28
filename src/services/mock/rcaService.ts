@@ -24,7 +24,7 @@ const COINS_BY_PLACE = [25, 15, 10, 5];
 const BENCHMARK_SIZE = 200;
 
 const RIVALS = [
-  { id: 'byte', name: 'Byte', offset: -60 },
+  { id: 'cache', name: 'Cache', offset: -60 },
   { id: 'kernel', name: 'Kernel', offset: 15 },
   { id: 'packet', name: 'Packet', offset: 80 },
 ];

@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/common/bits';
 import { Button } from '@/components/common/button';
 import { goBack, ScreenHeader } from '@/components/common/header';
 import { Icon } from '@/components/common/icon';
+import { Byte } from '@/components/companion/byte';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
 import { PixelConfetti, SpinningCoin } from '@/components/game/rewards';
@@ -90,17 +91,7 @@ export default function VerifyScreen() {
             styles.status,
             { backgroundColor: checking ? colors.surface : passed ? colors.greenSoft : colors.peach },
           ]}>
-          <View
-            style={[
-              styles.badge,
-              { backgroundColor: checking ? colors.charcoal : passed ? colors.green : colors.orange },
-            ]}>
-            {checking ? (
-              <ActivityIndicator color={colors.white} />
-            ) : (
-              <Icon name={passed ? 'check' : 'refresh'} size={34} color={colors.white} strokeWidth={2.6} />
-            )}
-          </View>
+          <Byte size={112} pose={checking ? 'idle' : passed ? 'cheer' : 'point'} mood={checking ? 'thinking' : passed ? 'excited' : 'surprised'} talking={checking} />
           <Txt variant="h1" align="center">
             {checking ? 'Checking your work…' : result?.title}
           </Txt>
@@ -140,7 +131,6 @@ export default function VerifyScreen() {
 const styles = StyleSheet.create({
   body: { paddingHorizontal: space.gutter, paddingTop: space.lg, gap: space.lg },
   status: { alignItems: 'center', gap: space.md, padding: space.xl, borderRadius: radii.xl },
-  badge: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center' },
   loot: { flexDirection: 'row', gap: 8, marginTop: 4 },
   lootChip: {
     flexDirection: 'row',

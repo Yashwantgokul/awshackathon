@@ -9,6 +9,8 @@ import { Icon } from '@/components/common/icon';
 import { ProgressBar } from '@/components/common/progress';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
+import { ByteTip } from '@/components/companion/byte-tip';
+import { Byte } from '@/components/companion/byte';
 import { Architecture } from '@/components/design/architecture';
 import { DecisionPicker } from '@/components/design/decision-picker';
 import { RunProgress } from '@/components/design/run-progress';
@@ -184,9 +186,17 @@ function DesignBench({ scenario }: { scenario: DesignScenario }) {
       <ScreenHeader title={scenario.title} fallback="/design" right={<View style={{ width: 46 }} />} />
       <View style={styles.page}>
         <View style={styles.brief}>
-          <Txt variant="body" color="#E7E6EE">
-            {scenario.brief}
-          </Txt>
+          <View style={styles.briefTop}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Txt variant="kicker" color={colors.orangeSoft}>
+                {scenario.difficulty.toUpperCase()} · {scenario.tagline.toUpperCase()}
+              </Txt>
+              <Txt variant="body" color="#E7E6EE">
+                {scenario.brief}
+              </Txt>
+            </View>
+            <Byte size={84} pose="point" mood="thinking" />
+          </View>
           <View style={styles.targets}>
             <Target label="Traffic" value={`${scenario.load.rate}/s`} />
             <Target label="p95 under" value={formatMs(scenario.target.p95Ms)} />
@@ -197,6 +207,15 @@ function DesignBench({ scenario }: { scenario: DesignScenario }) {
             {scenario.load.mix}
           </Txt>
         </View>
+
+        {!designLabService.available && (
+          <View style={styles.signIn}>
+            <Icon name="info" size={18} color={colors.orangeDeep} />
+            <Txt variant="small" style={{ flex: 1 }}>
+              Deploying runs real infrastructure on AWS, so you need to sign in with Google first. You can still explore the choices below.
+            </Txt>
+          </View>
+        )}
 
         {problem && (
           <View style={styles.problem}>
@@ -222,6 +241,16 @@ function DesignBench({ scenario }: { scenario: DesignScenario }) {
               onChange={(option) => setDecisions((current) => ({ ...current, [decision.id]: option }))}
             />
           ))}
+
+        <ByteTip
+          tip={{
+            line: overBudget
+              ? 'This design costs more than the budget. Try fewer servers, or drop something you do not need.'
+              : 'Change one thing at a time, then run again. That is how you see what really moved the p95.',
+            pose: overBudget ? 'point' : 'wave',
+            mood: overBudget ? 'surprised' : 'happy',
+          }}
+        />
 
         {history.length > 0 && (
           <View style={{ gap: space.sm }}>
@@ -263,6 +292,8 @@ const styles = StyleSheet.create({
   page: { paddingHorizontal: space.gutter, paddingTop: space.md, gap: space.xl },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   brief: { gap: 10, padding: space.lg, borderRadius: radii.xl, backgroundColor: colors.charcoal },
+  briefTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  signIn: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radii.md, backgroundColor: colors.peach },
   targets: { flexDirection: 'row', gap: 6 },
   target: { flex: 1, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 2, borderRadius: 12, backgroundColor: colors.slate },
   problem: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radii.md, backgroundColor: colors.redSoft },

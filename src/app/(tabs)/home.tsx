@@ -5,6 +5,7 @@ import { Avatar, SectionHeader } from '@/components/common/bits';
 import { CircleButton } from '@/components/common/button';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
+import { ByteTip } from '@/components/companion/byte-tip';
 import { CourseCard } from '@/components/courses/course-card';
 import {
   ActivityList,
@@ -72,6 +73,8 @@ export default function HomeScreen() {
             label={t('continueLearning')}
           />
         )}
+
+        <ByteTip />
 
         <View style={styles.section}>
           <SectionHeader title={t('quickActions')} />
