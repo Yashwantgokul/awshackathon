@@ -13,10 +13,6 @@ import {
   QuickActions,
   StreakStrip,
 } from '@/components/dashboard/sections';
-import { DesignCard } from '@/components/design/design-card';
-import { DsaQuestCard } from '@/components/dsa/quest-card';
-import { HuntCard } from '@/components/hunt/hunt-card';
-import { RcaArenaCard } from '@/components/rca/arena-card';
 import { courses } from '@/data/courses';
 import { useT } from '@/i18n/strings';
 import { progressService } from '@/services';
@@ -76,11 +72,6 @@ export default function HomeScreen() {
             label={t('continueLearning')}
           />
         )}
-
-        <DsaQuestCard />
-        <RcaArenaCard />
-        <HuntCard />
-        <DesignCard />
 
         <View style={styles.section}>
           <SectionHeader title={t('quickActions')} />

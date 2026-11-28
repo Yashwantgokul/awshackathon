@@ -9,7 +9,7 @@ import { Screen } from '@/components/common/screen';
 import { Sticker } from '@/components/common/sticker';
 import { Txt } from '@/components/common/txt';
 import { CourseCard } from '@/components/courses/course-card';
-import { DsaQuestCard } from '@/components/dsa/quest-card';
+import { PracticeCard, usePracticePaths, type PracticePath } from '@/components/courses/practice-paths';
 import { categories } from '@/data/courses';
 import { useResource } from '@/hooks/use-resource';
 import { useT } from '@/i18n/strings';
@@ -17,7 +17,7 @@ import { courseService, progressService } from '@/services';
 import { flatLessons } from '@/services/mock/courseService';
 import { useProgress } from '@/state/app-store';
 import { colors, fonts, space, TAB_BAR_HEIGHT } from '@/theme/tokens';
-import type { CategoryId } from '@/types/course';
+import type { CategoryId, Course } from '@/types/course';
 
 const categoryLook: Record<CategoryId, { icon: IconName; bg: string; fg: string }> = {
   fundamentals: { icon: 'monitor', bg: colors.lilacSoft, fg: colors.violetDeep },
@@ -27,6 +27,15 @@ const categoryLook: Record<CategoryId, { icon: IconName; bg: string; fg: string 
   cloud: { icon: 'globe', bg: colors.yellowSoft, fg: '#8A6A12' },
   ops: { icon: 'target', bg: colors.greenSoft, fg: colors.green },
   coding: { icon: 'code', bg: colors.lilacSoft, fg: colors.indigoInk },
+  dsa: { icon: 'code', bg: colors.peach, fg: colors.orangeDeep },
+};
+
+/** Where each practice path sits in the list, so it follows the course it grows out of. */
+const PATH_AFTER: Record<string, string> = {
+  'linux-basics': 'key-hunt',
+  'my-first-computer': 'dsa-quest',
+  'on-call': 'rca-arena',
+  'system-design': 'design-lab',
 };
 
 export default function LearnScreen() {
@@ -36,20 +45,33 @@ export default function LearnScreen() {
   const { data: courses, loading, error, reload } = useResource(() => courseService.listCourses(), []);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CategoryId | 'all'>('all');
+  const paths = usePracticePaths();
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return (courses ?? []).filter(
-      (c) =>
-        (category === 'all' || c.category === category) &&
-        (!q ||
-          c.title.toLowerCase().includes(q) ||
-          c.description.toLowerCase().includes(q) ||
-          flatLessons(c).some((l) => l.title.toLowerCase().includes(q))),
-    );
-  }, [courses, query, category]);
+  const q = query.trim().toLowerCase();
+  const matches = (c: { category: CategoryId; title: string; description: string }, extra?: boolean) =>
+    (category === 'all' || c.category === category) &&
+    (!q || c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q) || extra);
+
+  type Entry = { kind: 'course'; course: Course } | { kind: 'path'; path: PracticePath };
+  const entries = useMemo(() => {
+    const out: Entry[] = [];
+    const used = new Set<string>();
+    for (const c of courses ?? []) {
+      if (matches(c, flatLessons(c).some((l) => l.title.toLowerCase().includes(q)))) out.push({ kind: 'course', course: c });
+      const followUp = paths.find((p) => p.id === PATH_AFTER[c.id]);
+      if (followUp) {
+        used.add(followUp.id);
+        if (matches(followUp)) out.push({ kind: 'path', path: followUp });
+      }
+    }
+    // Paths whose course is missing still show up at the end.
+    for (const p of paths) if (!used.has(p.id) && matches(p)) out.push({ kind: 'path', path: p });
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [courses, paths, q, category]);
 
   const totalLessons = (courses ?? []).reduce((n, c) => n + flatLessons(c).length, 0);
+  const filtered = entries;
 
   return (
     <Screen edgeToEdge background={colors.orange} statusBar="dark" contentStyle={{ flexGrow: 1, paddingBottom: 0 }}>
@@ -76,7 +98,7 @@ export default function LearnScreen() {
           <View style={[styles.statPill, { backgroundColor: colors.charcoal }]}>
             <Icon name="book" size={16} color={colors.white} />
             <Txt variant="label" color={colors.white}>
-              {(courses ?? []).length} courses
+              {(courses ?? []).length + paths.length} courses
             </Txt>
           </View>
           <View style={[styles.statPill, { backgroundColor: colors.orangeSoft, flexGrow: 1 }]}>
@@ -129,10 +151,6 @@ export default function LearnScreen() {
           </Txt>
         )}
 
-        <View style={styles.inset}>
-          <DsaQuestCard />
-        </View>
-
         <View style={[styles.inset, { gap: 14 }]}>
           {loading && !courses ? (
             <LoadingBlocks />
@@ -157,13 +175,17 @@ export default function LearnScreen() {
               }}
             />
           ) : (
-            filtered.map((course) => (
-              <CourseCard
-                key={course.id}
-                course={course}
-                ratio={progressService.courseProgress(course, completed).ratio}
-              />
-            ))
+            filtered.map((entry) =>
+              entry.kind === 'course' ? (
+                <CourseCard
+                  key={entry.course.id}
+                  course={entry.course}
+                  ratio={progressService.courseProgress(entry.course, completed).ratio}
+                />
+              ) : (
+                <PracticeCard key={entry.path.id} path={entry.path} />
+              ),
+            )
           )}
         </View>
       </View>

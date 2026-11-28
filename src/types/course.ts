@@ -3,7 +3,7 @@ import type { Tone } from '@/theme/tokens';
 
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced';
 
-export type CategoryId = 'fundamentals' | 'linux' | 'git' | 'servers' | 'cloud' | 'ops' | 'coding';
+export type CategoryId = 'fundamentals' | 'linux' | 'git' | 'servers' | 'cloud' | 'ops' | 'coding' | 'dsa';
 
 export interface Category {
   id: CategoryId;
@@ -12,7 +12,7 @@ export interface Category {
 }
 
 /** Which vector illustration a course uses. */
-export type ArtKind = 'computer' | 'folders' | 'terminal' | 'docs' | 'globe' | 'keyboard';
+export type ArtKind = 'computer' | 'folders' | 'terminal' | 'docs' | 'globe' | 'keyboard' | 'dsa' | 'key' | 'incident' | 'architecture';
 
 export type LessonKind = 'read' | 'lab' | 'quiz';
 
