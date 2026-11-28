@@ -20,12 +20,12 @@ export function Statement() {
   return (
     <section className="bg-night px-5 py-28 text-white sm:px-8 sm:py-40">
       <div ref={ref} className="mx-auto max-w-5xl">
-        <p className="eyebrow text-orange">The problem</p>
-        <p className="mt-8 font-display text-[clamp(1.9rem,4.6vw,3.6rem)] font-semibold leading-[1.08] tracking-[-0.035em]">
+        <p className="eyebrow text-lilac">The problem</p>
+        <p className="mt-8 font-display text-[clamp(1.7rem,3.8vw,3rem)] font-medium leading-[1.15] tracking-[-0.03em]">
           {words.map((w, i) => <Word key={i} w={w} p={scrollYProgress} i={i} n={words.length} />)}
         </p>
-        <motion.p style={{ opacity: punch, y: punchY }} className="display mt-14 text-[clamp(2.8rem,8vw,6.6rem)] text-orange">
-          Uptime gives them the computer.
+        <motion.p style={{ opacity: punch, y: punchY }} className="display mt-14 text-[clamp(2.6rem,6.4vw,5.2rem)] text-white">
+          Uptime gives them <span className="accent !text-lilac">the computer.</span>
         </motion.p>
       </div>
     </section>

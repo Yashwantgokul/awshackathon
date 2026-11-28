@@ -39,6 +39,8 @@ export const tour = [
     screen: "s-lesson-grep",
     tone: "lilac",
     chip: "LINUX TERMINAL · FINDING THINGS",
+    points: ["Every section opens with your question", "Plain words, key points and a tip", "Secret missions for students who want more"],
+    art: "/art/byte-point.webp",
   },
   {
     k: "02",
@@ -47,6 +49,8 @@ export const tour = [
     screen: "s-hunt-terminal",
     tone: "ink",
     chip: "student@kurinji:~$ cat note.txt",
+    points: ["A private container on AWS, just for you", "Command chips and a keys bar for small screens", "Safe to break. It is deleted when you finish"],
+    art: "/art/prop-terminal.webp",
   },
   {
     k: "03",
@@ -55,6 +59,8 @@ export const tour = [
     screen: "s-hunt-cleared",
     tone: "yellow",
     chip: "Room unlocked · +30 XP",
+    points: ["The check runs inside your container", "XP and coins for every pass", "What you learned, in one line"],
+    art: "/art/trophy.png",
   },
   {
     k: "04",
@@ -63,6 +69,8 @@ export const tour = [
     screen: "s-dsa-accepted",
     tone: "peach",
     chip: "Accepted · 9 of 9 tests passed",
+    points: ["Python and JavaScript run offline", "Public and hidden tests on every submit", "A keys bar for brackets and tabs"],
+    art: "/art/byte-cheer.webp",
   },
   {
     k: "05",
@@ -71,6 +79,8 @@ export const tour = [
     screen: "s-web-lab",
     tone: "mint",
     chip: "Deploy · Check my work",
+    points: ["HTML, CSS and JS with a live preview", "Each step checked before the next", "Publish to a link and a QR code"],
+    art: "/art/prop-laptop.webp",
   },
   {
     k: "06",
@@ -79,6 +89,8 @@ export const tour = [
     screen: "s-progress",
     tone: "orange",
     chip: "Daily quests · Clear all three for a chest",
+    points: ["Three daily quests and a bonus chest", "A heatmap of every day you learned", "Streak freezes from the coin shop"],
+    art: "/art/flame.png",
   },
 ] as const;
 
