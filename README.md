@@ -28,8 +28,9 @@ Built by **Team Stack Wars**
 5. [How it runs on AWS](#how-it-runs-on-aws)
 6. [Tech stack](#tech-stack)
 7. [Run it yourself](#run-it-yourself)
-8. [Honest limits](#honest-limits)
-9. [Team](#team)
+8. [What is next](#what-is-next)
+9. [Honest limits](#honest-limits)
+10. [Team](#team)
 
 ---
 
@@ -295,6 +296,26 @@ Press `w` for the web app, `i` for the iOS Simulator or `a` for Android. You can
 
 With no backend configured, the app runs fully on the device and the virtual lab is simulated, so you can explore every lesson straight away.
 
+### Install it on your phone for free
+
+You do not need an app store account or a laptop for the demo.
+
+**iPhone and Android, with Expo Go (free):**
+
+1. Install **Expo Go** from the App Store or Google Play.
+2. On a computer run `npx expo start`.
+3. Scan the QR code (iPhone: the Camera app, Android: inside Expo Go). Phone and computer must be on the same Wi-Fi.
+
+**Android APK, free:**
+
+```bash
+npx eas-cli@latest build -p android --profile preview
+```
+
+This builds in Expo's cloud on their free plan (monthly build limit applies) and gives you a link and QR code for an `.apk`. Open it on an Android phone and allow "install from unknown sources". Share the same file with anyone.
+
+A standalone iPhone install outside Expo Go needs a paid Apple Developer account, so for the demo use Expo Go on iOS.
+
 ### Use the local Lab API (Docker)
 
 ```bash
@@ -346,6 +367,12 @@ src/
 docs/             Screenshots and planning notes
 ```
 
+## What is next
+
+- **Home screen widgets** for the streak and the next lesson, using `expo-widgets`. They work in an Android APK, and iOS widgets need a paid Apple Developer account.
+- Full Tamil lesson content, then Hindi.
+- Weekly leagues and a teacher view for classes.
+
 ## Honest limits
 
 We would rather you hear these from us.
@@ -354,6 +381,7 @@ We would rather you hear these from us.
 - A brand new account starts with sample progress (a 5 day streak and 450 XP) so the app looks lived in during demos. It is demo data and easy to switch to zero.
 - C, C++ and Java run in the cloud sandbox. Python and JavaScript can also run on the device.
 - The Tamil interface text still needs review by a fluent speaker, and lesson content is in English for now.
+- We tested the app in the browser at phone size and ran the live Linux lab and Key Hunt against AWS. It has not been tried on a physical phone yet.
 - Lab capacity is capped on purpose to protect cost. For a larger rollout, the limits in the template are the first thing to raise.
 
 ## Team
