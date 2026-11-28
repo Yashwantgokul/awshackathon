@@ -4,7 +4,7 @@
 
 ### Learn computers by using one. On the phone you already own.
 
-Real Linux, real code, real cloud, in your pocket.
+A real Linux computer, a code editor and a cloud lab, in your pocket.
 
 Built by **Team Stack Wars**
 
@@ -13,150 +13,132 @@ Built by **Team Stack Wars**
 <p align="center">
   <img src="docs/screenshots/home.png" width="190">
   <img src="docs/screenshots/learn.png" width="190">
-  <img src="docs/screenshots/lab-terminal.png" width="190">
+  <img src="docs/screenshots/hunt-terminal.png" width="190">
   <img src="docs/screenshots/progress.png" width="190">
 </p>
 
----
+## In 30 seconds
+
+Many students own a smartphone and nothing else. Almost every skill in tech needs a computer to practise on, so they read about Linux, code and the cloud but never touch them.
+
+**Uptime gives them the computer.** A student opens a short lesson, taps "Start virtual lab", and a private Linux machine starts in AWS and streams to the phone. They type real commands, get the work checked, and earn XP, streaks and badges. The same app has a code editor, a website builder, a coding path with hidden tests, an incident game and a system design lab that deploys and load-tests the student's design.
+
+It is a React Native app (iOS, Android and web) on a serverless AWS backend, built so that ten students and ten thousand cost almost the same per student, and an idle app costs close to nothing.
+
+## Try it in two minutes
+
+| You have | Do this |
+| --- | --- |
+| An Android phone | Build and install the APK with one command, see [Install it on your phone for free](#install-it-on-your-phone-for-free) |
+| An iPhone | Install **Expo Go**, run `npx expo start` on a computer, scan the QR code |
+| A computer only | `npm install` then `npx expo start`, press `w` |
+
+The app opens straight into the lessons with **Continue without an account**, and everything works on the device. Signing in with Google switches on the real cloud features: the live Linux lab, Key Hunt rooms, the System Design Lab and cloud progress sync.
 
 ## Contents
 
 1. [The problem](#the-problem)
-2. [Our solution](#our-solution)
-3. [Why it works, and why it scales](#why-it-works-and-why-it-scales)
+2. [What we built](#what-we-built)
+3. [What makes it different](#what-makes-it-different)
 4. [See the app](#see-the-app)
 5. [How it runs on AWS](#how-it-runs-on-aws)
-6. [Tech stack](#tech-stack)
-7. [Run it yourself](#run-it-yourself)
-8. [What is next](#what-is-next)
-9. [Honest limits](#honest-limits)
+6. [Scale, cost and security](#scale-cost-and-security)
+7. [Tech stack](#tech-stack)
+8. [Run it yourself](#run-it-yourself)
+9. [Limits and what is next](#limits-and-what-is-next)
 10. [Team](#team)
-
----
 
 ## The problem
 
-A lot of students have a smartphone and nothing else. No laptop, no desktop, no spare machine to break and learn from.
+A phone is not a computer, and most tech learning assumes one.
 
-That gap matters, because almost everything worth learning in tech needs a computer to practise on:
+- **You cannot learn Linux by watching Linux.** Videos show someone else typing. The student never feels a wrong command or a fix.
+- **Setup is a wall.** Installing a compiler, an editor, Docker or Linux is hard with a good laptop and impossible without one, so many people never start.
+- **Practice has no feedback.** Reading about DNS, caches or databases is easy to forget. Nothing tells you whether you really understood.
+- **The cloud is out of reach.** Deploying something real normally needs a card, an account and the nerve to risk a surprise bill.
+- **The content is not made for them.** It skips the first steps (what a folder is) and rarely speaks the student's language.
+- **Solo learning fades fast.** With no class, no streak and nobody checking in, most people stop in the first week.
 
-- **You cannot learn Linux by watching Linux.** Video tutorials show someone else typing commands. The student never gets the feel of a terminal, a wrong command, or a fix.
-- **Setting up is a wall.** Installing a compiler, an editor, Docker or a Linux install is hard even with a good laptop. With no laptop it is impossible, so many people never start.
-- **Practice has no feedback.** Reading about DNS, load balancers or databases is easy to forget. Nothing tells you if you actually understood it.
-- **The cloud is out of reach.** Deploying anything real normally needs a credit card, an account and the confidence to avoid a surprise bill.
-- **Most content is not written for them.** It assumes an English-first, laptop-first learner and skips the very first steps, like what a file or a folder is.
-- **It is hard to stay motivated alone.** With no class, no streak and no one checking in, most self-learners drop off in the first week.
+## What we built
 
-## Our solution
-
-**Uptime** is a mobile app that turns a phone into a learning computer.
-
-A student opens a short lesson, and when it is time to practise, the app starts a **real, temporary Linux computer in the cloud**, streams it to the phone, and checks the work. No install, no laptop, no cost to the student.
-
-Everything is wrapped in a friendly loop: **Byte**, our cloud mascot, explains one idea at a time, the student practises it straight away, and the app celebrates progress with XP, streaks, badges and a heatmap.
-
-| What the student wants | What Uptime gives them |
+| The student wants to | Uptime gives them |
 | --- | --- |
-| Learn from zero | Short conversational lessons, in English and Tamil |
-| Practise Linux | A private Linux desktop and terminal in the cloud, with auto task checking |
-| Learn to code | A phone code editor and a judge that runs hidden tests (DSA Quest) |
-| Build a website | A Web Lab that previews live and publishes to a shareable link and QR code |
-| Learn real ops skills | Key Hunt (a Linux wargame), RCA Arena (find the root cause of an outage) |
-| Understand system design | A lab that deploys the student's design and load-tests it for real |
-| Keep going | Daily quests, streaks, coins, badges, ranks and a learning heatmap |
+| Start from zero | Short conversational lessons in English and Tamil, with Byte, our mascot |
+| Practise Linux | A private Linux desktop and terminal in the cloud, with automatic task checks |
+| Learn to code | A phone code editor, plus DSA Quest with public and hidden tests |
+| Build a website | A Web Lab with live preview that publishes to a link and QR code |
+| Learn on-call skills | Kurinji Key Hunt (a Linux wargame) and RCA Arena (find the root cause of an outage) |
+| Understand system design | A lab that deploys their design on real infrastructure and load-tests it |
+| Keep going | Daily quests, streaks, coins, badges, ranks, a learning heatmap and home screen widgets |
 
-## Why it works, and why it scales
+## What makes it different
 
-**It is hands-on, not a video.** Every module ends with the student doing the thing, on a real system, with the result checked by code.
-
-**It is real, not simulated.** The Linux machine is a real container. The System Design Lab really deploys Postgres, Redis, Nginx and app servers, hits them with k6 and reports the measured p95 latency and cost. Students see actual consequences of their choices.
-
-**It fits the device students have.** Touch friendly terminal with command chips, a coding keys bar, big tap targets, light on data.
-
-**It is built to scale cheaply, and safely.**
-
-- The backend is **serverless**. API Gateway, Lambda and DynamoDB bill per request, so ten students and ten thousand students use the same design, and an idle app costs almost nothing.
-- Student progress sits in **DynamoDB on demand capacity**, one item per user. There is nothing to size or patch.
-- The web app is served by **S3 and CloudFront**, so it is fast everywhere and does not need servers.
-- **Costly resources are capped by design.** Lab containers are limited by session count, a 30 minute ceiling and a 10 minute idle timeout. The System Design test bench is one EC2 machine that only runs while someone is using it.
-- **Student code is isolated.** Programs run in a Lambda inside a VPC with no internet route and a role that can only write logs. Published student sites live on their own CloudFront domain, so a student page can never read the app's data.
-- **Sign-in is handled by Amazon Cognito** with Google, and every API call is checked with a JWT authorizer. We store no passwords.
-- Everything is described in **one CloudFormation (SAM) template**, so the whole stack can be rebuilt in a new account with one script.
+- **Real, not simulated.** The Linux machine is a real container. The design lab runs Postgres, Redis, Nginx and app servers and measures p95 latency and cost with k6. Students see real consequences of their choices.
+- **Built for a phone.** Command chips, a keys bar, big tap targets and a layout that works one handed, on a weak connection.
+- **Safe and cheap by design.** Lab sessions are capped, student code runs with no internet, and the expensive test bench only runs while someone uses it.
+- **Learning that sticks.** Every module ends with doing the thing on a real system, checked by code, and the game loop gives a reason to come back tomorrow.
 
 ## See the app
 
 ### Learn
 
-Courses and practice paths sit side by side in Learn, so DSA Quest, Key Hunt, RCA Arena and the System Design Lab feel like part of the same journey. Lessons are conversations: the student asks, Byte answers.
+Courses and practice paths sit in one list, so DSA Quest, Key Hunt, RCA Arena and the System Design Lab feel like part of the same journey. Lessons are short conversations: the student asks, Byte answers.
 
-| Home | Learn | Practice paths | Course |
+| Home | Learn | Courses and paths | Lesson |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/home.png" width="180"> | <img src="docs/screenshots/learn.png" width="180"> | <img src="docs/screenshots/learn-paths.png" width="180"> | <img src="docs/screenshots/course.png" width="180"> |
+| <img src="docs/screenshots/home.png" width="180"> | <img src="docs/screenshots/learn.png" width="180"> | <img src="docs/screenshots/learn-paths.png" width="180"> | <img src="docs/screenshots/lesson.png" width="180"> |
 
-| Lesson with Byte | Quiz | Progress | Learning heatmap |
+| Quiz | Progress | Learning heatmap | Achievements |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/lesson.png" width="180"> | <img src="docs/screenshots/quiz.png" width="180"> | <img src="docs/screenshots/progress.png" width="180"> | <img src="docs/screenshots/heatmap.png" width="180"> |
+| <img src="docs/screenshots/quiz.png" width="180"> | <img src="docs/screenshots/progress.png" width="180"> | <img src="docs/screenshots/heatmap.png" width="180"> | <img src="docs/screenshots/achievements.png" width="180"> |
 
-### The virtual Linux lab
+### A real Linux computer in the cloud
 
-Each student gets a private Linux computer for a short session. They can use the terminal, browse files, or open a full desktop, then have the task checked automatically.
+Each student gets a private container with a terminal, a file manager and a full desktop, and the task is checked automatically. Key Hunt turns the same containers into a wargame.
 
-| Lab intro | Launching | Files | Terminal |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/lab.png" width="180"> | <img src="docs/screenshots/lab-launching.png" width="180"> | <img src="docs/screenshots/lab-files.png" width="180"> | <img src="docs/screenshots/lab-terminal.png" width="180"> |
-
-| Task check | Rewards | Real Linux desktop |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/lab-verify.png" width="180"> | <img src="docs/screenshots/complete.png" width="180"> | <img src="docs/screenshots/desktop-real.png" width="180"> |
-
-### Code and build
-
-| Code IDE | Program output | Web Lab editor | Live preview | Published site |
+| Lab intro | Files | Linux desktop | Key Hunt terminal | Room unlocked |
 | :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/ide-code.png" width="150"> | <img src="docs/screenshots/ide-output.png" width="150"> | <img src="docs/screenshots/web-editor.png" width="150"> | <img src="docs/screenshots/web-preview.png" width="150"> | <img src="docs/screenshots/web-live.png" width="150"> |
+| <img src="docs/screenshots/lab.png" width="150"> | <img src="docs/screenshots/lab-files.png" width="150"> | <img src="docs/screenshots/desktop-real.png" width="150"> | <img src="docs/screenshots/hunt-terminal.png" width="150"> | <img src="docs/screenshots/hunt-cleared.png" width="150"> |
+
+### Code, build and publish
+
+Students write and run code on a phone, then build a web page and publish it to a shareable link.
+
+| Code IDE | Web Lab editor | Live preview |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/ide-output.png" width="200"> | <img src="docs/screenshots/web-editor.png" width="200"> | <img src="docs/screenshots/web-preview.png" width="200"> |
 
 ### DSA Quest
 
-A path from Big-O to interview problems. Short drills lead into real problems that run against public and hidden tests.
+A path from Big-O to interview problems, run against public and hidden tests in a sandbox with no internet.
 
-| Path | Problem | Visualise | Write the solution | Accepted |
+| Path | Problem | Accepted |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/dsa-path.png" width="200"> | <img src="docs/screenshots/dsa-problem.png" width="200"> | <img src="docs/screenshots/dsa-accepted.png" width="200"> |
+
+### On-call and system design
+
+RCA Arena is a timed incident round. The System Design Lab deploys the student's design on real infrastructure and load-tests it.
+
+| RCA Arena | Investigate | Round result | Design scenarios | Design builder |
 | :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/dsa-path.png" width="150"> | <img src="docs/screenshots/dsa-problem.png" width="150"> | <img src="docs/screenshots/dsa-visualise.png" width="150"> | <img src="docs/screenshots/dsa-code.png" width="150"> | <img src="docs/screenshots/dsa-accepted.png" width="150"> |
-
-### Kurinji Key Hunt, RCA Arena and the System Design Lab
-
-| Key Hunt rooms | Key Hunt terminal | RCA Arena | Investigate clues | Design scenarios |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/hunt-trail.png" width="150"> | <img src="docs/screenshots/hunt-terminal.png" width="150"> | <img src="docs/screenshots/rca-brief.png" width="150"> | <img src="docs/screenshots/rca-investigate.png" width="150"> | <img src="docs/screenshots/design-scenarios.png" width="150"> |
-
-| Design builder | Measured report |
-| :---: | :---: |
-| <img src="docs/screenshots/design-builder.png" width="180"> | <img src="docs/screenshots/design-report.png" width="180"> |
+| <img src="docs/screenshots/rca-brief.png" width="150"> | <img src="docs/screenshots/rca-investigate.png" width="150"> | <img src="docs/screenshots/rca-result.png" width="150"> | <img src="docs/screenshots/design-scenarios.png" width="150"> | <img src="docs/screenshots/design-builder.png" width="150"> |
 
 ### Home screen widgets
 
-Four widgets keep learning one glance away. They update on their own whenever progress changes, so the streak on the home screen is always today's.
+<p align="center"><img src="docs/widgets.png" width="420" alt="Streak, profile, continue learning and heatmap widgets"></p>
 
-| Widget | Size | Shows |
-| --- | --- | --- |
-| **Streak** | Small | Day streak, XP and level |
-| **Continue learning** | Medium | The next lesson, its course and how far through you are |
-| **Learning heatmap** | Medium | The last 12 weeks as a contribution style grid, with active days and hours |
-| **My profile** | Small | Name, rank, level, XP and streak |
+Four widgets (streak, profile, continue learning, learning heatmap) update whenever progress changes. They are built with `expo-widgets`, in SwiftUI for iOS and Jetpack Compose for Android, in `src/widgets/`. The image above is a preview rendered from the same layouts, colours and demo data, not a phone capture. Widgets are native, so they need the Android APK or a development build and do not appear in Expo Go. iOS widgets also need an Apple Developer account for the shared app group.
 
-They are built with `expo-widgets`, with a SwiftUI version for iOS and a Jetpack Compose version for Android (`src/widgets/`). Widgets are native, so they appear in the Android APK or a development build, and not in Expo Go, where the app simply runs without them. iOS widgets also need an Apple Developer account for the shared app group.
+### Keep going
 
-### Stay motivated
-
-| Achievements | Coin shop | Profile |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/achievements.png" width="180"> | <img src="docs/screenshots/shop.png" width="180"> | <img src="docs/screenshots/profile.png" width="180"> |
+| Coin shop | Profile |
+| :---: | :---: |
+| <img src="docs/screenshots/shop.png" width="200"> | <img src="docs/screenshots/profile.png" width="200"> |
 
 ## How it runs on AWS
 
-The whole backend is one CloudFormation stack (`educloud-backend`, region `ap-south-1`), defined in [`backend/template.yaml`](backend/template.yaml) and deployed with [`backend/deploy.sh`](backend/deploy.sh).
-
-### The big picture
+One CloudFormation (SAM) stack in `ap-south-1`, defined in [`backend/template.yaml`](backend/template.yaml) and deployed with [`backend/deploy.sh`](backend/deploy.sh).
 
 ```mermaid
 flowchart LR
@@ -221,24 +203,22 @@ flowchart LR
     class webS3,ddb,sitesS3 store
 ```
 
-### What each AWS service does
-
 | AWS service | Used for |
 | --- | --- |
-| **Amazon Cognito** | Google sign-in, issues the tokens every API call must carry |
+| **Amazon Cognito** | Google sign-in. Issues the tokens every API call must carry |
 | **API Gateway (HTTP API)** | One front door with a JWT authorizer, so only signed-in students reach the backend |
-| **AWS Lambda** | The State, Lab, Code and judge, Sites and Design functions, plus the sandboxed code runner |
-| **Amazon DynamoDB** | Each student's progress, XP, streak, history, quests, inventory and game state, saved as one item per user |
-| **Amazon S3** | The web app, the published student sites, and the design bundle |
-| **Amazon CloudFront** | HTTPS delivery of the web app, live lab streaming, and student sites on a separate domain |
+| **AWS Lambda** | State, Lab, Code and judge, Sites and Design functions, plus the sandboxed code runner |
+| **Amazon DynamoDB** | Each student's progress, XP, streak, heatmap history, quests and game state, one item per user |
+| **Amazon S3** | The web app, published student sites and the design bundle |
+| **Amazon CloudFront** | HTTPS delivery of the web app, live lab streaming and student sites on a separate domain |
 | **Amazon ECS on Fargate** | The student's Linux computer (XFCE desktop and terminal) and the gateway that streams it |
 | **Application Load Balancer** | Routes live terminal and desktop traffic to the gateway |
 | **Amazon EC2** | The System Design test bench, started on demand and stopped when idle |
-| **Amazon ECR** | Stores the lab, gateway and runner container images |
+| **Amazon ECR** | The lab, gateway and runner container images |
 | **AWS Secrets Manager** | The shared token between the API and the design test bench |
-| **AWS CloudFormation (SAM)** | Describes and deploys all of the above in one stack |
+| **AWS CloudFormation (SAM)** | Describes and deploys all of the above |
 
-### How a Linux lab session works
+**How a lab session works**
 
 ```mermaid
 sequenceDiagram
@@ -249,7 +229,8 @@ sequenceDiagram
     participant E as ECS Fargate
     participant G as Gateway
     S->>A: Start virtual lab (JWT)
-    A->>L: Verify token, check session limits
+    A->>L: Forward the request (JWT already verified)
+    L->>L: Check session limits
     L->>E: Run a new lab task
     E-->>L: Task is ready
     L-->>S: Session id
@@ -261,7 +242,7 @@ sequenceDiagram
     Note over E: Container is deleted at the end of the session
 ```
 
-### How progress is saved
+**How progress is saved**
 
 ```mermaid
 flowchart LR
@@ -275,26 +256,47 @@ flowchart LR
     get --> merge["Merged into the app"]
 ```
 
-Progress is saved on the device first, so the app works with a weak connection. When a student is signed in, the same snapshot is written to DynamoDB, and signing in on another phone brings it back.
+Progress is saved on the device first, so the app works on a weak connection. When the student is signed in, the same snapshot goes to DynamoDB, and signing in on another phone brings it back.
+
+## Scale, cost and security
+
+**Scale**
+
+- The backend is serverless. API Gateway, Lambda and DynamoDB on-demand capacity bill per request, so there is nothing to size or patch.
+- The web app is static files on S3 behind CloudFront.
+- Lab computers are Fargate tasks, one per student, so capacity grows by running more tasks.
+
+**Cost control**
+
+- Lab sessions are capped by default at 3 at once, 30 minutes each and 10 minutes idle (parameters in the template).
+- The System Design test bench is one on-demand EC2 machine that stops when idle, and runs one test at a time.
+- Every container is deleted when its session ends.
+
+**Security**
+
+- Sign-in is Cognito with Google. We store no passwords, and every API call is checked by a JWT authorizer.
+- Student programs run in a Lambda inside a VPC with no internet route and a role that can only write logs. It never sees the hidden tests.
+- Published student sites live on their own CloudFront domain with a strict content policy, so a student page can never read the app's data.
+- The web and site buckets are private and only readable through CloudFront. Secrets live in Secrets Manager.
 
 ## Tech stack
 
 | Layer | Technology |
 | --- | --- |
-| **Mobile and web app** | React Native 0.88, Expo SDK 58, Expo Router, TypeScript |
+| **App** | React Native 0.88, Expo SDK 58, Expo Router, TypeScript |
 | **UI** | react-native-svg, Reanimated, Plus Jakarta Sans, a custom design system and the Byte mascot |
 | **Code editor** | CodeMirror 6 in a WebView on phones, bundled so it works offline |
 | **On-device code running** | JavaScript natively, Python through Pyodide |
+| **Home screen widgets** | `expo-widgets`, SwiftUI (iOS) and Jetpack Compose (Android) |
 | **Auth** | Amazon Cognito with Google sign-in (OAuth code flow) |
-| **API** | Amazon API Gateway HTTP API with a Cognito JWT authorizer |
+| **API** | API Gateway HTTP API with a Cognito JWT authorizer |
 | **Backend compute** | AWS Lambda (Node.js 22, arm64) |
 | **Database** | Amazon DynamoDB (on demand) |
 | **Virtual Linux lab** | Docker, Debian with XFCE, noVNC, ECS on Fargate, Application Load Balancer |
-| **Safe code execution** | Isolated Lambda in a VPC with no internet route |
+| **Safe code execution** | Isolated Lambda in a VPC with no internet route (JavaScript, Python, C, C++, Java) |
 | **System design bench** | EC2 with Docker, Postgres, Redis, Nginx and k6 |
 | **Hosting** | S3 and CloudFront |
 | **Infrastructure as code** | AWS CloudFormation through AWS SAM |
-| **Home screen widgets** | `expo-widgets` with SwiftUI (iOS) and Jetpack Compose (Android) |
 | **Languages in the app** | English and Tamil |
 
 ## Run it yourself
@@ -306,29 +308,21 @@ npm install
 npx expo start
 ```
 
-Press `w` for the web app, `i` for the iOS Simulator or `a` for Android. You can also scan the QR code with Expo Go.
-
-With no backend configured, the app runs fully on the device and the virtual lab is simulated, so you can explore every lesson straight away.
+Press `w` for the web app, `i` for the iOS Simulator or `a` for Android. With no backend configured the app runs fully on the device and the virtual lab is simulated, so every lesson works straight away.
 
 ### Install it on your phone for free
 
-You do not need an app store account or a laptop for the demo.
+No app store account or laptop is needed for the demo.
 
-**iPhone and Android, with Expo Go (free):**
+**iPhone and Android, with Expo Go:** install **Expo Go**, run `npx expo start` on a computer, and scan the QR code (iPhone: the Camera app, Android: inside Expo Go). Phone and computer must be on the same Wi-Fi.
 
-1. Install **Expo Go** from the App Store or Google Play.
-2. On a computer run `npx expo start`.
-3. Scan the QR code (iPhone: the Camera app, Android: inside Expo Go). Phone and computer must be on the same Wi-Fi.
-
-**Android APK, free:**
+**Android APK:**
 
 ```bash
 npx eas-cli@latest build -p android --profile preview
 ```
 
-This builds in Expo's cloud on their free plan (monthly build limit applies) and gives you a link and QR code for an `.apk`. Open it on an Android phone and allow "install from unknown sources". Share the same file with anyone.
-
-A standalone iPhone install outside Expo Go needs a paid Apple Developer account, so for the demo use Expo Go on iOS. Expo Go does not show the home screen widgets. Install the APK to see them.
+This builds in Expo's cloud on their free plan (monthly build limit applies) and gives a link and QR code for an `.apk`. Open it on an Android phone and allow installs from unknown sources. Share the same file with anyone. A standalone iPhone install outside Expo Go needs a paid Apple Developer account, and Expo Go does not show home screen widgets, so install the APK to see them.
 
 ### Use the local Lab API (Docker)
 
@@ -366,36 +360,26 @@ backend/          CloudFormation template, Lambda code, lab, gateway and runner 
 lab-server/       Local Docker Lab API for development
 src/
   app/            Screens and navigation (Expo Router)
-    (tabs)/       Home, Learn, IDE, Progress, Profile
-    lab/          Virtual lab: intro, launch, workspace, task check
-    dsa/          DSA Quest
-    hunt/         Kurinji Key Hunt
-    rca/          RCA Arena
-    design/       System Design Lab
-    web-lab/      Web Lab and My Sites
   components/     Shared UI, plus the Byte mascot
   data/           Courses, lessons, DSA content, achievements
   services/       Service contracts, with mock, local and AWS implementations
   state/          App store: progress, XP, streak, heatmap history, cloud sync
+  widgets/        Home screen widgets (iOS and Android)
   theme/          Design tokens
 docs/             Screenshots and planning notes
 ```
 
-## What is next
-
-- Full Tamil lesson content, then Hindi.
-- Weekly leagues and a teacher view for classes.
-
-## Honest limits
+## Limits and what is next
 
 We would rather you hear these from us.
 
-- Opening the virtual lab, Key Hunt rooms and System Design Lab against AWS needs a Google sign-in. Without it, the lab is simulated on the device.
-- A brand new account starts with sample progress (a 5 day streak and 450 XP) so the app looks lived in during demos. It is demo data and easy to switch to zero.
-- C, C++ and Java run in the cloud sandbox. Python and JavaScript can also run on the device.
-- The Tamil interface text still needs review by a fluent speaker, and lesson content is in English for now.
-- We tested the app in the browser at phone size and ran the live Linux lab and Key Hunt against AWS. It has not been tried on a physical phone yet.
-- Lab capacity is capped on purpose to protect cost. For a larger rollout, the limits in the template are the first thing to raise.
+- The cloud features (live lab, Key Hunt rooms, System Design Lab) need Google sign-in. Without it, the lab is simulated on the device.
+- We tested the app in the browser at phone size and ran the live Linux lab and Key Hunt against AWS. It has not been tried on a physical phone yet, and the widget previews are renderings, not device captures.
+- A new account starts with sample progress (a 5 day streak and 450 XP) so demos look lived in. It is demo data and easy to switch to zero.
+- The Tamil interface text needs review by a fluent speaker, and lesson content is in English for now.
+- Lab capacity is capped on purpose to protect cost. For a bigger rollout, the limits in the template are the first thing to raise.
+
+**Next:** full Tamil lesson content, then Hindi. Weekly leagues, and a teacher view for classes.
 
 ## Team
 
