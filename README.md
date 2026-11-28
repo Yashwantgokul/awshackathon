@@ -1,242 +1,375 @@
-# EduCloud
+<div align="center">
 
-**Your first computer, in your pocket.**
+```
+██╗   ██╗██████╗ ████████╗██╗███╗   ███╗███████╗
+██║   ██║██╔══██╗╚══██╔══╝██║████╗ ████║██╔════╝
+██║   ██║██████╔╝   ██║   ██║██╔████╔██║█████╗
+██║   ██║██╔═══╝    ██║   ██║██║╚██╔╝██║██╔══╝
+╚██████╔╝██║        ██║   ██║██║ ╚═╝ ██║███████╗
+ ╚═════╝ ╚═╝        ╚═╝   ╚═╝╚═╝     ╚═╝╚══════╝
+```
 
-EduCloud teaches practical computer skills to students who have a smartphone but little or no access to a computer. Short lessons explain one idea at a time, and when a lesson needs hands-on practice, students open a temporary Linux computer right inside the app, complete a real task, and have their work checked.
+### Learn computers by using one. On the phone you already own.
 
-This repository holds the mobile app, built with React Native, Expo and TypeScript, and a local Docker Lab API for development. The app runs on iOS, Android and the web. Without the Lab API, the virtual lab is simulated on the device. The service layer is ready to switch to an AWS backend.
+Real Linux, real code, real cloud, in your pocket.
 
-## Screenshots
+</div>
 
-| Onboarding | Pick your avatar | Home | Learn |
+<p align="center">
+  <img src="docs/screenshots/home.png" width="190">
+  <img src="docs/screenshots/learn.png" width="190">
+  <img src="docs/screenshots/lab-terminal.png" width="190">
+  <img src="docs/screenshots/progress.png" width="190">
+</p>
+
+---
+
+## Contents
+
+1. [The problem](#the-problem)
+2. [Our solution](#our-solution)
+3. [Why it works, and why it scales](#why-it-works-and-why-it-scales)
+4. [See the app](#see-the-app)
+5. [How it runs on AWS](#how-it-runs-on-aws)
+6. [Tech stack](#tech-stack)
+7. [Run it yourself](#run-it-yourself)
+8. [Honest limits](#honest-limits)
+9. [Team](#team)
+
+---
+
+## The problem
+
+A lot of students have a smartphone and nothing else. No laptop, no desktop, no spare machine to break and learn from.
+
+That gap matters, because almost everything worth learning in tech needs a computer to practise on:
+
+- **You cannot learn Linux by watching Linux.** Video tutorials show someone else typing commands. The student never gets the feel of a terminal, a wrong command, or a fix.
+- **Setting up is a wall.** Installing a compiler, an editor, Docker or a Linux install is hard even with a good laptop. With no laptop it is impossible, so many people never start.
+- **Practice has no feedback.** Reading about DNS, load balancers or databases is easy to forget. Nothing tells you if you actually understood it.
+- **The cloud is out of reach.** Deploying anything real normally needs a credit card, an account and the confidence to avoid a surprise bill.
+- **Most content is not written for them.** It assumes an English-first, laptop-first learner and skips the very first steps, like what a file or a folder is.
+- **It is hard to stay motivated alone.** With no class, no streak and no one checking in, most self-learners drop off in the first week.
+
+## Our solution
+
+**Uptime** is a mobile app that turns a phone into a learning computer.
+
+A student opens a short lesson, and when it is time to practise, the app starts a **real, temporary Linux computer in the cloud**, streams it to the phone, and checks the work. No install, no laptop, no cost to the student.
+
+Everything is wrapped in a friendly loop: **Byte**, our cloud mascot, explains one idea at a time, the student practises it straight away, and the app celebrates progress with XP, streaks, badges and a heatmap.
+
+| What the student wants | What Uptime gives them |
+| --- | --- |
+| Learn from zero | Short conversational lessons, in English and Tamil |
+| Practise Linux | A private Linux desktop and terminal in the cloud, with auto task checking |
+| Learn to code | A phone code editor and a judge that runs hidden tests (DSA Quest) |
+| Build a website | A Web Lab that previews live and publishes to a shareable link and QR code |
+| Learn real ops skills | Key Hunt (a Linux wargame), RCA Arena (find the root cause of an outage) |
+| Understand system design | A lab that deploys the student's design and load-tests it for real |
+| Keep going | Daily quests, streaks, coins, badges, ranks and a learning heatmap |
+
+## Why it works, and why it scales
+
+**It is hands-on, not a video.** Every module ends with the student doing the thing, on a real system, with the result checked by code.
+
+**It is real, not simulated.** The Linux machine is a real container. The System Design Lab really deploys Postgres, Redis, Nginx and app servers, hits them with k6 and reports the measured p95 latency and cost. Students see actual consequences of their choices.
+
+**It fits the device students have.** Touch friendly terminal with command chips, a coding keys bar, big tap targets, light on data.
+
+**It is built to scale cheaply, and safely.**
+
+- The backend is **serverless**. API Gateway, Lambda and DynamoDB bill per request, so ten students and ten thousand students use the same design, and an idle app costs almost nothing.
+- Student progress sits in **DynamoDB on demand capacity**, one item per user. There is nothing to size or patch.
+- The web app is served by **S3 and CloudFront**, so it is fast everywhere and does not need servers.
+- **Costly resources are capped by design.** Lab containers are limited by session count, a 30 minute ceiling and a 10 minute idle timeout. The System Design test bench is one EC2 machine that only runs while someone is using it.
+- **Student code is isolated.** Programs run in a Lambda inside a VPC with no internet route and a role that can only write logs. Published student sites live on their own CloudFront domain, so a student page can never read the app's data.
+- **Sign-in is handled by Amazon Cognito** with Google, and every API call is checked with a JWT authorizer. We store no passwords.
+- Everything is described in **one CloudFormation (SAM) template**, so the whole stack can be rebuilt in a new account with one script.
+
+## See the app
+
+### Learn
+
+Courses and practice paths sit side by side in Learn, so DSA Quest, Key Hunt, RCA Arena and the System Design Lab feel like part of the same journey. Lessons are conversations: the student asks, Byte answers.
+
+| Home | Learn | Practice paths | Course |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/onboarding.png" width="200"> | <img src="docs/screenshots/avatar.png" width="200"> | <img src="docs/screenshots/home.png" width="200"> | <img src="docs/screenshots/learn.png" width="200"> |
+| <img src="docs/screenshots/home.png" width="180"> | <img src="docs/screenshots/learn.png" width="180"> | <img src="docs/screenshots/learn-paths.png" width="180"> | <img src="docs/screenshots/course.png" width="180"> |
 
-| Course | Chapter badges | Lesson | Quiz |
+| Lesson with Byte | Quiz | Progress | Learning heatmap |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/course.png" width="200"> | <img src="docs/screenshots/course-badges.png" width="200"> | <img src="docs/screenshots/lesson.png" width="200"> | <img src="docs/screenshots/quiz.png" width="200"> |
+| <img src="docs/screenshots/lesson.png" width="180"> | <img src="docs/screenshots/quiz.png" width="180"> | <img src="docs/screenshots/progress.png" width="180"> | <img src="docs/screenshots/heatmap.png" width="180"> |
 
-| Progress | Learning heatmap | Profile | Achievements |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/progress.png" width="200"> | <img src="docs/screenshots/heatmap.png" width="200"> | <img src="docs/screenshots/profile.png" width="200"> | <img src="docs/screenshots/achievements.png" width="200"> |
+### The virtual Linux lab
 
-### Learn with Nila
-
-Every lesson is a conversation. The student's own avatar asks the question, and **Nila**, EduCloud's learning companion, answers. Her line types out while her mouth moves; she blinks, bobs and changes expression. She also reacts to quiz answers. Diagrams, steps and tips follow her answer.
-
-| Student asks, Nila answers | Mid-sentence | Quiz reactions |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/lesson.png" width="200"> | <img src="docs/screenshots/lesson-typing.png" width="200"> | <img src="docs/screenshots/quiz-nila.png" width="200"> |
-
-### Daily quests and the coin shop
-
-Three quests a day pay out coins, with a bonus chest for clearing all of them. Coins buy streak freezes, Double XP boosts and a gold avatar frame.
-
-| Daily quests | Coin shop |
-| :---: | :---: |
-| <img src="docs/screenshots/quests.png" width="200"> | <img src="docs/screenshots/shop.png" width="200"> |
-
-### Build your own avatar
-
-Students design a face that appears on their profile and across the app. Pick one of three art styles (Pop, Sketch or Doodle), then change every part one at a time: hair, eyes, brows, mouth, nose, ears, shirt, glasses, earrings and beard. Each part shows a live preview grid. You can also recolour skin, hair, glasses and clothing, pick a background, shuffle for a random look, or reset.
-
-| Styles and parts | Every part, previewed | Colours | Background |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/avatar-builder.png" width="200"> | <img src="docs/screenshots/avatar-sketch.png" width="200"> | <img src="docs/screenshots/avatar-colours.png" width="200"> | <img src="docs/screenshots/avatar-background.png" width="200"> |
-
-### The virtual lab
+Each student gets a private Linux computer for a short session. They can use the terminal, browse files, or open a full desktop, then have the task checked automatically.
 
 | Lab intro | Launching | Files | Terminal |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/lab.png" width="200"> | <img src="docs/screenshots/lab-launching.png" width="200"> | <img src="docs/screenshots/lab-files.png" width="200"> | <img src="docs/screenshots/lab-terminal.png" width="200"> |
+| <img src="docs/screenshots/lab.png" width="180"> | <img src="docs/screenshots/lab-launching.png" width="180"> | <img src="docs/screenshots/lab-files.png" width="180"> | <img src="docs/screenshots/lab-terminal.png" width="180"> |
 
-| Task check | Rewards | Badge reveal |
+| Task check | Rewards | Real Linux desktop |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/lab-verify.png" width="200"> | <img src="docs/screenshots/complete.png" width="200"> | <img src="docs/screenshots/badge-reveal.png" width="200"> |
+| <img src="docs/screenshots/lab-verify.png" width="180"> | <img src="docs/screenshots/complete.png" width="180"> | <img src="docs/screenshots/desktop-real.png" width="180"> |
 
-With the Lab API running, each student gets a real Linux desktop in a private container, controlled by touch.
+### Code and build
 
-| Real Linux desktop |
-| :---: |
-| <img src="docs/screenshots/desktop-real.png" width="200"> |
+| Code IDE | Program output | Web Lab editor | Live preview | Published site |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/ide-code.png" width="150"> | <img src="docs/screenshots/ide-output.png" width="150"> | <img src="docs/screenshots/web-editor.png" width="150"> | <img src="docs/screenshots/web-preview.png" width="150"> | <img src="docs/screenshots/web-live.png" width="150"> |
 
 ### DSA Quest
 
-A daily path from Big-O to interview problems. Short drills build up to real coding problems, which are run against public and hidden tests.
+A path from Big-O to interview problems. Short drills lead into real problems that run against public and hidden tests.
 
-| Learning path | Trace the code | Parsons puzzle | Problem |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/dsa-path.png" width="200"> | <img src="docs/screenshots/dsa-lesson.png" width="200"> | <img src="docs/screenshots/dsa-parsons.png" width="200"> | <img src="docs/screenshots/dsa-problem.png" width="200"> |
-
-| Visualise an example | Write the solution | Accepted, with rewards |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/dsa-visualise.png" width="200"> | <img src="docs/screenshots/dsa-code.png" width="200"> | <img src="docs/screenshots/dsa-accepted.png" width="200"> |
-
-### Code IDE and Web Lab
-
-Students write and run code on a phone, then build a web page and share it with a link and QR code.
-
-| IDE | Program output | Web Lab editor | Live preview | Published site |
+| Path | Problem | Visualise | Write the solution | Accepted |
 | :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/ide-code.png" width="160"> | <img src="docs/screenshots/ide-output.png" width="160"> | <img src="docs/screenshots/web-editor.png" width="160"> | <img src="docs/screenshots/web-preview.png" width="160"> | <img src="docs/screenshots/web-live.png" width="160"> |
+| <img src="docs/screenshots/dsa-path.png" width="150"> | <img src="docs/screenshots/dsa-problem.png" width="150"> | <img src="docs/screenshots/dsa-visualise.png" width="150"> | <img src="docs/screenshots/dsa-code.png" width="150"> | <img src="docs/screenshots/dsa-accepted.png" width="150"> |
 
-### Kurinji Key Hunt
+### Kurinji Key Hunt, RCA Arena and the System Design Lab
 
-A Linux wargame where each room is unlocked with real commands.
+| Key Hunt rooms | Key Hunt terminal | RCA Arena | Investigate clues | Design scenarios |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/hunt-trail.png" width="150"> | <img src="docs/screenshots/hunt-terminal.png" width="150"> | <img src="docs/screenshots/rca-brief.png" width="150"> | <img src="docs/screenshots/rca-investigate.png" width="150"> | <img src="docs/screenshots/design-scenarios.png" width="150"> |
 
-| The rooms | Real terminal | Room unlocked |
+| Design builder | Measured report |
+| :---: | :---: |
+| <img src="docs/screenshots/design-builder.png" width="180"> | <img src="docs/screenshots/design-report.png" width="180"> |
+
+### Stay motivated
+
+| Achievements | Coin shop | Profile |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/hunt-trail.png" width="200"> | <img src="docs/screenshots/hunt-terminal.png" width="200"> | <img src="docs/screenshots/hunt-cleared.png" width="200"> |
+| <img src="docs/screenshots/achievements.png" width="180"> | <img src="docs/screenshots/shop.png" width="180"> | <img src="docs/screenshots/profile.png" width="180"> |
 
-### Competitive RCA
+## How it runs on AWS
 
-Timed incident rounds where students gather evidence, name the root cause and compare their score with simulated players.
+The whole backend is one CloudFormation stack (`educloud-backend`, region `ap-south-1`), defined in [`backend/template.yaml`](backend/template.yaml) and deployed with [`backend/deploy.sh`](backend/deploy.sh).
 
-| Round brief | Investigate | Round report |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/rca-brief.png" width="200"> | <img src="docs/screenshots/rca-investigate.png" width="200"> | <img src="docs/screenshots/rca-result.png" width="200"> |
+### The big picture
 
-### System Design Lab
+```mermaid
+flowchart TB
+    student(["Student<br/>phone or browser"])
 
-Students choose a design, deploy it to practice containers and load-test it with k6.
+    subgraph edge["Edge"]
+        cf["CloudFront"]
+        webS3[("S3<br/>web app")]
+    end
 
-| Scenarios | Design builder | Measured report |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/design-scenarios.png" width="200"> | <img src="docs/screenshots/design-builder.png" width="200"> | <img src="docs/screenshots/design-report.png" width="200"> |
+    subgraph auth["Sign-in"]
+        cognito["Amazon Cognito<br/>User Pool"]
+        google["Google"]
+    end
 
-## The student journey
+    subgraph api["API"]
+        apigw["API Gateway<br/>HTTP API + JWT authorizer"]
+    end
 
-Open EduCloud → pick a learning path → start a lesson → read the steps → launch a virtual computer → complete the task → check the work → earn XP → see progress update.
+    subgraph fn["Lambda functions"]
+        stateFn["State"]
+        labFn["Lab"]
+        codeFn["Code and judge"]
+        sitesFn["Sites"]
+        designFn["Design"]
+    end
 
-The core journey works on local data, with no backend.
+    subgraph data["Data"]
+        ddb[("DynamoDB<br/>progress per user")]
+        sitesS3[("S3<br/>published sites")]
+    end
 
-## Features
+    subgraph compute["Compute"]
+        alb["Application<br/>Load Balancer"]
+        gateway["Gateway<br/>ECS Fargate"]
+        labTask["Lab computer<br/>ECS Fargate, one per student"]
+        runner["Sandboxed runner<br/>Lambda, no internet"]
+        bench["Design test bench<br/>EC2 + Docker + k6"]
+    end
 
-- **Onboarding**: three intro slides, English or Tamil, and a choice of avatar.
-- **Avatar builder**: three art styles and ten customisable parts, each with a live preview grid, plus skin, hair and clothing colours, backgrounds, shuffle and reset. The avatar earns the Main Character achievement.
-- **Home dashboard**: streak, XP and level, a continue-learning card, quick actions, a daily challenge, picks for you and recent activity.
-- **Learn**: search, category filters and course cards with progress.
-- **Courses and lessons**: modules with completed, current and locked lessons. Lessons are conversations: the student asks, and Nila, an animated companion, answers, followed by illustrations, steps, tips and commands.
-- **Quizzes**: multiple choice with instant feedback, explanations, Nila's reactions and a final score.
-- **Daily quests and shop**: three daily goals with coin rewards and a quest chest. Coins buy streak freezes, Double XP and a gold avatar frame.
-- **DSA Quest**: a gamified path from Big-O to interview problems. Units 1 to 3 are complete, with 12 lessons and 18 problems. Units 4 to 12 are visible but locked. Lessons mix concept cards, code tracing, drag puzzles, bug fixing and complexity questions. Problems have Run and Submit, hidden tests, three levels of hints, example animations and editorials.
-- **Code IDE**: a mobile code editor for Python, C, C++, Java and JavaScript, with input, output, saved files, snippets and a coding keys bar.
-- **Web Lab**: build a page with HTML, CSS and JavaScript, see a sandboxed live preview, follow four guided steps, and publish it with a link and QR code.
-- **Virtual lab**: a launch sequence with error and retry, a file manager, a terminal and automatic task checking. With the Lab API, each student gets a private Linux container with a real XFCE desktop.
-- **Kurinji Key Hunt**: a gamified Linux wargame where students unlock rooms using real commands.
-- **Competitive RCA**: timed root-cause analysis rounds with a score, rating and percentile.
-- **System Design Lab**: students choose an architecture, then Docker runs it and k6 load-tests it to measure latency, errors and estimated cost.
-- **Gamification**: XP with count-up rewards, spinning gold coins, daily streaks, levels and five ranks (Bronze, Silver, Gold, Platinum, Diamond) with crests. DSA Quest adds energy, gems, crowns and a daily problem. Every module awards a pixel-art chapter badge and every course a golden badge, revealed with light rays and confetti. Nineteen achievements to unlock, from First Step to Legend.
-- **Progress**: weekly and monthly activity charts, a GitHub-style learning heatmap of the last 12 weeks, skills and course progress.
-- **Profile and settings**: a stat card for XP, rank, badges and streak, plus a coin wallet and profile editing. Settings cover language, reminders, achievement alerts, larger text, reduced motion and a demo reset. The main app is light-theme, and coding screens are dark.
+    sitesCf["CloudFront<br/>student sites"]
 
-## What runs for real today
+    student --> cf
+    cf --> webS3
+    cf -->|"/terminal /desktop /v1/labs"| alb
+    alb --> gateway --> labTask
 
-| Area | Current behaviour |
+    student -->|"Sign in"| cognito
+    cognito <--> google
+    student -->|"API calls with token"| apigw
+
+    apigw --> stateFn --> ddb
+    apigw --> labFn --> labTask
+    apigw --> codeFn --> runner
+    apigw --> sitesFn --> sitesS3
+    apigw --> designFn --> bench
+
+    sitesS3 --> sitesCf
+    student -.->|"opens shared link"| sitesCf
+```
+
+### What each AWS service does
+
+| AWS service | Used for |
 | --- | --- |
-| DSA Quest and IDE | JavaScript and Python run on the device. Python needs internet and downloads about 6 MB when first used. C, C++ and Java show labelled sample output until Judge0 is linked. |
-| Web Lab | The editor and preview work on the device. Publishing needs the Lab API and serves sites at `http://<site>.localhost:8790`. |
-| Virtual lab and Key Hunt | Simulated on the device by default. They use real, locked-down Docker containers when the Lab API is running. |
-| System Design Lab | Needs the Lab API and Docker. |
-| Competitive RCA | Runs on the device with simulated rivals. |
-| Saved progress | DSA Quest progress and code files stay on the device. Other XP and course progress reset when the app restarts. |
+| **Amazon Cognito** | Google sign-in, issues the tokens every API call must carry |
+| **API Gateway (HTTP API)** | One front door with a JWT authorizer, so only signed-in students reach the backend |
+| **AWS Lambda** | The State, Lab, Code and judge, Sites and Design functions, plus the sandboxed code runner |
+| **Amazon DynamoDB** | Each student's progress, XP, streak, history, quests, inventory and game state, saved as one item per user |
+| **Amazon S3** | The web app, the published student sites, and the design bundle |
+| **Amazon CloudFront** | HTTPS delivery of the web app, live lab streaming, and student sites on a separate domain |
+| **Amazon ECS on Fargate** | The student's Linux computer (XFCE desktop and terminal) and the gateway that streams it |
+| **Application Load Balancer** | Routes live terminal and desktop traffic to the gateway |
+| **Amazon EC2** | The System Design test bench, started on demand and stopped when idle |
+| **Amazon ECR** | Stores the lab, gateway and runner container images |
+| **AWS Secrets Manager** | The shared token between the API and the design test bench |
+| **AWS CloudFormation (SAM)** | Describes and deploys all of the above in one stack |
 
-Known gaps:
+### How a Linux lab session works
 
-- The app has been tested in Chrome at phone size, but not yet on a physical phone.
-- A published site's QR code opens only on the PC running the Lab API, until sites are hosted on AWS or shared over a trusted Wi-Fi network.
-- DSA Quest's hidden tests ship inside the app until Judge0 is linked, so it has no ranked rewards yet.
-- Lesson and problem content is in English. The Tamil interface text still needs review by a fluent speaker.
+```mermaid
+sequenceDiagram
+    autonumber
+    actor S as Student
+    participant A as API Gateway
+    participant L as Lab Lambda
+    participant E as ECS Fargate
+    participant G as Gateway
+    S->>A: Start virtual lab (JWT)
+    A->>L: Verify token, check session limits
+    L->>E: Run a new lab task
+    E-->>L: Task is ready
+    L-->>S: Session id
+    S->>G: Open terminal or desktop through CloudFront
+    G->>E: Stream to the student's container
+    S->>A: Check my work
+    A->>L: Run the verify check in the container
+    L-->>S: Pass or fail, with XP
+    Note over E: Container is deleted at the end of the session
+```
+
+### How progress is saved
+
+```mermaid
+flowchart LR
+    play["Student learns something"] --> local["Saved on the device first<br/>works offline"]
+    local --> sync{"Signed in?"}
+    sync -->|"Yes"| put["PUT /me/state"]
+    put --> ddb[("DynamoDB<br/>USER#id, STATE")]
+    sync -->|"No"| keep["Stays on the device"]
+    login["Sign in on a new phone"] --> get["GET /me/state"]
+    get --> ddb
+    get --> merge["Merged into the app"]
+```
+
+Progress is saved on the device first, so the app works with a weak connection. When a student is signed in, the same snapshot is written to DynamoDB, and signing in on another phone brings it back.
 
 ## Tech stack
 
-- React Native with Expo (SDK 58) and Expo Router
-- TypeScript throughout
-- CodeMirror 6, bundled for offline use and hosted in a WebView on phones
-- Pyodide for Python on the device
-- react-native-svg for icons, illustrations and charts
-- Plus Jakarta Sans
-- Docker, XFCE, noVNC and k6 for the local Lab API
+| Layer | Technology |
+| --- | --- |
+| **Mobile and web app** | React Native 0.88, Expo SDK 58, Expo Router, TypeScript |
+| **UI** | react-native-svg, Reanimated, Plus Jakarta Sans, a custom design system and the Byte mascot |
+| **Code editor** | CodeMirror 6 in a WebView on phones, bundled so it works offline |
+| **On-device code running** | JavaScript natively, Python through Pyodide |
+| **Auth** | Amazon Cognito with Google sign-in (OAuth code flow) |
+| **API** | Amazon API Gateway HTTP API with a Cognito JWT authorizer |
+| **Backend compute** | AWS Lambda (Node.js 22, arm64) |
+| **Database** | Amazon DynamoDB (on demand) |
+| **Virtual Linux lab** | Docker, Debian with XFCE, noVNC, ECS on Fargate, Application Load Balancer |
+| **Safe code execution** | Isolated Lambda in a VPC with no internet route |
+| **System design bench** | EC2 with Docker, Postgres, Redis, Nginx and k6 |
+| **Hosting** | S3 and CloudFront |
+| **Infrastructure as code** | AWS CloudFormation through AWS SAM |
+| **Languages in the app** | English and Tamil |
 
-**Planned backend:** AWS Lambda, API Gateway, DynamoDB, S3, CloudFront, EC2 with Docker for the disposable Linux workspaces, and Judge0 for cloud code execution.
+## Run it yourself
 
-## Getting started
+You need Node 22. Docker Desktop is only needed for the local labs.
 
 ```bash
 npm install
 npx expo start
 ```
 
-Then press `w` for web, `i` for the iOS Simulator or `a` for Android. You can also scan the QR code with Expo Go.
+Press `w` for the web app, `i` for the iOS Simulator or `a` for Android. You can also scan the QR code with Expo Go.
 
-### Run the real labs
+With no backend configured, the app runs fully on the device and the virtual lab is simulated, so you can explore every lesson straight away.
 
-You need Docker Desktop and Node 22.
+### Use the local Lab API (Docker)
 
 ```bash
-npm run lab:build            # first time, or after changing lab-server
-cp .env.example .env.local   # first time
+npm run lab:build            # first time only
+cp .env.example .env.local   # first time only
 npm run lab                  # terminal 1
 npx expo start               # terminal 2
 ```
 
-The Lab API controls Docker, so never expose it to the internet. See [lab-server/README.md](lab-server/README.md) for limits and phone testing.
+The local Lab API controls Docker, so keep it on your own machine. See [lab-server/README.md](lab-server/README.md).
 
-### Try the DSA Quest demo
+### Deploy to AWS
 
-1. Open `http://localhost:8081/dsa`, or go to **Learn > DSA Quest**.
-2. Complete **Counting steps** and watch XP and the streak update.
-3. Under Unit 3, tap **Know this already? Take the checkpoint**.
-4. Open **Two Sum**, then use **Run** and **Submit**.
+```bash
+cd backend
+./deploy.sh              # creates or updates the CloudFormation stack
+./push-lab-image.sh      # builds and pushes the lab, gateway and runner images to ECR
+./deploy-web.sh          # builds the web app and publishes it to S3 and CloudFront
+```
 
-### Before committing
+`deploy.sh` finds the default VPC itself and asks for the Google client secret with hidden input, so the secret never lands in shell history or git.
+
+### Before you commit
 
 ```bash
 npx tsc --noEmit
 npx expo lint
 ```
 
-After changing anything in `src/editor`, rebuild the bundled editor:
-
-```bash
-npm run editor:build
-```
-
 ## Project structure
 
 ```
-assets/game/      Pixel art for badges, ranks and coins
-lab-server/       Local Docker Lab API, desktop, design lab and site hosting
-scripts/          Builds the offline code editor
+backend/          CloudFormation template, Lambda code, lab, gateway and runner images
+lab-server/       Local Docker Lab API for development
 src/
   app/            Screens and navigation (Expo Router)
     (tabs)/       Home, Learn, IDE, Progress, Profile
-    onboarding/   Intro, language, avatar
-    lab/          Virtual lab intro, launch, workspace, task check
-    dsa/          DSA Quest path, lessons, problems and checkpoints
-    web-lab/      Web Lab and My Sites
+    lab/          Virtual lab: intro, launch, workspace, task check
+    dsa/          DSA Quest
     hunt/         Kurinji Key Hunt
-    rca/          Competitive RCA
+    rca/          RCA Arena
     design/       System Design Lab
-  avatar/         Avatar styles, rendering and presets
-  components/     Shared UI and feature components
-  data/           Courses, lessons, DSA content, achievements, user
-  editor/         CodeMirror setup and generated offline bundle
-  i18n/           English and Tamil interface text
-  services/       Service contracts, mock, local and Docker implementations
-  state/          App store (progress, XP, settings, lab session)
+    web-lab/      Web Lab and My Sites
+  components/     Shared UI, plus the Byte mascot
+  data/           Courses, lessons, DSA content, achievements
+  services/       Service contracts, with mock, local and AWS implementations
+  state/          App store: progress, XP, streak, heatmap history, cloud sync
   theme/          Design tokens
-  utils/          Shared helpers, including DSA rules and the test harness
+docs/             Screenshots and planning notes
 ```
 
-## Roadmap
+## Honest limits
 
-See [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md). Highlights:
-- Move site publishing, progress and accounts to AWS.
-- Link Judge0 for C, C++, Java, server-side hidden tests and the DSA runtime graph.
-- Add DSA Quest units 4 to 12, weekly leagues and server-side scoring.
-- Nila reads her lines aloud in English and Tamil, and gives hints inside the lab.
+We would rather you hear these from us.
 
-## Connecting the backend
+- Opening the virtual lab, Key Hunt rooms and System Design Lab against AWS needs a Google sign-in. Without it, the lab is simulated on the device.
+- A brand new account starts with sample progress (a 5 day streak and 450 XP) so the app looks lived in during demos. It is demo data and easy to switch to zero.
+- C, C++ and Java run in the cloud sandbox. Python and JavaScript can also run on the device.
+- The Tamil interface text still needs review by a fluent speaker, and lesson content is in English for now.
+- Lab capacity is capped on purpose to protect cost. For a larger rollout, the limits in the template are the first thing to raise.
 
-Screens talk to the interfaces in `src/services/contracts.ts`. `src/services/index.ts` chooses the implementation, so swapping a mock or local Docker service for an AWS-backed client doesn't touch the UI. This covers courses, labs, code running, the DSA path and judge, and site publishing.
+## Team
+
+<!-- team:start -->
+```
+TEAM NAMES GO HERE
+```
+<!-- team:end -->
+
+---
+
+<div align="center">
+
+**Uptime**. Because everyone should get to touch a real computer.
+
+</div>
