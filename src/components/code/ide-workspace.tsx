@@ -5,6 +5,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, Sc
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/common/button';
+import { Byte } from '@/components/companion/byte';
 import { Icon } from '@/components/common/icon';
 import { Txt } from '@/components/common/txt';
 import { findIdeLanguage, ideLanguages, type CodeSnippetTemplate } from '@/data/code-snippets';
@@ -38,6 +39,17 @@ const starterFile = (languageId: string): CodeSnippet => {
 };
 const withStarters = (saved: CodeSnippet[]) => [...saved, ...ideLanguages.filter((l) => !saved.some((s) => s.languageId === l.id)).map((l) => starterFile(l.id))];
 
+/** Short, colourful marks for the language picker. */
+const LANGUAGE_BADGE: Record<string, { label: string; bg: string; fg: string }> = {
+  python: { label: 'Py', bg: colors.yellow, fg: colors.ink },
+  c: { label: 'C', bg: colors.lavender, fg: colors.white },
+  cpp: { label: 'C++', bg: colors.violetDeep, fg: colors.white },
+  java: { label: 'Jv', bg: colors.orange, fg: colors.ink },
+  javascript: { label: 'JS', bg: '#F0DB4F', fg: colors.ink },
+};
+const badgeFor = (id: string) => LANGUAGE_BADGE[id] ?? { label: id.slice(0, 2).toUpperCase(), bg: colors.slate, fg: colors.white };
+const cleanStem = (raw: string) => raw.trim().replace(/\.[A-Za-z0-9]+$/, '').replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 24);
+
 export function IdeWorkspace() {
   const t = useCodeT();
   const insets = useSafeAreaInsets();
@@ -54,8 +66,9 @@ export function IdeWorkspace() {
   const [running, setRunning] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [snippetsOpen, setSnippetsOpen] = useState(false);
-  const [naming, setNaming] = useState(false);
-  const [newName, setNewName] = useState('');
+  const [languagesOpen, setLanguagesOpen] = useState(false);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [draftName, setDraftName] = useState('');
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
@@ -100,6 +113,7 @@ export function IdeWorkspace() {
   };
 
   const pickLanguage = (id: string) => {
+    setLanguagesOpen(false);
     if (id === languageId) return;
     setLanguageId(id);
     const first = files?.find((f) => f.languageId === id);
@@ -127,16 +141,43 @@ export function IdeWorkspace() {
     }
   };
 
+  /** A free name in this language, like file2.py, so a new file never needs a dialog. */
+  const freeStem = (list: CodeSnippet[], languageKey: string, extension: string, base = 'file', ignoreId?: string) => {
+    const taken = new Set(list.filter((f) => f.languageId === languageKey && f.id !== ignoreId).map((f) => f.name.toLowerCase()));
+    if (!taken.has(`${base}.${extension}`.toLowerCase())) return base;
+    for (let n = 2; n < 100; n += 1) if (!taken.has(`${base}${n}.${extension}`.toLowerCase())) return `${base}${n}`;
+    return `${base}-${Date.now().toString(36)}`;
+  };
+
+  /** New files are named for you and open straight into rename, so you can type a name or just start coding. */
   const createFile = () => {
-    const stem = newName.trim().replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 24);
-    if (!stem || !files) return;
+    if (!files) return;
+    const stem = freeStem(files, languageId, language.extension);
     const file: CodeSnippet = { id: newId(), languageId, name: `${stem}.${language.extension}`, source: language.template, updatedAt: Date.now() };
     setFiles([...files, file]);
     setActiveId(file.id);
-    setNaming(false);
-    setNewName('');
+    setRenamingId(file.id);
+    setDraftName(stem);
     setPanel('code');
     setResult(null);
+  };
+
+  const startRename = (file: CodeSnippet) => {
+    setRenamingId(file.id);
+    setDraftName(file.name.replace(/\.[^.]+$/, ''));
+  };
+
+  const commitRename = () => {
+    const id = renamingId;
+    setRenamingId(null);
+    if (!id || !files) return;
+    const file = files.find((f) => f.id === id);
+    if (!file) return;
+    const wanted = cleanStem(draftName);
+    if (!wanted) return;
+    const stem = freeStem(files, file.languageId, findIdeLanguage(file.languageId).extension, wanted, id);
+    const name = `${stem}.${findIdeLanguage(file.languageId).extension}`;
+    if (name !== file.name) setFiles(files.map((f) => (f.id === id ? { ...f, name, updatedAt: Date.now() } : f)));
   };
 
   const deleteFile = () => {
@@ -163,49 +204,80 @@ export function IdeWorkspace() {
   return (
     <KeyboardAvoidingView style={[styles.root, { paddingTop: insets.top + 4, paddingBottom: bottom }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <StatusBar style="light" />
-      {!keyboard && (
-        <View style={styles.header}>
-          <View style={{ flex: 1 }}>
-            <Txt variant="h2" color={colors.white}>{t('ideTitle')}</Txt>
-            <Txt variant="small" color={colors.subtle}>{t('ideSubtitle')}</Txt>
+      <View style={styles.toolbar}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('language')}: ${language.name}`}
+          accessibilityHint={t('chooseLanguage')}
+          onPress={() => setLanguagesOpen(true)}
+          style={({ pressed }) => [styles.langPill, pressed && { opacity: 0.85 }]}>
+          <View style={[styles.badge, { backgroundColor: badgeFor(languageId).bg }]}>
+            <Txt variant="label" color={badgeFor(languageId).fg} style={styles.badgeText}>{badgeFor(languageId).label}</Txt>
           </View>
-          <View style={styles.mode}>
-            <View style={[styles.modeDot, { backgroundColor: practice ? colors.orange : '#7DD3A3' }]} />
-            <Txt variant="small" color={colors.white} style={styles.modeText}>{t(practice ? 'practiceMode' : 'cloudMode')}</Txt>
-          </View>
+          <Txt variant="label" color={colors.white}>{language.name}</Txt>
+          <Icon name="chevronDown" size={16} color={colors.subtle} strokeWidth={2.2} />
+        </Pressable>
+        <View style={styles.mode} accessible accessibilityLabel={t(practice ? 'practiceMode' : 'cloudMode')}>
+          <View style={[styles.modeDot, { backgroundColor: practice ? colors.orange : '#7DD3A3' }]} />
+          <Txt variant="small" color={colors.subtle} style={styles.modeText}>{t(practice ? 'modeOffline' : 'modeOnline')}</Txt>
         </View>
-      )}
+        <View style={{ flex: 1 }} />
+        <Button label={running ? t('running') : t('run')} icon="play" variant="accent" size="md" loading={running} onPress={() => void run()} style={styles.run} />
+      </View>
 
       {!keyboard && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.strip} contentContainerStyle={styles.stripContent} accessibilityLabel={t('language')}>
-          {ideLanguages.map((l) => (
-            <Pressable key={l.id} accessibilityRole="button" accessibilityState={{ selected: l.id === languageId }} onPress={() => pickLanguage(l.id)} style={[styles.chip, l.id === languageId && styles.chipOn]}>
-              <Txt variant="label" color={l.id === languageId ? colors.ink : colors.white}>{l.name}</Txt>
-            </Pressable>
-          ))}
-        </ScrollView>
-      )}
-
-      {!keyboard && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.strip} contentContainerStyle={styles.stripContent}>
-          {languageFiles.map((f) => (
-            <Pressable key={f.id} accessibilityRole="button" accessibilityState={{ selected: f.id === active?.id }} onPress={() => { setActiveId(f.id); setResult(null); }} style={[styles.file, f.id === active?.id && styles.fileOn]}>
-              <Icon name="file" size={13} color={f.id === active?.id ? colors.white : colors.subtle} />
-              <Txt variant="small" color={f.id === active?.id ? colors.white : colors.subtle}>{f.name}</Txt>
-            </Pressable>
-          ))}
-          <Pressable accessibilityRole="button" accessibilityLabel={t('newFile')} onPress={() => setNaming(true)} style={styles.fileIcon}>
-            <Icon name="plus" size={16} color={colors.white} />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.strip} contentContainerStyle={styles.stripContent} keyboardShouldPersistTaps="handled">
+          {languageFiles.map((f) => {
+            const on = f.id === active?.id;
+            const renaming = renamingId === f.id;
+            return (
+              <View key={f.id} style={[styles.file, on && styles.fileOn]}>
+                {renaming ? (
+                  <View style={styles.renameRow}>
+                    <TextInput
+                      autoFocus
+                      selectTextOnFocus
+                      value={draftName}
+                      onChangeText={setDraftName}
+                      onSubmitEditing={commitRename}
+                      onBlur={commitRename}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      spellCheck={false}
+                      maxLength={24}
+                      returnKeyType="done"
+                      accessibilityLabel={t('fileName')}
+                      style={styles.renameInput}
+                    />
+                    <Txt variant="small" color={colors.subtle}>{`.${findIdeLanguage(f.languageId).extension}`}</Txt>
+                  </View>
+                ) : (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: on }}
+                    accessibilityHint={on ? t('renameFile') : undefined}
+                    onPress={() => (on ? startRename(f) : (setActiveId(f.id), setResult(null)))}
+                    style={styles.fileMain}>
+                    <Icon name="file" size={13} color={on ? colors.white : colors.subtle} />
+                    <Txt variant="small" color={on ? colors.white : colors.subtle} style={{ fontFamily: fonts.semibold }}>{f.name}</Txt>
+                    {on && <Icon name="edit" size={12} color={colors.subtle} strokeWidth={2.2} />}
+                  </Pressable>
+                )}
+                {on && !renaming && (
+                  <Pressable accessibilityRole="button" accessibilityLabel={t('delete')} hitSlop={8} onPress={() => setDeleting(true)} style={styles.fileClose}>
+                    <Icon name="close" size={13} color={colors.subtle} strokeWidth={2.4} />
+                  </Pressable>
+                )}
+              </View>
+            );
+          })}
+          <Pressable accessibilityRole="button" accessibilityLabel={t('newFile')} onPress={createFile} style={styles.newFile}>
+            <Icon name="plus" size={16} color={colors.white} strokeWidth={2.4} />
           </Pressable>
-          {active && (
-            <Pressable accessibilityRole="button" accessibilityLabel={t('delete')} onPress={() => setDeleting(true)} style={styles.fileIcon}>
-              <Icon name="close" size={15} color={colors.subtle} />
-            </Pressable>
-          )}
         </ScrollView>
       )}
 
-      <View style={styles.actions}>
+      <View style={styles.segmentsRow}>
         <View style={styles.segments} accessibilityRole="tablist">
           {(['code', 'input', 'output'] as const).map((p) => (
             <Pressable key={p} accessibilityRole="tab" accessibilityState={{ selected: panel === p }} onPress={() => setPanel(p)} style={[styles.segment, panel === p && styles.segmentOn]}>
@@ -213,7 +285,6 @@ export function IdeWorkspace() {
             </Pressable>
           ))}
         </View>
-        <Button label={running ? t('running') : t('run')} icon="play" variant="accent" size="md" loading={running} onPress={() => void run()} style={styles.run} />
       </View>
 
       <View style={styles.stage}>
@@ -243,15 +314,32 @@ export function IdeWorkspace() {
         )}
         {panel === 'output' && (
           <ScrollView style={styles.pane} contentContainerStyle={styles.output}>
-            {running && <ActivityIndicator color={colors.orange} />}
-            {preparing && <Txt variant="small" color={colors.subtle} align="center">{t('preparingPython').replace('{mb}', String(PYTHON_DOWNLOAD_MB))}</Txt>}
-            {!running && !result && <Txt variant="small" color={colors.subtle}>{t('outputEmpty')}</Txt>}
+            {running && (
+              <View style={styles.buddy}>
+                <Byte size={112} pose="point" mood="thinking" talking />
+                <Txt variant="label" color={colors.white}>{preparing ? t('preparingPython').replace('{mb}', String(PYTHON_DOWNLOAD_MB)) : t('runThinking')}</Txt>
+                <ActivityIndicator color={colors.orange} />
+              </View>
+            )}
+            {!running && !result && (
+              <View style={styles.buddy}>
+                <Byte size={128} pose="wave" mood="happy" />
+                <Txt variant="body" color={colors.subtle} align="center" style={{ maxWidth: 260 }}>{t('runHint')}</Txt>
+              </View>
+            )}
             {!running && result && status && (
               <>
-                <View style={styles.resultHead}>
-                  <Txt variant="label" color={result.simulated ? colors.subtle : status.color} style={{ flex: 1 }}>{result.simulated ? t('practiceMode') : t(status.key)}</Txt>
-                  {result.timeMs !== undefined && <Txt variant="small" color={colors.subtle}>{`${t('time')}: ${result.timeMs} ms`}</Txt>}
-                  {result.memoryKb !== undefined && <Txt variant="small" color={colors.subtle}>{`${t('memory')}: ${result.memoryKb} KB`}</Txt>}
+                <View style={[styles.verdict, { borderColor: result.status === 'accepted' ? '#7DD3A3' : colors.slate }]}>
+                  <Byte size={68} pose={result.status === 'accepted' ? 'cheer' : 'idle'} mood={result.status === 'accepted' ? 'excited' : 'surprised'} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Txt variant="label" color={result.simulated ? colors.subtle : status.color}>{result.simulated ? t('practiceMode') : t(status.key)}</Txt>
+                    <Txt variant="small" color={colors.subtle}>{result.status === 'accepted' ? t('runWorked') : t('runOops')}</Txt>
+                    {(result.timeMs !== undefined || result.memoryKb !== undefined) && (
+                      <Txt variant="small" color={colors.subtle}>
+                        {[result.timeMs !== undefined ? `${t('time')}: ${result.timeMs} ms` : '', result.memoryKb !== undefined ? `${t('memory')}: ${result.memoryKb} KB` : ''].filter(Boolean).join('  ·  ')}
+                      </Txt>
+                    )}
+                  </View>
                 </View>
                 {result.simulated && (
                   <View style={styles.sample}>
@@ -269,15 +357,29 @@ export function IdeWorkspace() {
       </View>
 
       <SnippetSheet visible={snippetsOpen} snippets={language.snippets} onPick={insertSnippet} onClose={() => setSnippetsOpen(false)} />
-      <Modal visible={naming} transparent animationType="fade" onRequestClose={() => setNaming(false)}>
-        <View style={styles.dialogWrap}>
-          <View style={styles.dialog}>
-            <Txt variant="h2">{t('newFile')}</Txt>
-            <TextInput autoFocus value={newName} onChangeText={setNewName} onSubmitEditing={createFile} placeholder={t('fileName')} placeholderTextColor={colors.subtle} autoCapitalize="none" autoCorrect={false} spellCheck={false} maxLength={24} accessibilityLabel={t('fileName')} style={styles.nameInput} />
-            <Button label={t('create')} disabled={!newName.trim()} onPress={createFile} />
-            <Button label={t('cancel')} variant="secondary" onPress={() => setNaming(false)} />
-          </View>
-        </View>
+      <Modal visible={languagesOpen} transparent animationType="fade" onRequestClose={() => setLanguagesOpen(false)}>
+        <Pressable style={styles.sheetWrap} onPress={() => setLanguagesOpen(false)} accessibilityLabel={t('close')}>
+          <Pressable style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, space.lg) }]} onPress={() => {}}>
+            <View style={styles.grabber} />
+            <Txt variant="h3" color={colors.white} style={{ marginBottom: space.sm }}>{t('chooseLanguage')}</Txt>
+            {ideLanguages.map((l) => {
+              const b = badgeFor(l.id);
+              const selected = l.id === languageId;
+              return (
+                <Pressable key={l.id} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => pickLanguage(l.id)} style={({ pressed }) => [styles.langRow, selected && styles.langRowOn, pressed && { opacity: 0.85 }]}>
+                  <View style={[styles.badge, styles.badgeLg, { backgroundColor: b.bg }]}>
+                    <Txt variant="label" color={b.fg} style={styles.badgeText}>{b.label}</Txt>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Txt variant="bodyStrong" color={colors.white}>{l.name}</Txt>
+                    <Txt variant="small" color={colors.subtle}>{`.${l.extension}`}</Txt>
+                  </View>
+                  {selected && <Icon name="check" size={20} color={colors.orange} strokeWidth={2.6} />}
+                </Pressable>
+              );
+            })}
+          </Pressable>
+        </Pressable>
       </Modal>
       <Modal visible={deleting} transparent animationType="fade" onRequestClose={() => setDeleting(false)}>
         <View style={styles.dialogWrap}>
@@ -296,30 +398,41 @@ export function IdeWorkspace() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.night },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.gutter, paddingBottom: space.sm },
-  mode: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, height: 30, borderRadius: 15, backgroundColor: colors.graphite },
+  toolbar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingBottom: 8 },
+  langPill: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingLeft: 6, paddingRight: 12, borderRadius: 22, backgroundColor: colors.graphite },
+  badge: { minWidth: 32, height: 32, paddingHorizontal: 6, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  badgeLg: { width: 44, height: 44, borderRadius: 14 },
+  badgeText: { fontSize: 12.5 },
+  mode: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 30, paddingHorizontal: 10, borderRadius: 15, backgroundColor: colors.charcoal },
   modeDot: { width: 7, height: 7, borderRadius: 4 },
   modeText: { fontSize: 11.5 },
-  strip: { flexGrow: 0, marginBottom: 6 },
-  stripContent: { alignItems: 'center', gap: 5, paddingHorizontal: 10 },
-  chip: { height: 36, paddingHorizontal: 13, borderRadius: 18, justifyContent: 'center', backgroundColor: colors.graphite },
-  chipOn: { backgroundColor: colors.orange },
-  file: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 34, paddingHorizontal: 10, borderRadius: 10 },
+  run: { height: 44, paddingHorizontal: 18 },
+  strip: { flexGrow: 0, marginBottom: 8 },
+  stripContent: { alignItems: 'center', gap: 6, paddingHorizontal: 10 },
+  file: { flexDirection: 'row', alignItems: 'center', height: 38, paddingLeft: 11, paddingRight: 6, borderRadius: 12, backgroundColor: colors.charcoal },
   fileOn: { backgroundColor: colors.slate },
-  fileIcon: { width: 36, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.graphite },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingBottom: 6 },
-  segments: { flex: 1, flexDirection: 'row', height: 42, padding: 3, borderRadius: 14, backgroundColor: colors.graphite },
+  fileMain: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingRight: 6 },
+  fileClose: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  renameRow: { flexDirection: 'row', alignItems: 'center', height: 38, paddingRight: 6 },
+  renameInput: { minWidth: 70, maxWidth: 140, height: 30, paddingHorizontal: 8, borderRadius: 8, backgroundColor: colors.night, color: colors.white, fontFamily: fonts.semibold, fontSize: 13 },
+  newFile: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.graphite },
+  segmentsRow: { paddingHorizontal: 10, paddingBottom: 8 },
+  segments: { flexDirection: 'row', height: 42, padding: 3, borderRadius: 14, backgroundColor: colors.graphite },
   segment: { flex: 1, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
   segmentOn: { backgroundColor: colors.white },
-  run: { height: 42, paddingHorizontal: 16 },
   stage: { flex: 1, minHeight: 0, marginHorizontal: 10, borderRadius: radii.md, overflow: 'hidden', backgroundColor: colors.ink },
   pane: { flex: 1, minHeight: 0, backgroundColor: colors.ink },
   behind: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: 0, zIndex: -1, pointerEvents: 'none' },
   stdin: { flex: 1, padding: space.lg, fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'Menlo, Consolas, monospace' }), fontSize: 14, lineHeight: 22, color: colors.surface, textAlignVertical: 'top' },
-  output: { gap: space.sm, padding: space.lg },
-  resultHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  output: { gap: space.md, padding: space.lg, flexGrow: 1 },
+  buddy: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm, paddingVertical: space.xl },
+  verdict: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: 10, borderRadius: radii.lg, borderWidth: 1.5, backgroundColor: colors.charcoal },
+  sheetWrap: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(13,13,15,0.6)' },
+  sheet: { gap: 8, paddingHorizontal: space.lg, paddingTop: 10, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: colors.charcoal },
+  grabber: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.slate, marginBottom: 10 },
+  langRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 18, backgroundColor: colors.graphite },
+  langRowOn: { backgroundColor: colors.slate },
   sample: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: radii.sm, backgroundColor: colors.yellowSoft },
   dialogWrap: { flex: 1, justifyContent: 'center', padding: space.xl, backgroundColor: 'rgba(13,13,15,0.6)' },
   dialog: { gap: space.md, padding: space.xl, borderRadius: radii.xl, backgroundColor: colors.white },
-  nameInput: { height: 50, paddingHorizontal: 14, borderWidth: 1.5, borderColor: colors.hairline, borderRadius: radii.md, fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
 });
