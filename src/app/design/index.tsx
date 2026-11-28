@@ -6,7 +6,7 @@ import { ScreenHeader } from '@/components/common/header';
 import { Icon } from '@/components/common/icon';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
-import { Nila } from '@/components/companion/nila';
+import { Byte } from '@/components/companion/byte';
 import { useResource } from '@/hooks/use-resource';
 import { designLabService } from '@/services';
 import { useAppStore } from '@/state/app-store';
@@ -30,7 +30,7 @@ export default function DesignLabScreen() {
       <ScreenHeader fallback="/home" title="System Design Lab" right={<View style={{ width: 46 }} />} />
       <View style={styles.page}>
         <View style={styles.hero}>
-          <Nila size={92} mood="wow" />
+          <Byte size={104} pose="point" mood="surprised" />
           <View style={{ flex: 1, gap: 4 }}>
             <Txt variant="h2" color={colors.white}>
               Do not guess. Measure.

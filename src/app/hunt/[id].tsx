@@ -9,7 +9,7 @@ import { goBack, ScreenHeader } from '@/components/common/header';
 import { Icon } from '@/components/common/icon';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
-import { Nila } from '@/components/companion/nila';
+import { Byte } from '@/components/companion/byte';
 import { Coin, StatIcon } from '@/components/game/game-icon';
 import { HuntTerminal } from '@/components/hunt/hunt-terminal';
 import { useResource } from '@/hooks/use-resource';
@@ -185,7 +185,7 @@ function HuntRoom({ level, next }: { level: HuntLevel; next: HuntLevel | null })
         }>
         <View style={styles.page}>
           <View style={styles.clearedHero}>
-            <Nila size={120} mood="cheer" />
+            <Byte size={128} pose="cheer" mood="excited" />
             <Txt variant="kicker" color={colors.orangeSoft}>
               {text.room} {level.number}
             </Txt>
@@ -273,7 +273,7 @@ function HuntRoom({ level, next }: { level: HuntLevel; next: HuntLevel | null })
             <Pressable style={StyleSheet.absoluteFill} onPress={() => setHintsOpen(false)} accessibilityLabel={text.close} />
             <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, space.lg) + space.sm }]}>
               <View style={styles.sheetHead}>
-                <Nila size={64} mood="thinking" bob={false} />
+                <Byte size={72} pose="idle" mood="thinking" />
                 <Txt variant="h2" style={{ flex: 1 }}>
                   {copy[hintLang].hints}
                 </Txt>
@@ -328,7 +328,7 @@ function HuntRoom({ level, next }: { level: HuntLevel; next: HuntLevel | null })
       <ScreenHeader fallback="/hunt" title={`${text.room} ${level.number}`} right={<View style={{ width: 46 }} />} />
       <View style={styles.page}>
         <View style={styles.brief}>
-          <Nila size={96} mood="happy" />
+          <Byte size={104} pose="wave" mood="happy" />
           <Txt variant="h1" color={colors.white} align="center" style={{ fontSize: 24, lineHeight: 31 }}>
             {level.room[lang]}
           </Txt>

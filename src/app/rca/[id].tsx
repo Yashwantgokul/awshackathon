@@ -9,7 +9,7 @@ import { Icon } from '@/components/common/icon';
 import { ProgressBar } from '@/components/common/progress';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
-import { Nila } from '@/components/companion/nila';
+import { Byte } from '@/components/companion/byte';
 import { ChoiceList } from '@/components/rca/choice-list';
 import { EvidenceCard } from '@/components/rca/evidence-card';
 import { RoundResult } from '@/components/rca/round-result';
@@ -156,7 +156,7 @@ function RcaRound({ incident }: { incident: RcaCase }) {
     return (
       <Screen scroll={false}>
         <View style={styles.center}>
-          <Nila size={110} mood="thinking" talking />
+          <Byte size={120} pose="point" mood="thinking" talking />
           <ActivityIndicator color={colors.orange} />
           <Txt variant="title">Checking your evidence…</Txt>
         </View>

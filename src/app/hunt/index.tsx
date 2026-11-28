@@ -7,7 +7,7 @@ import { Icon } from '@/components/common/icon';
 import { ProgressBar } from '@/components/common/progress';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
-import { Nila } from '@/components/companion/nila';
+import { Byte } from '@/components/companion/byte';
 import { useResource } from '@/hooks/use-resource';
 import { huntService } from '@/services';
 import { useAppStore } from '@/state/app-store';
@@ -46,7 +46,7 @@ export default function HuntTrailScreen() {
       <ScreenHeader fallback="/home" title={text.title} right={<View style={{ width: 46 }} />} />
       <View style={styles.page}>
         <View style={styles.hero}>
-          <Nila size={92} mood={done === total && total > 0 ? 'cheer' : 'happy'} />
+          <Byte size={104} pose={done === total && total > 0 ? 'cheer' : 'wave'} mood={done === total && total > 0 ? 'excited' : 'happy'} />
           <View style={{ flex: 1, gap: 6 }}>
             <Txt variant="small" color="#D8D7DE">
               {text.intro}

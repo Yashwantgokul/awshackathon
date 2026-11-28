@@ -4,7 +4,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/common/icon';
 import { ProgressBar } from '@/components/common/progress';
 import { Txt } from '@/components/common/txt';
-import { Nila } from '@/components/companion/nila';
+import { Byte } from '@/components/companion/byte';
 import { colors, radii, space } from '@/theme/tokens';
 import type { DesignRunState, DesignScenario, DesignStageId } from '@/types/design';
 
@@ -31,7 +31,7 @@ export function RunProgress({ run, scenario }: { run: DesignRunState | null; sce
   return (
     <View style={styles.root}>
       <View style={styles.hero}>
-        <Nila size={92} mood="thinking" talking={!queued} />
+        <Byte size={100} pose="point" mood="thinking" talking={!queued} />
         <View style={{ flex: 1, gap: 3 }}>
           <Txt variant="kicker" color={colors.orangeSoft}>
             REAL DEPLOYMENT · {seconds}s
