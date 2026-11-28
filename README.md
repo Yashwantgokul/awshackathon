@@ -361,9 +361,7 @@ We would rather you hear these from us.
 <!-- team:start -->
 <div align="center">
 
-### Team Stack Wars
-
-Yashwant Gokul &nbsp;·&nbsp; Prodhosh VS &nbsp;·&nbsp; Sri Saidhakshini &nbsp;·&nbsp; Gowreesh VT
+<img src="docs/team.png" alt="Team Stack Wars: Yashwant Gokul, Prodhosh VS, Sri Saidhakshini and Gowreesh VT" width="900">
 
 </div>
 <!-- team:end -->
