@@ -10,6 +10,7 @@ import { ProgressBar } from '@/components/common/progress';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
 import { Byte } from '@/components/companion/byte';
+import { ByteTip } from '@/components/companion/byte-tip';
 import { ChoiceList } from '@/components/rca/choice-list';
 import { EvidenceCard } from '@/components/rca/evidence-card';
 import { RoundResult } from '@/components/rca/round-result';
@@ -327,6 +328,7 @@ function RcaRound({ incident }: { incident: RcaCase }) {
                   ))}
               </View>
             </View>
+            <ByteTip tip={{ line: 'Pick the cause your proof supports, then the fix that stops it coming back. Do not guess: wrong proof costs points.', pose: 'point', mood: 'thinking' }} />
             {submitError && (
               <Txt variant="small" color={colors.red}>
                 {submitError}

@@ -8,6 +8,7 @@ import { CodeEditor } from '@/components/code/code-editor';
 import { CodingKeys, useSoftKeyboardVisible } from '@/components/code/coding-keys';
 import type { CodeEditorHandle } from '@/components/code/editor-sync';
 import { SnippetSheet } from '@/components/code/snippet-sheet';
+import { Byte } from '@/components/companion/byte';
 import { Button, CircleButton } from '@/components/common/button';
 import { goBack } from '@/components/common/header';
 import { Icon } from '@/components/common/icon';
@@ -325,7 +326,8 @@ export function ProblemWorkspace({ problem }: { problem: DsaProblem }) {
     <ScrollView style={styles.fill} contentContainerStyle={styles.pad}>
       {(busy || preparing) && (
         <View style={styles.center} accessibilityLiveRegion="polite">
-          <ActivityIndicator size="large" color={colors.orange} />
+          <Byte size={84} pose="idle" mood="thinking" talking />
+          <ActivityIndicator size="small" color={colors.orange} />
           <Txt variant="body" color={colors.surface} align="center">
             {preparing ? t('preparingPython', { mb: PYTHON_DOWNLOAD_MB }) : busy === 'submit' ? t('submitting') : t('running')}
           </Txt>
@@ -340,7 +342,10 @@ export function ProblemWorkspace({ problem }: { problem: DsaProblem }) {
       {!busy && !runnerError && !tests && !verdict && <Txt variant="body" color={colors.subtle} align="center" style={styles.empty}>{t('runToSee')}</Txt>}
       {!busy && verdict && look && (
         <View style={styles.card} accessibilityLiveRegion="assertive">
-          <Txt variant="h1" color={look.color}>{t(look.key)}</Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Byte size={76} pose={verdict.status === 'accepted' ? 'cheer' : 'point'} mood={verdict.status === 'accepted' ? 'excited' : 'surprised'} />
+            <Txt variant="h1" color={look.color} style={{ flex: 1 }}>{t(look.key)}</Txt>
+          </View>
           <Txt variant="bodyStrong" color={colors.surface}>{t('passedCount', { passed: verdict.passed, total: verdict.total })}</Txt>
           {verdict.firstFailure && <Txt variant="small" color={colors.subtle}>{verdict.firstFailure.scope === 'hidden' ? t('hiddenFailed') : t('publicFailed')}</Txt>}
           {!!verdict.message && <Txt variant="mono" color={colors.alert} selectable>{verdict.message}</Txt>}

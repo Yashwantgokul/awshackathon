@@ -2,10 +2,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, StyleSheet, View } from 'react-native';
 
-import { Logo } from '@/components/common/brand';
 import { Button } from '@/components/common/button';
 import { goBack, ScreenHeader } from '@/components/common/header';
 import { Icon } from '@/components/common/icon';
+import { Byte } from '@/components/companion/byte';
 import { ProgressBar } from '@/components/common/progress';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
@@ -106,7 +106,7 @@ export default function LaunchingScreen() {
           </Animated.View>
           <Animated.View
             style={[styles.core, { transform: [{ scale }] }, error && { backgroundColor: '#4A2626' }]}>
-            {error ? <Icon name="wifi" size={40} color={colors.alert} /> : <Logo size={78} cloud={colors.lavender} screen={colors.night} />}
+            <Byte size={96} pose={error ? 'idle' : 'walk'} mood={error ? 'surprised' : 'happy'} />
           </Animated.View>
         </View>
 
