@@ -145,63 +145,66 @@ The whole backend is one CloudFormation stack (`educloud-backend`, region `ap-so
 ### The big picture
 
 ```mermaid
-flowchart TB
+flowchart LR
     student(["Student<br/>phone or browser"])
 
-    subgraph edge["Edge"]
+    subgraph signin["1. Sign in"]
+        direction TB
+        cognito["Amazon Cognito"]
+        google["Google"]
+        cognito --- google
+    end
+
+    subgraph web["2. App delivery"]
+        direction TB
         cf["CloudFront"]
         webS3[("S3<br/>web app")]
+        cf --> webS3
     end
 
-    subgraph auth["Sign-in"]
-        cognito["Amazon Cognito<br/>User Pool"]
-        google["Google"]
-    end
-
-    subgraph api["API"]
-        apigw["API Gateway<br/>HTTP API + JWT authorizer"]
-    end
-
-    subgraph fn["Lambda functions"]
+    subgraph backend["3. Backend"]
+        direction TB
+        apigw["API Gateway<br/>JWT authorizer"]
         stateFn["State"]
         labFn["Lab"]
         codeFn["Code and judge"]
         sitesFn["Sites"]
         designFn["Design"]
+        apigw --> stateFn
+        apigw --> labFn
+        apigw --> codeFn
+        apigw --> sitesFn
+        apigw --> designFn
     end
 
-    subgraph data["Data"]
-        ddb[("DynamoDB<br/>progress per user")]
-        sitesS3[("S3<br/>published sites")]
+    subgraph targets["4. Where the work happens"]
+        direction TB
+        ddb[("DynamoDB<br/>progress")]
+        labTask["Linux lab<br/>ECS Fargate"]
+        runner["Code runner<br/>Lambda, no internet"]
+        sitesS3[("S3<br/>student sites")]
+        bench["Design bench<br/>EC2 + k6"]
     end
 
-    subgraph compute["Compute"]
-        alb["Application<br/>Load Balancer"]
-        gateway["Gateway<br/>ECS Fargate"]
-        labTask["Lab computer<br/>ECS Fargate, one per student"]
-        runner["Sandboxed runner<br/>Lambda, no internet"]
-        bench["Design test bench<br/>EC2 + Docker + k6"]
-    end
+    gateway["Terminal and desktop<br/>gateway on Fargate"]
 
-    sitesCf["CloudFront<br/>student sites"]
+    student --> signin
+    student --> web
+    student --> apigw
+    cf -->|"live terminal, desktop"| gateway --> labTask
 
-    student --> cf
-    cf --> webS3
-    cf -->|"/terminal /desktop /v1/labs"| alb
-    alb --> gateway --> labTask
+    stateFn --> ddb
+    labFn --> labTask
+    codeFn --> runner
+    sitesFn --> sitesS3
+    designFn --> bench
 
-    student -->|"Sign in"| cognito
-    cognito <--> google
-    student -->|"API calls with token"| apigw
-
-    apigw --> stateFn --> ddb
-    apigw --> labFn --> labTask
-    apigw --> codeFn --> runner
-    apigw --> sitesFn --> sitesS3
-    apigw --> designFn --> bench
-
-    sitesS3 --> sitesCf
-    student -.->|"opens shared link"| sitesCf
+    classDef user fill:#F29B5B,stroke:#B5602B,color:#1d1d20
+    classDef aws fill:#EFEAFF,stroke:#7C79E0,color:#1d1d20
+    classDef store fill:#FFF3D6,stroke:#C9A227,color:#1d1d20
+    class student user
+    class cognito,google,cf,apigw,stateFn,labFn,codeFn,sitesFn,designFn,labTask,runner,bench,gateway aws
+    class webS3,ddb,sitesS3 store
 ```
 
 ### What each AWS service does
