@@ -70,7 +70,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "lab:build": "docker build -t educloud-lab:1 lab-server && docker build -t educloud-desktop:1 lab-server/desktop && docker build -t educloud-design-app:1 lab-server/design-app && docker pull postgres:16-alpine && docker pull redis:7-alpine && docker pull nginx:1.27-alpine && docker pull grafana/k6:1.0.0",
+    "lab:build": "docker build -t educloud-lab:1 lab-server && docker build -t educloud-desktop:1 lab-server/desktop && docker build -t educloud-design-app:2 lab-server/design-app && docker pull postgres:16-alpine && docker pull redis:7-alpine && docker pull nginx:1.27-alpine",
     "editor:build": "node scripts/build-editor.mjs",
     "lab": "node --experimental-strip-types --no-warnings --import ./lab-server/register.mjs lab-server/server.mjs"
   },

@@ -12,7 +12,7 @@ import { designLabService } from '@/services';
 import { useAppStore } from '@/state/app-store';
 import { colors, radii, space } from '@/theme/tokens';
 import type { DesignScenario } from '@/types/design';
-import { bestRun, formatMs } from '@/utils/design';
+import { bestCheck } from '@/utils/design';
 
 const difficultyLook: Record<DesignScenario['difficulty'], { bg: string; fg: string }> = {
   Starter: { bg: colors.greenSoft, fg: colors.green },
@@ -33,16 +33,16 @@ export default function DesignLabScreen() {
           <Nila size={92} mood="wow" />
           <View style={{ flex: 1, gap: 4 }}>
             <Txt variant="h2" color={colors.white}>
-              Do not guess. Measure.
+              Run it. Break it. Fix it live.
             </Txt>
             <Txt variant="small" color="#D8D7DE">
-              Choose a design. We deploy it on real containers, hit it with k6, and show what actually happened.
+              Each scenario starts a real system with a live link. A crowd uses it while you change the design and watch what happens.
             </Txt>
           </View>
         </View>
 
         <View style={styles.steps}>
-          {['Design', 'Deploy', 'Load test', 'Improve'].map((step, i) => (
+          {['Go live', 'Add traffic', 'Redesign', 'Pass the check'].map((step, i) => (
             <View key={step} style={styles.stepItem}>
               <View style={styles.stepNumber}>
                 <Txt variant="label" color={colors.white} style={{ fontSize: 12 }}>
@@ -60,7 +60,7 @@ export default function DesignLabScreen() {
           <View style={styles.warning}>
             <Icon name="info" size={18} color={colors.orangeDeep} />
             <Txt variant="small" style={{ flex: 1 }}>
-              This lab runs real infrastructure on AWS, so you need to sign in with Google to use it.
+              This lab runs real servers on AWS, so you need to sign in with Google to use it.
             </Txt>
           </View>
         )}
@@ -71,22 +71,25 @@ export default function DesignLabScreen() {
           <EmptyState icon="info" title="Could not load scenarios" body="Try again in a moment." action="Try again" onAction={reload} />
         )}
         {scenarios?.map((scenario) => {
-          const runs = state.design.runs[scenario.id] ?? [];
-          const best = bestRun(runs);
-          const passed = !!state.design.passed[scenario.id];
+          const checks = state.design.checks?.[scenario.id] ?? [];
+          const best = bestCheck(checks);
+          const passed = !!state.design.passed?.[scenario.id];
+          const soon = scenario.status !== 'live';
           const look = difficultyLook[scenario.difficulty];
           return (
             <Pressable
               key={scenario.id}
               accessibilityRole="button"
-              accessibilityLabel={`${scenario.title}, ${scenario.difficulty}${passed ? ', target met' : ''}`}
+              accessibilityState={{ disabled: soon }}
+              accessibilityLabel={`${scenario.title}, ${scenario.difficulty}${soon ? ', coming soon' : ''}${passed ? ', goal met' : ''}`}
+              disabled={soon}
               onPress={() => router.push({ pathname: '/design/[id]', params: { id: scenario.id } })}
-              style={({ pressed }) => [styles.card, pressed && { backgroundColor: colors.surfaceAlt }]}>
+              style={({ pressed }) => [styles.card, pressed && { backgroundColor: colors.surfaceAlt }, soon && { opacity: 0.6 }]}>
               <View style={{ flex: 1, gap: 6 }}>
                 <View style={styles.tags}>
-                  <View style={[styles.tag, { backgroundColor: look.bg }]}>
-                    <Txt variant="kicker" color={look.fg}>
-                      {scenario.difficulty.toUpperCase()}
+                  <View style={[styles.tag, { backgroundColor: soon ? colors.surfaceAlt : look.bg }]}>
+                    <Txt variant="kicker" color={soon ? colors.muted : look.fg}>
+                      {soon ? 'COMING SOON' : scenario.difficulty.toUpperCase()}
                     </Txt>
                   </View>
                   <Txt variant="small" color={colors.muted} numberOfLines={1} style={{ flexShrink: 1 }}>
@@ -95,16 +98,16 @@ export default function DesignLabScreen() {
                 </View>
                 <Txt variant="h3">{scenario.title}</Txt>
                 <Txt variant="small" color={colors.muted}>
-                  {scenario.load.rate} req/s · p95 under {formatMs(scenario.target.p95Ms)}
+                  {scenario.moment}
                 </Txt>
                 {best && (
                   <Txt variant="label" color={best.passed ? colors.green : colors.orangeDeep}>
-                    Best p95: {formatMs(best.p95Ms)} · {runs.length} {runs.length === 1 ? 'run' : 'runs'}
+                    Best check: {Math.round(best.goodPct)}% · {checks.length} {checks.length === 1 ? 'check' : 'checks'}
                   </Txt>
                 )}
               </View>
-              <View style={[styles.go, passed && { backgroundColor: colors.green }]}>
-                <Icon name={passed ? 'check' : 'play'} size={18} color={colors.white} strokeWidth={passed ? 3 : undefined} />
+              <View style={[styles.go, passed && { backgroundColor: colors.green }, soon && { backgroundColor: colors.subtle }]}>
+                <Icon name={passed ? 'check' : soon ? 'lock' : 'play'} size={18} color={colors.white} strokeWidth={passed ? 3 : undefined} />
               </View>
             </Pressable>
           );

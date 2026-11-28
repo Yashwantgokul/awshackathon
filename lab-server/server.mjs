@@ -14,7 +14,7 @@ import { createRoom, judgeUnlock } from '../src/services/mock/huntService.ts';
 import { checkTask } from '../src/services/mock/labService.ts';
 
 import { createDesktopBridge } from './desktop-bridge.mjs';
-import { createDesignRunner } from './design-runner.mjs';
+import { createLiveLab, createLiveRoutes } from './design-live.mjs';
 import { createSitesService } from './sites.mjs';
 
 const PORT = Number(process.env.LAB_PORT ?? 8787);
@@ -62,7 +62,8 @@ class HttpError extends Error {
 }
 
 const quote = (value) => `'${String(value).replace(/'/g, `'\\''`)}'`;
-let design;
+let live;
+let liveRoutes;
 let desktop;
 let sites;
 
@@ -453,6 +454,8 @@ async function handle(req, res) {
   if (req.method === 'GET' && pathname === '/health') return send(res, 200, { ok: true, labs: labs.size, max: MAX_LABS });
   // The viewer holds no secrets. Its stream needs a key from an authorized request.
   if (desktop.serve(req, res, pathname)) return undefined;
+  // A student's live system, served at its own link. The 96-bit ID in the link is the permission.
+  if (live.serve(req, res, pathname, req.url?.includes('?') ? req.url.slice(req.url.indexOf('?')) : '')) return undefined;
   // Site uploads carry their own signature, like an S3 presigned URL.
   const upload = sites.handleUpload(req, res, pathname, searchParams);
   if (upload) return upload;
@@ -462,21 +465,7 @@ async function handle(req, res) {
   if (req.method === 'POST' && pathname === '/v1/labs') {
     return send(res, 201, await createLab(await readJson(req)));
   }
-  if (req.method === 'POST' && pathname === '/v1/design/runs') {
-    const engine = await docker(['version', '--format', '{{.Server.Version}}'], { timeoutMs: 8000 });
-    if (engine.code !== 0) {
-      throw new HttpError(503, 'docker_down', 'Docker is not running. Open Docker Desktop, wait until it is ready, then try again.');
-    }
-    const missing = await design.missingImages();
-    if (missing.length) throw new HttpError(503, 'images_missing', 'The test bench is not set up. Run: npm run lab:build');
-    return send(res, 202, design.submit(await readJson(req)));
-  }
-  const designMatch = pathname.match(/^\/v1\/design\/runs\/([a-f0-9]{24})$/);
-  if (designMatch) {
-    if (req.method === 'GET') return send(res, 200, design.state(req.headers.authorization, designMatch[1]));
-    if (req.method === 'DELETE') return send(res, 200, design.cancel(req.headers.authorization, designMatch[1]));
-    return send(res, 405, { error: 'method_not_allowed', message: 'Method not allowed.' });
-  }
+  if (await liveRoutes(req, res, pathname)) return undefined;
 
   const match = pathname.match(/^\/v1\/labs\/([a-f0-9]{24})(?:\/(commands|files|verify|desktop))?$/);
   if (!match) return send(res, 404, { error: 'not_found', message: 'Not found.' });
@@ -530,7 +519,7 @@ async function reap() {
 async function shutdown() {
   server.close();
   sites.stop();
-  await design.shutdown();
+  await live.shutdown();
   await Promise.all([...labs.values()].map(removeLab));
   process.exit(0);
 }
@@ -566,8 +555,19 @@ async function start() {
     process.exit(1);
   }
   await removeOrphans();
-  design = createDesignRunner({ docker, HttpError });
-  await design.cleanup();
+  live = createLiveLab({ docker, HttpError, frameAncestors: () => ["'self'", ...FRAME_ORIGINS].join(' ') });
+  await live.cleanup();
+  liveRoutes = createLiveRoutes(live, {
+    readJson,
+    send,
+    HttpError,
+    preflight: async () => {
+      const engine = await docker(['version', '--format', '{{.Server.Version}}'], { timeoutMs: 8000 });
+      if (engine.code !== 0) throw new HttpError(503, 'docker_down', 'Docker is not running. Open Docker Desktop, wait until it is ready, then try again.');
+      const missing = await live.missingImages();
+      if (missing.length) throw new HttpError(503, 'images_missing', 'The System Design Lab is not set up. Run: npm run lab:build');
+    },
+  });
   desktop = createDesktopBridge({
     docker,
     HttpError,

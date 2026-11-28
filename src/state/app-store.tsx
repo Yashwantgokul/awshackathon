@@ -8,7 +8,7 @@ import { defaultSettings, mockActivity, mockProfile, mockProgress } from '@/data
 import { labSessionService, progressService } from '@/services';
 import { findLessonContext, flatLessons } from '@/services/mock/courseService';
 import { dsaStore } from '@/services/mock/dsaProgressStore';
-import type { DesignProgress, DesignResult } from '@/types/design';
+import type { DesignProgress, LiveCheckResult } from '@/types/design';
 import type { DsaReward } from '@/types/dsa';
 import { streakEventFor } from '@/utils/dsa-rules';
 import type { HuntClear, HuntProgress } from '@/types/hunt';
@@ -53,7 +53,7 @@ export interface AppState {
   rca: RcaProgress;
   /** Kurinji Key Hunt progress. */
   hunt: HuntProgress;
-  /** System Design Lab runs, newest first. */
+  /** System Design Lab: graded checks, newest first, and scenarios passed. */
   design: DesignProgress;
   /** Sites this student has published at least once. */
   publishedSites: string[];
@@ -170,7 +170,7 @@ const initialState: AppState = {
   inventory: { freeze: 1, boost: 0, frame: 0 },
   rca: { rating: RCA_START_RATING, played: {} },
   hunt: { studentKey: Math.random().toString(36).slice(2, 12), cleared: {} },
-  design: { runs: {}, passed: {} },
+  design: { passed: {}, checks: {} },
   publishedSites: [],
   dsaBadges: [],
   lab: idleLab(),
@@ -236,8 +236,8 @@ interface Actions {
   recordRcaResult: (result: RcaResult) => void;
   /** Saves a cleared Key Hunt room once. Replays change nothing. */
   completeHuntLevel: (clear: HuntClear) => void;
-  /** Saves a measured design run. Rewards are paid on a scenario's first pass only. */
-  recordDesignRun: (result: DesignResult, reward: { title: string; xp: number; coins: number }) => void;
+  /** Saves a graded System Design check. Rewards are paid on a scenario's first pass only. */
+  recordDesignCheck: (result: LiveCheckResult, reward: { title: string; xp: number; coins: number }) => void;
   /** Rewards the first publish of a site. Later deploys change nothing. */
   recordSiteDeploy: (siteId: string) => void;
   /** Applies a DSA Quest reward decided by the path service. */
@@ -413,24 +413,26 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         commit(next);
         dsaStore.update((p) => (p.streak === streak ? p : { ...p, streak }));
       },
-      recordDesignRun: (result, reward) =>
+      recordDesignCheck: (result, reward) =>
         patch((s) => {
-          const existing = s.design.runs[result.scenarioId] ?? [];
-          if (existing.some((r) => r.runId === result.runId)) return s;
-          const runs = { ...s.design.runs, [result.scenarioId]: [result, ...existing].slice(0, 10) };
-          if (!result.passed || s.design.passed[result.scenarioId]) return { ...s, design: { ...s.design, runs } };
+          const all = s.design.checks ?? {};
+          const existing = all[result.scenarioId] ?? [];
+          if (existing.some((c) => c.at === result.at)) return s;
+          const checks = { ...all, [result.scenarioId]: [result, ...existing].slice(0, 10) };
+          const passed = s.design.passed ?? {};
+          if (!result.passed || passed[result.scenarioId]) return { ...s, design: { passed, checks } };
           const weekly = [...s.weeklyMinutes];
           const firstToday = weekly[weekly.length - 1] === 0;
           weekly[weekly.length - 1] += 5;
           const next: AppState = {
             ...s,
-            design: { runs, passed: { ...s.design.passed, [result.scenarioId]: true } },
+            design: { checks, passed: { ...passed, [result.scenarioId]: true } },
             xp: s.xp + reward.xp,
             coins: s.coins + reward.coins,
             streak: firstToday ? s.streak + 1 : s.streak,
             weeklyMinutes: weekly,
             today: { ...s.today, xp: s.today.xp + reward.xp, practice: s.today.practice + 1 },
-            activity: [activity('lab', `System Design: ${reward.title}`, `Target met · +${reward.xp} XP`), ...s.activity],
+            activity: [activity('lab', `System Design: ${reward.title}`, `Check passed · +${reward.xp} XP`), ...s.activity],
           };
           return withAchievements(next).state;
         }),
