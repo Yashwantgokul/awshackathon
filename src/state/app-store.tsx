@@ -143,6 +143,12 @@ function seedHistory(weekly: number[]): Record<string, number> {
   weekly.forEach((m, i) => {
     if (m > 0) out[dayKey(new Date(Date.now() - (weekly.length - 1 - i) * 86400000))] = m;
   });
+  // Older demo weeks, a fixed pattern (not random) so the heatmap looks lived-in on first launch.
+  for (let back = weekly.length; back < 9 * 7; back += 1) {
+    const mix = (back * 37 + 11) % 10;
+    if (mix < 4) continue;
+    out[dayKey(new Date(Date.now() - back * 86400000))] = 6 + ((back * 13) % 34);
+  }
   return out;
 }
 
