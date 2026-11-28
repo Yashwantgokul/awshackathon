@@ -352,12 +352,18 @@ export function WebLabWorkspace({ step }: { step: WebLabStep }) {
         <View style={[styles.pane, !showPreview && styles.behind]}>
           {showPreview && (
             <View style={styles.previewBar}>
-              <Pressable accessibilityRole="button" accessibilityState={{ selected: device === 'phone' }} onPress={() => setDevice('phone')} style={[styles.chip, device === 'phone' && styles.chipOn]}>
-                <Txt variant="small" color={device === 'phone' ? colors.ink : colors.white}>{t('phoneWidth')}</Txt>
-              </Pressable>
-              <Pressable accessibilityRole="button" accessibilityState={{ selected: device === 'desktop' }} onPress={() => setDevice('desktop')} style={[styles.chip, device === 'desktop' && styles.chipOn]}>
-                <Txt variant="small" color={device === 'desktop' ? colors.ink : colors.white}>{t('desktopWidth')}</Txt>
-              </Pressable>
+              {wide ? (
+                <View style={styles.deviceToggle} accessibilityRole="radiogroup" accessibilityLabel={t('deviceView')}>
+                  <Pressable accessibilityRole="radio" accessibilityLabel={t('phoneWidth')} accessibilityState={{ checked: device === 'phone' }} onPress={() => setDevice('phone')} style={[styles.deviceBtn, device === 'phone' && styles.chipOn]}>
+                    <Icon name="phone" size={16} color={device === 'phone' ? colors.ink : colors.subtle} />
+                  </Pressable>
+                  <Pressable accessibilityRole="radio" accessibilityLabel={t('desktopWidth')} accessibilityState={{ checked: device === 'desktop' }} onPress={() => setDevice('desktop')} style={[styles.deviceBtn, device === 'desktop' && styles.chipOn]}>
+                    <Icon name="monitor" size={16} color={device === 'desktop' ? colors.ink : colors.subtle} />
+                  </Pressable>
+                </View>
+              ) : (
+                <Txt variant="label" color={colors.white} style={{ paddingLeft: 8 }}>{t('preview')}</Txt>
+              )}
               <View style={{ flex: 1 }} />
               <Pressable accessibilityRole="button" onPress={runNow} style={styles.run}>
                 <Icon name="play" size={13} color={colors.ink} />
@@ -366,7 +372,7 @@ export function WebLabWorkspace({ step }: { step: WebLabStep }) {
             </View>
           )}
           <View style={{ flex: 1 }}>
-            <PreviewFrame doc={preview.doc} nonce={preview.nonce} device={device} onMessage={onPreviewMessage} />
+            <PreviewFrame doc={preview.doc} nonce={preview.nonce} device={wide ? device : 'phone'} onMessage={onPreviewMessage} />
           </View>
         </View>
         {consoleOpen && <ConsoleDrawer entries={entries} onClear={() => setEntries([])} onClose={() => setConsoleOpen(false)} />}
@@ -379,7 +385,7 @@ export function WebLabWorkspace({ step }: { step: WebLabStep }) {
             accessibilityLabel={errorCount > 0 ? `${t('console')}: ${errorCount}` : t('console')}
             accessibilityState={{ expanded: consoleOpen }}
             onPress={() => setConsoleOpen(!consoleOpen)}
-            style={styles.consoleButton}>
+            style={[styles.consoleButton, errorCount > 0 && styles.consoleError]}>
             <Icon name="terminal" size={17} color={colors.white} />
             <Txt variant="label" color={colors.white}>{t('console')}</Txt>
             {errorCount > 0 && (
@@ -442,11 +448,13 @@ const styles = StyleSheet.create({
   // Stays laid out, so the preview keeps its real size for layout and style checks.
   behind: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: 0, zIndex: -1, pointerEvents: 'none' },
   previewBar: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: 5, backgroundColor: colors.graphite },
-  chip: { height: 34, paddingHorizontal: 10, borderRadius: 17, justifyContent: 'center' },
+  deviceToggle: { flexDirection: 'row', padding: 3, borderRadius: 20, backgroundColor: colors.charcoal },
+  deviceBtn: { width: 40, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   chipOn: { backgroundColor: colors.white },
   run: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 34, paddingHorizontal: 12, borderRadius: 17, backgroundColor: colors.orange },
   footer: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingTop: 6 },
   consoleButton: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 42, paddingHorizontal: 12, borderRadius: 21, backgroundColor: colors.graphite },
+  consoleError: { backgroundColor: '#4A2422' },
   badge: { minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.red },
   badgeText: { fontSize: 10.5, lineHeight: 13 },
   dialogWrap: { flex: 1, justifyContent: 'center', padding: space.xl, backgroundColor: 'rgba(13,13,15,0.6)' },
