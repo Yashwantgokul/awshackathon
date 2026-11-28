@@ -40,6 +40,8 @@ export interface AppState {
   quizScores: Record<string, number>;
   /** Minutes learned over the last seven days; the last entry is today. */
   weeklyMinutes: number[];
+  /** Minutes learned per local day (YYYY-MM-DD), for the heatmap. Kept for about four months. */
+  history: Record<string, number>;
   activity: ActivityItem[];
   settings: AppSettings;
   labOpened: boolean;
@@ -76,6 +78,7 @@ const SNAPSHOT_KEYS = [
   'unlocked',
   'quizScores',
   'weeklyMinutes',
+  'history',
   'activity',
   'settings',
   'labOpened',
@@ -125,6 +128,24 @@ const STORAGE_KEY = 'educloud:progress:v1';
 const dayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
+/** Adds minutes to today's entry and drops entries older than about four months. */
+function bumpHistory(history: Record<string, number>, minutes: number): Record<string, number> {
+  const today = dayKey();
+  const next = { ...history, [today]: (history[today] ?? 0) + minutes };
+  const cutoff = dayKey(new Date(Date.now() - 125 * 86400000));
+  for (const key of Object.keys(next)) if (key < cutoff) delete next[key];
+  return next;
+}
+
+/** Spreads the last seven days of demo minutes onto real dates, so a fresh install has a few filled squares. */
+function seedHistory(weekly: number[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  weekly.forEach((m, i) => {
+    if (m > 0) out[dayKey(new Date(Date.now() - (weekly.length - 1 - i) * 86400000))] = m;
+  });
+  return out;
+}
+
 const daysBetween = (from: string, to: string) =>
   Math.round((new Date(`${to}T00:00:00`).getTime() - new Date(`${from}T00:00:00`).getTime()) / 86400000);
 
@@ -161,6 +182,7 @@ const initialState: AppState = {
   unlocked: mockProgress.unlockedAchievements,
   quizScores: mockProgress.quizScores,
   weeklyMinutes: mockProgress.weeklyMinutes,
+  history: seedHistory(mockProgress.weeklyMinutes),
   activity: mockActivity,
   settings: defaultSettings,
   labOpened: false,
@@ -317,7 +339,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         const after = progressService.levelFor(s.xp + earnedXp);
         const weekly = [...s.weeklyMinutes];
         const firstToday = weekly[weekly.length - 1] === 0;
-        weekly[weekly.length - 1] += ctx?.summary.minutes ?? 5;
+        const mins = ctx?.summary.minutes ?? 5;
+        weekly[weekly.length - 1] += mins;
         const coins = repeat ? 2 : xp >= 50 ? 15 : xp >= 40 ? 10 : 5;
         const streak = firstToday ? s.streak + 1 : s.streak;
         const completedNext = repeat ? s.completed : [...s.completed, lessonId];
@@ -342,6 +365,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
               ? { ...s.quizScores, [lessonId]: Math.max(score, s.quizScores[lessonId] ?? 0) }
               : s.quizScores,
           weeklyMinutes: weekly,
+          history: bumpHistory(s.history, mins),
           today: {
             lessons: s.today.lessons + (repeat ? 0 : 1),
             xp: s.today.xp + earnedXp,
@@ -399,7 +423,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         const s = ref.current;
         const weekly = [...s.weeklyMinutes];
         const firstToday = weekly[weekly.length - 1] === 0;
-        weekly[weekly.length - 1] += 5;
+        const mins = 5;
+        weekly[weekly.length - 1] += mins;
         const streak = reward.streakEvent === 'reset' ? 1 : reward.streakEvent === 'extend' && firstToday ? s.streak + 1 : s.streak;
         const log = reward.xp > 0 ? [activity('lesson', `DSA Quest: ${reward.title}`, `+${reward.xp} XP`), ...s.activity] : s.activity;
         const { state: next } = withAchievements({
@@ -407,6 +432,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           xp: s.xp + reward.xp,
           streak,
           weeklyMinutes: weekly,
+          history: bumpHistory(s.history, mins),
           dsaBadges: [...new Set([...s.dsaBadges, ...reward.badges])],
           today: { ...s.today, xp: s.today.xp + reward.xp, lessons: s.today.lessons + (reward.firstClear ? 1 : 0), practice: s.today.practice + 1 },
           activity: log,
@@ -422,7 +448,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           if (!result.passed || s.design.passed[result.scenarioId]) return { ...s, design: { ...s.design, runs } };
           const weekly = [...s.weeklyMinutes];
           const firstToday = weekly[weekly.length - 1] === 0;
-          weekly[weekly.length - 1] += 5;
+          const mins = 5;
+          weekly[weekly.length - 1] += mins;
           const next: AppState = {
             ...s,
             design: { runs, passed: { ...s.design.passed, [result.scenarioId]: true } },
@@ -430,6 +457,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
             coins: s.coins + reward.coins,
             streak: firstToday ? s.streak + 1 : s.streak,
             weeklyMinutes: weekly,
+            history: bumpHistory(s.history, mins),
             today: { ...s.today, xp: s.today.xp + reward.xp, practice: s.today.practice + 1 },
             activity: [activity('lab', `System Design: ${reward.title}`, `Target met · +${reward.xp} XP`), ...s.activity],
           };
@@ -452,7 +480,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           if (s.hunt.cleared[c.levelId]) return s;
           const weekly = [...s.weeklyMinutes];
           const firstToday = weekly[weekly.length - 1] === 0;
-          weekly[weekly.length - 1] += c.minutes;
+          const mins = c.minutes;
+          weekly[weekly.length - 1] += mins;
           const next: AppState = {
             ...s,
             hunt: { ...s.hunt, cleared: { ...s.hunt.cleared, [c.levelId]: { xp: c.xp, hintsUsed: c.hintsUsed } } },
@@ -460,6 +489,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
             coins: s.coins + c.coins,
             streak: firstToday ? s.streak + 1 : s.streak,
             weeklyMinutes: weekly,
+            history: bumpHistory(s.history, mins),
             today: { ...s.today, xp: s.today.xp + c.xp, practice: s.today.practice + 1 },
             activity: [activity('lab', `Key Hunt: ${c.room}`, `Room cleared · +${c.xp} XP`), ...s.activity],
           };
@@ -478,7 +508,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           if (r.forfeited) return { ...s, rca };
           const weekly = [...s.weeklyMinutes];
           const firstToday = weekly[weekly.length - 1] === 0;
-          weekly[weekly.length - 1] += r.minutes;
+          const mins = r.minutes;
+          weekly[weekly.length - 1] += mins;
           const next: AppState = {
             ...s,
             rca,
@@ -486,6 +517,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
             coins: s.coins + r.coins,
             streak: firstToday ? s.streak + 1 : s.streak,
             weeklyMinutes: weekly,
+            history: bumpHistory(s.history, mins),
             today: {
               ...s.today,
               xp: s.today.xp + r.xp,

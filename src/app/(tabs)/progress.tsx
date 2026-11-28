@@ -9,6 +9,8 @@ import { Screen } from '@/components/common/screen';
 import { Sticker } from '@/components/common/sticker';
 import { Txt } from '@/components/common/txt';
 import { AchievementBadge } from '@/components/progress/badge';
+import { ByteTip } from '@/components/companion/byte-tip';
+import { usePracticePaths } from '@/components/courses/practice-paths';
 import { LearningHeatmap } from '@/components/progress/heatmap';
 import { DailyQuests } from '@/components/game/quests';
 import { ActivityChart } from '@/components/progress/weekly-chart';
@@ -27,8 +29,10 @@ export default function ProgressScreen() {
   const { completed, xp, streak, level, levelRatio } = useProgress();
   const [now] = useState(() => Date.now());
 
+  const paths = usePracticePaths();
   const perCourse = courses.map((c) => ({ course: c, ...progressService.courseProgress(c, completed) }));
-  const coursesDone = perCourse.filter((c) => c.done === c.total).length;
+  const coursesDone =
+    perCourse.filter((c) => c.done === c.total).length + paths.filter((p) => p.total > 0 && p.done >= p.total).length;
   const lessonsThisWeek = state.activity.filter(
     (a) => (a.kind === 'lesson' || a.kind === 'quiz') && now - a.at < WEEK,
   ).length;
@@ -78,6 +82,8 @@ export default function ProgressScreen() {
           <Sticker name="trophy" width={64} rotate={8} />
         </View>
 
+        <ByteTip />
+
         <DailyQuests />
 
         <View style={styles.tiles}>
@@ -95,7 +101,7 @@ export default function ProgressScreen() {
         </View>
 
         <ActivityChart weekly={state.weeklyMinutes} lessonsThisWeek={lessonsThisWeek} />
-        <LearningHeatmap weekly={state.weeklyMinutes} streak={state.streak} />
+        <LearningHeatmap history={state.history} streak={state.streak} />
 
         <View style={styles.section}>
           <SectionHeader title="Achievements" action="View all" onAction={() => router.push('/achievements')} />
@@ -162,6 +168,30 @@ export default function ProgressScreen() {
                 </View>
               </Pressable>
             ))}
+            {paths.map((p) => {
+              const ratio = p.total ? Math.min(1, p.done / p.total) : 0;
+              return (
+                <Pressable
+                  key={p.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${p.title}, ${p.done} of ${p.total} ${p.unit.replace(/^\d+\s/, '')}`}
+                  onPress={() => router.push(p.href)}
+                  style={styles.courseRow}>
+                  <View style={[styles.courseDot, { backgroundColor: tones[p.tone].bg }]} />
+                  <View style={{ flex: 1, gap: 6 }}>
+                    <View style={styles.between}>
+                      <Txt variant="bodyStrong" numberOfLines={1} style={{ flexShrink: 1 }}>
+                        {p.title}
+                      </Txt>
+                      <Txt variant="small" color={colors.muted}>
+                        {p.done}/{p.total}
+                      </Txt>
+                    </View>
+                    <ProgressBar ratio={ratio} color={ratio === 1 ? colors.green : colors.ink} />
+                  </View>
+                </Pressable>
+              );
+            })}
           </View>
         </View>
       </View>
