@@ -25,4 +25,4 @@ Drop a new PNG into `assets/screens/` with the same name and run `npm run images
 ## Before you host it
 
 - Set `NEXT_PUBLIC_SITE_URL` to the real domain when building, so canonical URLs, the sitemap and OG images point to it.
-- Update `site.links` in `src/content/site.ts` once the web app and the APK have their own URLs. They point to the README install steps for now.
+- Update `site.links` in `src/content/site.ts` once the web app has its own URL. `links.apk` already points to the EAS build page of the Android APK.

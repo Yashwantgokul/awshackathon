@@ -11,7 +11,7 @@ export const site = {
   /** Where the buttons go. Update once the web app and APK are hosted. */
   links: {
     app: "https://github.com/Yashwantgokul/awshackathon#try-it-in-two-minutes",
-    apk: "https://github.com/Yashwantgokul/awshackathon#install-it-on-your-phone-for-free",
+    apk: "https://expo.dev/accounts/itzprodhosh/projects/learning-app/builds/42f3f8ed-117f-4fee-a83b-5e70f9b4a3e7",
     expoGo: "https://expo.dev/go",
   },
 };
