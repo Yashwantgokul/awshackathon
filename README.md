@@ -361,7 +361,7 @@ We would rather you hear these from us.
 <!-- team:start -->
 <div align="center">
 
-<img src="docs/team.png" alt="Team Stack Wars: Yashwant Gokul, Prodhosh VS, Sri Saidhakshini and Gowreesh VT" width="900">
+<img src="docs/team.png" alt="Team Stack Wars: Yashwant Gokul, Prodhosh VS, Sri Saidhakshini, Gowreesh VT and Hari" width="900">
 
 </div>
 <!-- team:end -->
