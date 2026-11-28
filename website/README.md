@@ -1,32 +1,28 @@
 # Uptime website
 
-The marketing site for Uptime: a static page with no build step.
-
-| File | What it is |
-| :--- | :--- |
-| `index.html` | Landing page |
-| `terms.html`, `privacy.html` | Legal pages |
-| `styles.css` | All styles; tokens match the app's `src/theme/tokens.ts` |
-| `main.js` | Menu, scroll reveals, the typing terminal and Byte's speech bubble |
-| `assets/` | Byte poses, app screenshots, stickers and pixel badges |
-
-## Preview
+The marketing site for Uptime. Next.js 16 with static export, Tailwind 4, motion and Lenis.
 
 ```bash
-cd website && python3 -m http.server 4321
+cd website
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # writes ./out, ready for any static host
 ```
 
-Then open http://localhost:4321.
+| Path | What it is |
+| :--- | :--- |
+| `src/content/site.ts` | Every word on the site, the stages, practice paths, FAQ and the button links |
+| `src/components/home/` | One file per section of the home page |
+| `src/components/Phone.tsx` | The phone frame around real app screens |
+| `assets/screens/` | Real app screens, captured from the app at iPhone size (393 x 852) |
+| `scripts/optimize-images.mjs` | Turns `assets/` PNGs into responsive WebP in `public/img/` (runs before every build) |
+| `src/lib/og.tsx` | Open Graph cards, rendered at build time for each page |
 
-## Links
+## Updating screens
 
-Buttons read their targets from `LINKS` at the top of `main.js`:
+Drop a new PNG into `assets/screens/` with the same name and run `npm run images`. Screens are shown with `<Phone screen="s-name" />`.
 
-- `app`: the web version of the app (planned at `app/`).
-- `apk`: the Android APK (planned at `downloads/uptime.apk`).
+## Before you host it
 
-Update them once the web app and APK are hosted.
-
-## Hosting
-
-Any static host works: AWS Amplify Hosting, S3 with CloudFront, Vercel or Netlify. Upload the `website/` folder as is.
+- Set `NEXT_PUBLIC_SITE_URL` to the real domain when building, so canonical URLs, the sitemap and OG images point to it.
+- Update `site.links` in `src/content/site.ts` once the web app and the APK have their own URLs. They point to the README install steps for now.
