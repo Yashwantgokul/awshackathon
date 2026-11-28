@@ -29,7 +29,7 @@ It is a React Native app (iOS, Android and web) on a serverless AWS backend, bui
 
 | You have | Do this |
 | --- | --- |
-| An Android phone | [Download the APK](https://expo.dev/accounts/itzprodhosh/projects/learning-app/builds/42f3f8ed-117f-4fee-a83b-5e70f9b4a3e7), open it on the phone and allow installs from unknown sources. More in [Install it on your phone for free](#install-it-on-your-phone-for-free) |
+| An Android phone | [Download the APK](https://expo.dev/accounts/itzprodhosh/projects/learning-app/builds/42f3f8ed-117f-4fee-a83b-5e70f9b4a3e7), open it and allow installs from unknown sources |
 | An iPhone | Install **Expo Go**, run `npx expo start` on a computer, scan the QR code |
 | A computer only | `npm install` then `npx expo start`, press `w` |
 
@@ -124,11 +124,24 @@ RCA Arena is a timed incident round. The System Design Lab deploys the student's
 | :---: | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/rca-brief.png" width="150"> | <img src="docs/screenshots/rca-investigate.png" width="150"> | <img src="docs/screenshots/rca-result.png" width="150"> | <img src="docs/screenshots/design-scenarios.png" width="150"> | <img src="docs/screenshots/design-builder.png" width="150"> |
 
-### Home screen widgets
+### Widgets that keep you coming back
 
-<p align="center"><img src="docs/widgets.png" width="420" alt="Streak, profile, continue learning and heatmap widgets"></p>
+Four home screen widgets keep the daily habit in sight: your streak, your profile, the lesson to pick up next and a learning heatmap. They update whenever progress changes.
 
-Four widgets (streak, profile, continue learning, learning heatmap) update whenever progress changes. They are built with `expo-widgets`, in SwiftUI for iOS and Jetpack Compose for Android, in `src/widgets/`. The image above is a preview rendered from the same layouts, colours and demo data, not a phone capture. Widgets are native, so they need the Android APK or a development build and do not appear in Expo Go. iOS widgets also need an Apple Developer account for the shared app group.
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/widget-streak.png" width="250" alt="Streak widget"></td>
+    <td align="center"><img src="docs/widget-profile.png" width="250" alt="Profile widget"></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/widget-continue.png" width="510" alt="Continue learning widget"></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/widget-heatmap.png" width="510" alt="Learning heatmap widget"></td>
+  </tr>
+</table>
+
+Built with `expo-widgets` (SwiftUI on iOS, Jetpack Compose on Android) in `src/widgets/`. The images are previews rendered from the same layouts and demo data. Widgets are native, so install the Android APK to see them; Expo Go does not show them.
 
 ### Keep going
 
@@ -301,57 +314,22 @@ Progress is saved on the device first, so the app works on a weak connection. Wh
 
 ## Run it yourself
 
-You need Node 22. Docker Desktop is only needed for the local labs.
+You need Node 22.
 
 ```bash
 npm install
 npx expo start
 ```
 
-Press `w` for the web app, `i` for the iOS Simulator or `a` for Android. With no backend configured the app runs fully on the device and the virtual lab is simulated, so every lesson works straight away.
+Press `w` for the web app, `i` for iOS or `a` for Android, or scan the QR code with **Expo Go**. With no backend configured the app runs on the device and the virtual lab is simulated, so every lesson works straight away.
 
-### Install it on your phone for free
-
-No app store account or laptop is needed for the demo.
-
-**iPhone and Android, with Expo Go:** install **Expo Go**, run `npx expo start` on a computer, and scan the QR code (iPhone: the Camera app, Android: inside Expo Go). Phone and computer must be on the same Wi-Fi.
-
-**Android APK:** [download the latest build](https://expo.dev/accounts/itzprodhosh/projects/learning-app/builds/42f3f8ed-117f-4fee-a83b-5e70f9b4a3e7) and open it on an Android phone. To build your own:
+**Android APK:** [download it](https://expo.dev/accounts/itzprodhosh/projects/learning-app/builds/42f3f8ed-117f-4fee-a83b-5e70f9b4a3e7) and share the same link with anyone. iPhone users can use Expo Go. To build your own APK:
 
 ```bash
 npx eas-cli@latest build -p android --profile preview
 ```
 
-This builds in Expo's cloud on their free plan (monthly build limit applies) and gives a link and QR code for an `.apk`. Open it on an Android phone and allow installs from unknown sources. Share the same file with anyone. A standalone iPhone install outside Expo Go needs a paid Apple Developer account, and Expo Go does not show home screen widgets, so install the APK to see them.
-
-### Use the local Lab API (Docker)
-
-```bash
-npm run lab:build            # first time only
-cp .env.example .env.local   # first time only
-npm run lab                  # terminal 1
-npx expo start               # terminal 2
-```
-
-The local Lab API controls Docker, so keep it on your own machine. See [lab-server/README.md](lab-server/README.md).
-
-### Deploy to AWS
-
-```bash
-cd backend
-./deploy.sh              # creates or updates the CloudFormation stack
-./push-lab-image.sh      # builds and pushes the lab, gateway and runner images to ECR
-./deploy-web.sh          # builds the web app and publishes it to S3 and CloudFront
-```
-
-`deploy.sh` finds the default VPC itself and asks for the Google client secret with hidden input, so the secret never lands in shell history or git.
-
-### Before you commit
-
-```bash
-npx tsc --noEmit
-npx expo lint
-```
+The AWS stack is described in [`backend/template.yaml`](backend/template.yaml) and deployed with `backend/deploy.sh`.
 
 ## Project structure
 
