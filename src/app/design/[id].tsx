@@ -1,273 +1,450 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { EmptyState, LoadingBlocks } from '@/components/common/bits';
+import { EmptyState } from '@/components/common/bits';
 import { Button } from '@/components/common/button';
 import { goBack, ScreenHeader } from '@/components/common/header';
 import { Icon } from '@/components/common/icon';
 import { ProgressBar } from '@/components/common/progress';
 import { Screen } from '@/components/common/screen';
+import { Toast, useToast } from '@/components/common/toast';
 import { Txt } from '@/components/common/txt';
-import { Architecture } from '@/components/design/architecture';
 import { DecisionPicker } from '@/components/design/decision-picker';
-import { RunProgress } from '@/components/design/run-progress';
-import { RunReport } from '@/components/design/run-report';
-import { defaultDecisions, designCost, isDecisionActive } from '@/data/design-scenarios';
-import { useResource } from '@/hooks/use-resource';
+import { LiveFrame } from '@/components/design/live-frame';
+import { BootSteps, CheckPanel, EventFeed, LiveLink, LivePulse, LiveSystem, TrafficControl } from '@/components/design/live-panels';
+import { designCost, isDecisionActive, liveScenario } from '@/data/design-scenarios';
 import { designLabService } from '@/services';
 import { useAppStore } from '@/state/app-store';
 import { colors, radii, space } from '@/theme/tokens';
-import type { DesignDecisions, DesignResult, DesignRunState, DesignRunTicket, DesignScenario } from '@/types/design';
-import { formatCost, formatMs } from '@/utils/design';
+import type { DesignDecisions, DesignScenario, LiveState, LiveTicket, TrafficLevel } from '@/types/design';
+import { formatCost } from '@/utils/design';
 
-type Phase = 'build' | 'running' | 'report';
+const MAX_POLL_FAILURES = 8;
 
-const POLL_MS = 1000;
-const MAX_POLL_FAILURES = 6;
-
-export default function DesignBenchScreen() {
+export default function LiveDesignScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: scenarios, loading } = useResource(() => designLabService.listScenarios(), []);
-  const scenario = scenarios?.find((s) => s.id === id);
-
-  if (loading && !scenarios) {
+  const scenario = liveScenario(id ?? '');
+  if (!scenario || scenario.status !== 'live') {
     return (
       <Screen>
         <ScreenHeader fallback="/design" />
-        <View style={{ height: space.lg }} />
-        <LoadingBlocks />
+        <EmptyState icon="layers" title="Coming soon" body="This scenario is not live yet." action="Back to the lab" onAction={() => router.replace('/design')} />
       </Screen>
     );
   }
-  if (!scenario) {
-    return (
-      <Screen>
-        <ScreenHeader fallback="/design" />
-        <EmptyState icon="layers" title="Scenario not found" body="This scenario is not available right now." action="Back to the lab" onAction={() => router.replace('/design')} />
-      </Screen>
-    );
-  }
-  return <DesignBench key={scenario.id} scenario={scenario} />;
+  return <LiveLab key={scenario.id} scenario={scenario} />;
 }
 
-function DesignBench({ scenario }: { scenario: DesignScenario }) {
+function LiveLab({ scenario }: { scenario: DesignScenario }) {
   const { state, actions } = useAppStore();
-  const history = state.design.runs[scenario.id] ?? [];
-  const [decisions, setDecisions] = useState<DesignDecisions>(() => history[0]?.decisions ?? defaultDecisions(scenario));
-  const [phase, setPhase] = useState<Phase>('build');
-  const [starting, setStarting] = useState(false);
-  const [ticket, setTicket] = useState<DesignRunTicket | null>(null);
-  const [run, setRun] = useState<DesignRunState | null>(null);
-  const [report, setReport] = useState<DesignResult | null>(null);
-  const [rewarded, setRewarded] = useState(false);
+  const [ticket, setTicket] = useState<LiveTicket | null>(null);
+  const [live, setLive] = useState<LiveState | null>(null);
+  const [draft, setDraft] = useState<DesignDecisions | null>(null);
+  const [busy, setBusy] = useState<null | 'start' | 'deploy' | 'traffic' | 'check'>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const activeTicket = useRef<DesignRunTicket | null>(null);
+  const [frameKey, setFrameKey] = useState(0);
+  const [now, setNow] = useState(0);
+  const { message, show } = useToast();
+  const ticketRef = useRef<LiveTicket | null>(null);
+  const recorded = useRef<number | null>(null);
 
-  // Leaving the screen stops the run, so no containers keep running unattended.
+  // Leaving the screen shuts the system down, so no servers keep running unattended.
   useEffect(
     () => () => {
-      if (activeTicket.current) void designLabService.cancelRun(activeTicket.current);
+      if (ticketRef.current) void designLabService.stop(ticketRef.current);
     },
     [],
   );
 
-  const passedBefore = !!state.design.passed[scenario.id];
+  const onState = useCallback(
+    (next: LiveState) => {
+      setLive(next);
+      setNow(Date.now());
+      setDraft((current) => current ?? next.decisions);
+      const result = next.check.status === 'done' ? next.check.result : undefined;
+      if (result && recorded.current !== result.at) {
+        recorded.current = result.at;
+        const firstPass = result.passed && !state.design.passed?.[scenario.id];
+        actions.recordDesignCheck(result, { title: scenario.title, xp: scenario.xp, coins: scenario.coins });
+        if (firstPass) show(`Goal met! +${scenario.xp} XP, +${scenario.coins} coins`);
+      }
+    },
+    [actions, scenario, show, state.design.passed],
+  );
 
   useEffect(() => {
     if (!ticket) return;
     let stopped = false;
     let failures = 0;
-    const finish = () => {
-      stopped = true;
-      activeTicket.current = null;
-      setTicket(null);
-    };
     const poll = async () => {
       try {
-        const latest = await designLabService.getRun(ticket);
+        const next = await designLabService.state(ticket);
         if (stopped) return;
         failures = 0;
-        setRun(latest);
-        if (latest.status === 'done' && latest.result) {
-          finish();
-          setRewarded(latest.result.passed && !passedBefore);
-          actions.recordDesignRun(latest.result, { title: scenario.title, xp: scenario.xp, coins: scenario.coins });
-          setReport(latest.result);
-          setPhase('report');
-        } else if (latest.status === 'failed' || latest.status === 'cancelled') {
-          finish();
-          setProblem(latest.status === 'failed' ? (latest.error ?? 'The run failed. Try again.') : null);
-          setPhase('build');
-        }
+        onState(next);
       } catch (e) {
         if (stopped) return;
         failures += 1;
         if (failures >= MAX_POLL_FAILURES) {
-          finish();
-          setProblem(e instanceof Error ? e.message : 'Lost contact with the test bench.');
-          setPhase('build');
+          setProblem(e instanceof Error ? e.message : 'Lost contact with your live system.');
+          setLive((current) => (current ? { ...current, status: 'ended' } : current));
+          ticketRef.current = null;
+          setTicket(null);
         }
       }
     };
-    const timer = setInterval(() => void poll(), POLL_MS);
+    const timer = setInterval(() => void poll(), designLabService.pollMs);
     void poll();
     return () => {
       stopped = true;
       clearInterval(timer);
     };
-  }, [ticket, actions, scenario, passedBefore]);
+  }, [ticket, onState]);
 
-  const deploy = async () => {
-    setStarting(true);
+  const run = async (kind: NonNullable<typeof busy>, task: () => Promise<LiveState | void>) => {
+    setBusy(kind);
     setProblem(null);
     try {
-      const created = await designLabService.startRun(scenario.id, decisions, state.hunt.studentKey);
-      activeTicket.current = created;
-      setRun(null);
-      setTicket(created);
-      setPhase('running');
+      const next = await task();
+      if (next) onState(next);
     } catch (e) {
-      setProblem(e instanceof Error ? e.message : 'Could not start the run.');
+      setProblem(e instanceof Error ? e.message : 'Something went wrong. Try again.');
     } finally {
-      setStarting(false);
+      setBusy(null);
     }
   };
 
-  const cancel = () => {
-    const current = activeTicket.current;
-    activeTicket.current = null;
+  const start = () =>
+    run('start', async () => {
+      const created = await designLabService.start(scenario.id, state.hunt.studentKey);
+      ticketRef.current = created;
+      setDraft(null);
+      setLive(null);
+      setTicket(created);
+    });
+
+  const stop = () => {
+    const current = ticketRef.current;
+    ticketRef.current = null;
     setTicket(null);
-    setPhase('build');
-    if (current) void designLabService.cancelRun(current);
+    setLive(null);
+    setDraft(null);
+    if (current) void designLabService.stop(current);
   };
 
-  if (phase === 'running') {
+  // ---- Before the system exists: the story.
+  if (!ticket && !live) {
     return (
-      <Screen footer={<Button label="Cancel run" variant="secondary" onPress={cancel} />}>
-        <ScreenHeader title={scenario.title} onBack={() => { cancel(); goBack('/design'); }} icon="close" right={<View style={{ width: 46 }} />} />
-        <RunProgress run={run} scenario={scenario} />
-      </Screen>
-    );
-  }
-
-  if (phase === 'report' && report) {
-    return (
-      <Screen footer={<Button label="Change the design" icon="refresh" variant="accent" onPress={() => { setReport(null); setPhase('build'); }} />}>
-        <ScreenHeader title="Load test report" fallback="/design" right={<View style={{ width: 46 }} />} />
-        <RunReport scenario={scenario} result={report} previous={history.filter((r) => r.runId !== report.runId)} rewarded={rewarded} />
-      </Screen>
-    );
-  }
-
-  const cost = designCost(scenario, decisions);
-  const overBudget = cost > scenario.budgetPerHour;
-
-  return (
-    <Screen
-      footer={
-        <>
-          <View style={styles.costRow}>
-            <View style={{ flex: 1, gap: 4 }}>
-              <View style={styles.between}>
-                <Txt variant="label">Estimated cost</Txt>
-                <Txt variant="label" color={overBudget ? colors.red : colors.ink}>
-                  {formatCost(cost)} / {formatCost(scenario.budgetPerHour)}
-                </Txt>
-              </View>
-              <ProgressBar ratio={cost / scenario.budgetPerHour} color={overBudget ? colors.red : colors.green} height={6} label="Budget used" />
+      <Screen>
+        <ScreenHeader title={scenario.title} fallback="/design" right={<View style={{ width: 46 }} />} />
+        <View style={styles.page}>
+          <Story scenario={scenario} />
+          {problem && <Problem text={problem} />}
+          {!designLabService.available && (
+            <View style={styles.warning}>
+              <Icon name="info" size={18} color={colors.orangeDeep} />
+              <Txt variant="small" style={{ flex: 1 }}>
+                This lab runs real servers on AWS, so sign in with Google to use it.
+              </Txt>
             </View>
-          </View>
-          <Button label="Deploy and load test" icon="play" variant="accent" loading={starting} disabled={!designLabService.available} onPress={() => void deploy()} />
-        </>
-      }>
-      <ScreenHeader title={scenario.title} fallback="/design" right={<View style={{ width: 46 }} />} />
-      <View style={styles.page}>
-        <View style={styles.brief}>
-          <Txt variant="body" color="#E7E6EE">
-            {scenario.brief}
-          </Txt>
-          <View style={styles.targets}>
-            <Target label="Traffic" value={`${scenario.load.rate}/s`} />
-            <Target label="p95 under" value={formatMs(scenario.target.p95Ms)} />
-            <Target label="Errors" value={`≤ ${scenario.target.errorPct}%`} />
-            {scenario.target.backlogPct !== undefined && <Target label="Backlog" value={`≤ ${scenario.target.backlogPct}%`} />}
-          </View>
-          <Txt variant="small" color={colors.subtle}>
-            {scenario.load.mix}
+          )}
+          <Button label="Start my live system" icon="play" variant="accent" loading={busy === 'start'} disabled={!designLabService.available} onPress={() => void start()} />
+          <Txt variant="small" color={colors.muted} align="center">
+            Real servers start for you and stay up for about 25 minutes. Leaving this screen shuts them down.
           </Txt>
         </View>
+      </Screen>
+    );
+  }
 
-        {problem && (
-          <View style={styles.problem}>
-            <Icon name="info" size={18} color={colors.red} />
-            <Txt variant="small" style={{ flex: 1 }}>
-              {problem}
+  // ---- Ended, failed or lost.
+  if (!live || live.status === 'ended' || live.status === 'failed') {
+    const starting = !live && !!ticket;
+    return (
+      <Screen>
+        <ScreenHeader title={scenario.title} onBack={() => { stop(); goBack('/design'); }} right={<View style={{ width: 46 }} />} />
+        <View style={styles.page}>
+          {starting ? (
+            <Txt variant="body" color={colors.muted}>
+              Reaching the test bench…
+            </Txt>
+          ) : (
+            <>
+              <EmptyState
+                icon="power"
+                title={live?.status === 'failed' ? 'Your system could not start' : 'Your live system has stopped'}
+                body={live?.error ?? problem ?? 'Systems stop after 25 minutes, or when nobody is watching them. Start a fresh one any time.'}
+                action="Start again"
+                onAction={() => {
+                  stop();
+                  void start();
+                }}
+              />
+            </>
+          )}
+        </View>
+      </Screen>
+    );
+  }
+
+  // ---- Starting up.
+  if (live.status === 'starting') {
+    return (
+      <Screen>
+        <ScreenHeader title={scenario.title} onBack={() => { stop(); goBack('/design'); }} icon="close" right={<View style={{ width: 46 }} />} />
+        <View style={styles.page}>
+          <View style={{ gap: 4 }}>
+            <Txt variant="h2">Starting your system</Txt>
+            <Txt variant="small" color={colors.muted}>
+              These are real containers on a private network, not a simulation. It takes about half a minute.
             </Txt>
           </View>
-        )}
+          <BootSteps steps={live.steps} />
+          <Txt variant="small" color={colors.muted}>
+            {scenario.role}
+          </Txt>
+        </View>
+      </Screen>
+    );
+  }
 
-        <View style={{ gap: space.sm }}>
-          <Txt variant="h3">What will be deployed</Txt>
-          <Architecture scenario={scenario} decisions={decisions} />
+  // ---- Live.
+  const decisions = draft ?? live.decisions;
+  const changed = JSON.stringify(decisions) !== JSON.stringify(live.decisions);
+  const cost = designCost(scenario, decisions);
+  const overBudget = cost > scenario.budgetPerHour;
+  const checking = live.check.status === 'running';
+  const updating = live.status === 'updating';
+  const url = designLabService.liveUrl(live);
+  const minutesLeft = Math.max(0, Math.round((live.expiresAt - now) / 60000));
+
+  const changes = scenario.decisions.filter((d) => isDecisionActive(d, decisions) && decisions[d.id] !== live.decisions[d.id]).length;
+  const deploy = () => void run('deploy', () => designLabService.apply(ticket!, decisions));
+  const deployBar =
+    changed || updating ? (
+      <View style={styles.deployBar}>
+        <View style={{ flex: 1 }}>
+          <Txt variant="label">{updating ? 'Deploying to your live system…' : `${changes} ${changes === 1 ? 'change' : 'changes'} not deployed yet`}</Txt>
+          <Txt variant="small" color={colors.muted}>
+            {updating ? 'Same link, new design in a few seconds.' : 'Nothing changes on your live site until you deploy.'}
+          </Txt>
+        </View>
+        <Button label={updating ? 'Deploying' : 'Deploy'} icon="refresh" variant="accent" size="md" loading={busy === 'deploy' || updating} disabled={updating || checking} onPress={deploy} />
+      </View>
+    ) : undefined;
+
+  return (
+    <Screen footer={deployBar}>
+      <ScreenHeader title={scenario.title} onBack={() => { stop(); goBack('/design'); }} right={<View style={{ width: 46 }} />} />
+      <View style={styles.page}>
+        <View style={styles.statusRow}>
+          <View style={[styles.badge, { backgroundColor: updating ? colors.yellowSoft : colors.greenSoft }]}>
+            <View style={[styles.pulseDot, { backgroundColor: updating ? colors.orangeDeep : colors.green }]} />
+            <Txt variant="kicker" color={updating ? '#8A6A12' : colors.green}>
+              {updating ? 'DEPLOYING' : checking ? 'CHECK RUNNING' : 'LIVE'}
+            </Txt>
+          </View>
+          <Txt variant="small" color={colors.muted} style={{ flex: 1 }}>
+            Stops in about {minutesLeft} min
+          </Txt>
+          <Pressable accessibilityRole="button" accessibilityLabel="Stop my system" onPress={stop} style={styles.stop}>
+            <Icon name="power" size={14} color={colors.red} />
+            <Txt variant="label" color={colors.red} style={{ fontSize: 12 }}>
+              Stop
+            </Txt>
+          </Pressable>
         </View>
 
-        {scenario.decisions
-          .filter((decision) => isDecisionActive(decision, decisions))
-          .map((decision) => (
-            <DecisionPicker
-              key={decision.id}
-              decision={decision}
-              value={decisions[decision.id]}
-              onChange={(option) => setDecisions((current) => ({ ...current, [decision.id]: option }))}
-            />
-          ))}
+        {problem && <Problem text={problem} />}
 
-        {history.length > 0 && (
-          <View style={{ gap: space.sm }}>
-            <Txt variant="h3">Your runs</Txt>
-            <View style={styles.history}>
-              {history.slice(0, 5).map((r, i) => (
-                <View key={r.runId} style={styles.historyRow}>
-                  <View style={[styles.dot, { backgroundColor: r.passed ? colors.green : colors.red }]} />
-                  <Txt variant="label" style={{ flex: 1 }}>
-                    Run {history.length - i}
-                  </Txt>
-                  <Txt variant="small" color={colors.muted}>
-                    p95 {formatMs(r.p95Ms)} · {r.errorPct}% errors
-                  </Txt>
-                </View>
-              ))}
-            </View>
+        <Section title="Your live site" note={`A real site on your servers. Use it yourself while the crowd does. Try "Fill in a sample student".`}>
+          <LiveLink url={url} />
+          <View style={styles.frame}>
+            <LiveFrame url={url} reloadKey={frameKey} />
           </View>
-        )}
+          <Pressable accessibilityRole="button" onPress={() => setFrameKey((k) => k + 1)} style={styles.reload}>
+            <Icon name="refresh" size={14} color={colors.muted} />
+            <Txt variant="small" color={colors.muted}>
+              Reload the site
+            </Txt>
+          </Pressable>
+        </Section>
+
+        <Section title="Traffic" note={checking ? 'The check controls the traffic until it finishes.' : `How many ${scenario.people.many} arrive each second.`}>
+          <TrafficControl
+            scenario={scenario}
+            level={live.level}
+            disabled={checking || busy === 'traffic'}
+            onChange={(level: TrafficLevel) => void run('traffic', () => designLabService.traffic(ticket!, level))}
+          />
+        </Section>
+
+        <Section title="Right now">
+          <LivePulse scenario={scenario} state={live} />
+        </Section>
+
+        <Section title="Your system" note="Every number is measured from the real containers.">
+          <LiveSystem state={live} people={scenario.people.many} />
+        </Section>
+
+        <Section title="What is happening">
+          <EventFeed events={live.events} />
+        </Section>
+
+        <Section title="Change the design" note="Your changes deploy to the running system. The link stays the same.">
+          {scenario.decisions
+            .filter((d) => isDecisionActive(d, decisions))
+            .map((d) => (
+              <DecisionPicker
+                key={d.id}
+                decision={d}
+                value={decisions[d.id]}
+                live={live.decisions[d.id]}
+                onChange={(option) => setDraft({ ...decisions, [d.id]: option })}
+              />
+            ))}
+          <View style={{ gap: 4 }}>
+            <View style={styles.between}>
+              <Txt variant="label">Cost</Txt>
+              <Txt variant="label" color={overBudget ? colors.red : colors.ink}>
+                {formatCost(cost)} of {formatCost(scenario.budgetPerHour)} budget
+              </Txt>
+            </View>
+            <ProgressBar ratio={Math.min(1, cost / scenario.budgetPerHour)} color={overBudget ? colors.red : colors.green} height={6} label="Budget used" />
+          </View>
+          <Button
+            label={updating ? 'Deploying your changes…' : changed ? 'Deploy changes' : 'No changes to deploy'}
+            icon="refresh"
+            variant="accent"
+            loading={busy === 'deploy' || updating}
+            disabled={!changed || updating || checking}
+            onPress={deploy}
+          />
+          {changed && !updating && (
+            <Pressable onPress={() => setDraft(live.decisions)} style={styles.reload}>
+              <Icon name="undo" size={14} color={colors.muted} />
+              <Txt variant="small" color={colors.muted}>
+                Undo my unsaved changes
+              </Txt>
+            </Pressable>
+          )}
+        </Section>
+
+        <Section title="The check" note={scenario.goal.text}>
+          <CheckPanel
+            scenario={scenario}
+            check={live.check}
+            starting={busy === 'check'}
+            now={now}
+            disabled={checking || updating || changed}
+            onRun={() => void run('check', () => designLabService.check(ticket!))}
+          />
+          {changed && (
+            <Txt variant="small" color={colors.muted}>
+              Deploy your changes first, so the check tests the design you chose.
+            </Txt>
+          )}
+        </Section>
       </View>
+      <Toast message={message} />
     </Screen>
   );
 }
 
-function Target({ label, value }: { label: string; value: string }) {
+function Story({ scenario }: { scenario: DesignScenario }) {
   return (
-    <View style={styles.target}>
-      <Txt variant="title" color={colors.white} numberOfLines={1}>
-        {value}
-      </Txt>
-      <Txt variant="small" color={colors.subtle} style={{ fontSize: 10.5 }} numberOfLines={1}>
-        {label}
+    <View style={{ gap: space.md }}>
+      <View style={styles.story}>
+        <Txt variant="kicker" color={colors.orangeSoft}>
+          {scenario.org.toUpperCase()}
+        </Txt>
+        <Txt variant="h2" color={colors.white}>
+          “{scenario.moment}”
+        </Txt>
+        <Txt variant="body" color="#E2E1EA">
+          {scenario.brief}
+        </Txt>
+        <View style={styles.role}>
+          <Icon name="user" size={16} color={colors.ink} />
+          <Txt variant="small" style={{ flex: 1 }}>
+            {scenario.role}
+          </Txt>
+        </View>
+      </View>
+      <View style={styles.goal}>
+        <Icon name="target" size={18} color={colors.violetDeep} />
+        <Txt variant="small" style={{ flex: 1 }}>
+          <Txt variant="label">Goal: </Txt>
+          {scenario.goal.text}
+        </Txt>
+      </View>
+      <View style={{ gap: 6 }}>
+        <Txt variant="h3">How it works</Txt>
+        {[
+          'Real servers start for you, with a live link anyone can open.',
+          `A crowd of simulated ${scenario.people.many} uses it. You choose how many.`,
+          'Watch what breaks, change your design, and deploy it while it runs.',
+          'When you are ready, run the check at peak traffic.',
+        ].map((line, i) => (
+          <View key={line} style={styles.howRow}>
+            <View style={styles.howNum}>
+              <Txt variant="label" color={colors.white} style={{ fontSize: 12 }}>
+                {i + 1}
+              </Txt>
+            </View>
+            <Txt variant="small" style={{ flex: 1 }}>
+              {line}
+            </Txt>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: space.sm }}>
+      <View style={{ gap: 2 }}>
+        <Txt variant="h3">{title}</Txt>
+        {note && (
+          <Txt variant="small" color={colors.muted}>
+            {note}
+          </Txt>
+        )}
+      </View>
+      {children}
+    </View>
+  );
+}
+
+function Problem({ text }: { text: string }) {
+  return (
+    <View style={styles.problem}>
+      <Icon name="info" size={18} color={colors.red} />
+      <Txt variant="small" style={{ flex: 1 }}>
+        {text}
       </Txt>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { paddingHorizontal: space.gutter, paddingTop: space.md, gap: space.xl },
+  page: { paddingHorizontal: space.gutter, paddingTop: space.md, paddingBottom: space.xxl, gap: space.xl },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  brief: { gap: 10, padding: space.lg, borderRadius: radii.xl, backgroundColor: colors.charcoal },
-  targets: { flexDirection: 'row', gap: 6 },
-  target: { flex: 1, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 2, borderRadius: 12, backgroundColor: colors.slate },
+  story: { gap: 10, padding: space.lg, borderRadius: radii.xl, backgroundColor: colors.charcoal },
+  role: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: radii.md, backgroundColor: colors.yellow },
+  goal: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: radii.md, backgroundColor: colors.lilacSoft },
+  howRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  howNum: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.charcoal, alignItems: 'center', justifyContent: 'center' },
+  warning: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radii.md, backgroundColor: colors.peach },
   problem: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radii.md, backgroundColor: colors.redSoft },
-  costRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  history: { gap: 8, padding: 12, borderRadius: radii.md, backgroundColor: colors.surface },
-  historyRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dot: { width: 9, height: 9, borderRadius: 5 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radii.pill },
+  pulseDot: { width: 7, height: 7, borderRadius: 4 },
+  stop: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, paddingVertical: 7, borderRadius: radii.pill, backgroundColor: colors.redSoft },
+  frame: { height: 480, borderRadius: radii.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.hairline, backgroundColor: colors.white },
+  reload: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 4 },
+  deployBar: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radii.lg, backgroundColor: colors.yellowSoft },
 });

@@ -10,8 +10,8 @@ import { colors, radii } from '@/theme/tokens';
 /** Home screen entry point for the System Design Lab. */
 export function DesignCard() {
   const { state } = useAppStore();
-  const passed = Object.keys(state.design.passed).length;
-  const total = designScenarios.length;
+  const passed = Object.keys(state.design.passed ?? {}).length;
+  const total = designScenarios.filter((s) => s.status === 'live').length;
   return (
     <Pressable
       accessibilityRole="button"
@@ -23,13 +23,13 @@ export function DesignCard() {
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Txt variant="kicker" color="#5B4614">
-          REAL LOAD TESTS
+          LIVE SYSTEMS
         </Txt>
         <Txt variant="h3" numberOfLines={1}>
           System Design Lab
         </Txt>
         <Txt variant="small" color="#5B4614" numberOfLines={1}>
-          Deploy it, test it, see the p95 · {passed}/{total}
+          Run a real site, fix it live · {passed}/{total}
         </Txt>
       </View>
       <Icon name="chevronRight" size={18} color={colors.ink} />
