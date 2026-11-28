@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EmptyState, LoadingBlocks } from '@/components/common/bits';
 import { ScreenHeader } from '@/components/common/header';
+import { ByteTip } from '@/components/companion/byte-tip';
 import { Icon } from '@/components/common/icon';
 import { ProgressBar } from '@/components/common/progress';
 import { Screen } from '@/components/common/screen';
@@ -56,6 +57,8 @@ export default function RcaArenaScreen() {
             </Txt>
           </View>
         </View>
+
+        <ByteTip tip={{ line: 'Read every clue before you guess. Proof is worth more than a lucky answer.', pose: 'point', mood: 'thinking' }} />
 
         <View style={styles.rules}>
           <Txt variant="h3">Prove it to win</Txt>
