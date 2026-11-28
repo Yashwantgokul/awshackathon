@@ -1,0 +1,351 @@
+{
+  "s-achievements": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#ffffff"
+  },
+  "s-course-aws": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#f7c94e"
+  },
+  "s-course-basics": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#7f7bde"
+  },
+  "s-course-design": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#7f7bde"
+  },
+  "s-course-git": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#f29a5c"
+  },
+  "s-course-linux-basics": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#222226"
+  },
+  "s-course-oncall": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#bfe3cf"
+  },
+  "s-course-servers": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#a9a4ee"
+  },
+  "s-design-builder": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#ffffff"
+  },
+  "s-design": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#ffffff"
+  },
+  "s-dsa-accepted": {
+    "w": 780,
+    "h": 1688,
+    "widths": [
+      390,
+      600
+    ],
+    "top": "#0d0d0f"
+  },
+  "s-dsa-problem": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#0d0d0f"
+  },
+  "s-dsa": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#f29a5c"
+  },
+  "s-heatmap": {
+    "w": 780,
+    "h": 1688,
+    "widths": [
+      390,
+      600
+    ],
+    "top": "#ffffff"
+  },
+  "s-home": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#ffffff"
+  },
+  "s-hunt-cleared": {
+    "w": 750,
+    "h": 1624,
+    "widths": [
+      390,
+      600
+    ],
+    "top": "#fefefe"
+  },
+  "s-hunt-terminal": {
+    "w": 750,
+    "h": 1624,
+    "widths": [
+      390,
+      600
+    ],
+    "top": "#0d0d0e"
+  },
+  "s-hunt": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#ffffff"
+  },
+  "s-ide-run": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#0d0d0f"
+  },
+  "s-lab-files": {
+    "w": 750,
+    "h": 1624,
+    "widths": [
+      390,
+      600
+    ],
+    "top": "#0d0d0e"
+  },
+  "s-lab": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#ffffff"
+  },
+  "s-learn": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#f29a5c"
+  },
+  "s-lesson-git": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#ffffff"
+  },
+  "s-lesson-grep": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#ffffff"
+  },
+  "s-onboarding": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#7f7bde"
+  },
+  "s-profile": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#ffffff"
+  },
+  "s-progress": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#ffffff"
+  },
+  "s-rca-case": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#ffffff"
+  },
+  "s-rca-investigate": {
+    "w": 585,
+    "h": 1266,
+    "widths": [
+      390
+    ],
+    "top": "#ffffff"
+  },
+  "s-rca-result": {
+    "w": 750,
+    "h": 1624,
+    "widths": [
+      390,
+      600
+    ],
+    "top": "#fefefe"
+  },
+  "s-rca": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#ffffff"
+  },
+  "s-shop": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#ffffff"
+  },
+  "s-web-lab": {
+    "w": 1179,
+    "h": 2556,
+    "widths": [
+      390,
+      600,
+      828
+    ],
+    "top": "#0d0d0f"
+  },
+  "s-web-preview": {
+    "w": 780,
+    "h": 1688,
+    "widths": [
+      390,
+      600
+    ],
+    "top": "#0d0d0f"
+  },
+  "byte-still": {
+    "w": 1254,
+    "h": 1254,
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "team": {
+    "w": 2800,
+    "h": 1280,
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  }
+}
