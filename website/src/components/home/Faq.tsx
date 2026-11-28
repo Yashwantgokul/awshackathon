@@ -12,7 +12,7 @@ export function Faq() {
     <section id="faq" className="px-5 pb-24 sm:px-8 sm:pb-32">
       <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.5fr]">
         <div>
-          <Reveal><p className="eyebrow text-orange-deep">FAQ</p></Reveal>
+          <Reveal><p className="eyebrow text-violet-deep">FAQ</p></Reveal>
           <SplitHeading text="Questions, answered." className="display mt-5 text-[clamp(2.4rem,5vw,4rem)]" />
           <Reveal delay={0.1}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -28,7 +28,7 @@ export function Faq() {
                   <button type="button" aria-expanded={on} onClick={() => setOpen(on ? -1 : k)}
                     className="flex w-full items-center justify-between gap-6 py-6 text-left font-display text-[1.25rem] font-semibold tracking-tight sm:text-[1.45rem]">
                     {q}
-                    <motion.span animate={{ rotate: on ? 45 : 0, backgroundColor: on ? "#F29A5C" : "rgba(30,30,34,0.06)" }} transition={{ duration: 0.35, ease: EASE }}
+                    <motion.span animate={{ rotate: on ? 45 : 0, backgroundColor: on ? "#C9C6F5" : "rgba(30,30,34,0.06)" }} transition={{ duration: 0.35, ease: EASE }}
                       className="grid h-10 w-10 shrink-0 place-items-center rounded-full"><Plus className="h-5 w-5" /></motion.span>
                   </button>
                 </h3>

@@ -1,126 +1,74 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import Link from "next/link";
-import { useRef, type ReactNode } from "react";
+import { useRef } from "react";
 import { Phone } from "../Phone";
-import { Arrow, Bolt, Check, Flame } from "../icons";
+import { Arrow, Check } from "../icons";
 import { EASE, Magnetic, SplitHeading } from "../motion";
 
-function Float({ children, mx, my, depth, className, delay }: {
-  children: ReactNode; mx: MotionValue<number>; my: MotionValue<number>; depth: number; className: string; delay: number;
-}) {
-  const x = useTransform(mx, (v) => v * depth);
-  const y = useTransform(my, (v) => v * depth);
-  return (
-    <motion.div style={{ x, y }} className={`absolute z-20 ${className}`}>
-      <motion.div initial={{ opacity: 0, scale: 0.8, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay }}>
-        {children}
-      </motion.div>
-    </motion.div>
-  );
-}
+const fan = [
+  { screen: "s-learn", alt: "The Learn tab with every course and practice path", x: -470, y: 92, rotY: 34, rotZ: -4, z: 1, d: 0.5, side: true },
+  { screen: "s-lesson-grep", alt: "A lesson where Byte explains grep", x: -245, y: 38, rotY: 20, rotZ: -2, z: 2, d: 0.38, side: false },
+  { screen: "s-home", alt: "Uptime home with streak, XP and the next lesson", x: 0, y: 0, rotY: 0, rotZ: 0, z: 3, d: 0.25, side: false },
+  { screen: "s-hunt-terminal", alt: "A real Linux terminal inside Key Hunt", x: 245, y: 38, rotY: -20, rotZ: 2, z: 2, d: 0.38, side: false },
+  { screen: "s-progress", alt: "Progress with level, daily quests and streak", x: 470, y: 92, rotY: -34, rotZ: 4, z: 1, d: 0.5, side: true },
+];
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
-  const mx = useSpring(useMotionValue(0), { stiffness: 60, damping: 18 });
-  const my = useSpring(useMotionValue(0), { stiffness: 60, damping: 18 });
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const lift = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, -120]);
-  const sideL = useTransform(scrollYProgress, [0, 1], reduce ? [-9, -9] : [-9, -16]);
-  const sideR = useTransform(scrollYProgress, [0, 1], reduce ? [9, 9] : [9, 16]);
+  const rise = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, -90]);
 
   return (
-    <section
-      ref={ref}
-      className="relative overflow-hidden pt-28 sm:pt-32"
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse" || reduce) return;
-        const r = e.currentTarget.getBoundingClientRect();
-        mx.set(((e.clientX - r.left) / r.width - 0.5) * 30);
-        my.set(((e.clientY - r.top) / r.height - 0.5) * 30);
-      }}
-    >
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:gap-10">
-        <div className="relative z-10 pb-4 lg:pb-24">
-          <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }}
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-paper py-1.5 pl-1.5 pr-3.5 text-[0.78rem] font-medium shadow-sm ring-1 ring-ink/5 sm:text-[0.85rem]">
-            <span className="rounded-full bg-ink px-2.5 py-1 font-mono text-[0.7rem] text-orange">$ uptime</span>
-            Linux, Git, cloud and code. On a phone.
-          </motion.p>
-          <SplitHeading as="h1" immediate delay={0.1} caret text="Learn computers by using one."
-            className="display mt-6 text-[clamp(3.2rem,8.4vw,6.1rem)]" />
-          <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.55 }}
-            className="mt-6 max-w-[31rem] text-[1.1rem] leading-relaxed text-muted sm:text-[1.2rem]">
-            Many students own a phone and nothing else. Uptime gives them the computer: a private Linux machine in the cloud, a code editor and short lessons with Byte, all on the phone they already have.
-          </motion.p>
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.7 }}
-            className="mt-9 flex flex-wrap items-center gap-3">
-            <Magnetic>
-              <Link href="/#get" className="group inline-flex items-center gap-2.5 rounded-full bg-ink py-4 pl-6 pr-5 font-semibold text-white shadow-[0_12px_30px_-10px_rgb(30_30_34/0.6)] transition-colors hover:bg-violet-deep">
-                Get Uptime free <Arrow className="h-[18px] w-[18px] transition-transform group-hover:translate-x-1" />
-              </Link>
-            </Magnetic>
-            <Link href="/#tour" className="inline-flex items-center gap-2 rounded-full px-5 py-4 font-semibold ring-1 ring-ink/15 transition-colors hover:bg-paper">
-              See it work
+    <section ref={ref} className="relative flex min-h-[100svh] flex-col overflow-hidden pt-28 sm:pt-32 lg:h-[100svh] lg:min-h-[640px] lg:pt-[max(5.5rem,12vh)]">
+      <div className="mx-auto w-full max-w-4xl px-5 text-center sm:px-8">
+        <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }}
+          className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-paper py-1.5 pl-1.5 pr-3.5 text-[0.8rem] font-medium text-muted ring-1 ring-ink/[0.07] sm:text-[0.85rem]">
+          <span className="rounded-full bg-lilac-soft px-2.5 py-0.5 text-[0.75rem] font-semibold text-violet-deep">New</span>
+          Real Linux, Git and AWS labs on your phone
+        </motion.p>
+        <SplitHeading as="h1" immediate delay={0.1} text="Learn computers by using one." accent={["using", "one."]}
+          className="display mx-auto mt-6 max-w-[15ch] text-[clamp(2.6rem,min(6vw,8vh),5rem)]" />
+        <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.5 }}
+          className="mx-auto mt-5 max-w-[36rem] text-[1.05rem] leading-relaxed text-muted sm:text-[1.15rem]">
+          A private Linux computer in the cloud, a code editor and short lessons with Byte. On the phone you already own.
+        </motion.p>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.62 }}
+          className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Magnetic>
+            <Link href="/#get" className="group inline-flex items-center gap-2.5 rounded-full bg-ink py-3.5 pl-6 pr-5 text-[0.95rem] font-semibold text-white transition-colors hover:bg-violet-deep">
+              Get Uptime free <Arrow className="h-[18px] w-[18px] transition-transform group-hover:translate-x-1" />
             </Link>
-          </motion.div>
-          <motion.dl initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.95 }}
-            className="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-ink/10 pt-6">
-            {[["70", "lessons"], ["6", "stages"], ["0", "laptops needed"]].map(([n, l]) => (
-              <div key={l}>
-                <dt className="sr-only">{l}</dt>
-                <dd className="font-display text-[2.2rem] font-bold leading-none tracking-tight">{n}</dd>
-                <dd className="mt-1.5 text-[0.85rem] text-muted">{l}</dd>
-              </div>
-            ))}
-          </motion.dl>
-        </div>
-
-        {/* The stage: three real screens on a violet slab, with live bits of the app around them. */}
-        <div className="relative mx-auto h-[560px] w-full max-w-[480px] sm:h-[660px]">
-          <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.2, ease: EASE }}
-            className="absolute inset-x-[6%] bottom-0 top-[8%] rounded-[3rem] bg-violet" />
-          <motion.img src="/art/prop-sparkle.webp" alt="" aria-hidden width={160} height={160} className="absolute right-[4%] top-[3%] z-10 w-14"
-            initial={{ opacity: 0, rotate: -30 }} animate={{ opacity: 1, rotate: 0 }} transition={{ duration: 1, delay: 0.9 }} />
-
-          <motion.div style={{ rotate: sideL }} className="absolute bottom-[3%] left-0 z-0 hidden w-[42%] origin-bottom sm:block"
-            initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1.2, ease: EASE, delay: 0.35 }}>
-            <Phone screen="s-learn" alt="The Learn tab with every course and practice path" sizes="220px" />
-          </motion.div>
-          <motion.div style={{ rotate: sideR }} className="absolute bottom-[3%] right-0 z-0 hidden w-[42%] origin-bottom sm:block"
-            initial={{ opacity: 0, x: -60 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1.2, ease: EASE, delay: 0.35 }}>
-            <Phone screen="s-hunt-terminal" alt="A real Linux terminal inside Key Hunt" sizes="220px" />
-          </motion.div>
-          <motion.div style={{ y: lift }} className="absolute bottom-[-6%] left-1/2 z-10 w-[62%] -translate-x-1/2 sm:w-[52%]"
-            initial={{ opacity: 0, y: 80 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.3, ease: EASE, delay: 0.15 }}>
-            <Phone screen="s-home" alt="Uptime home screen with streak, XP and the next lesson" sizes="(min-width: 640px) 280px, 62vw" priority />
-          </motion.div>
-
-          <Float mx={mx} my={my} depth={1.2} delay={1.0} className="left-[-2%] top-[16%] sm:left-[-8%]">
-            <div className="cmd flex items-center gap-2 bg-ink text-[0.78rem] text-white shadow-xl sm:text-[0.85rem]">
-              <span className="text-orange">$</span> cat note.txt | unlock
-            </div>
-          </Float>
-          <Float mx={mx} my={my} depth={-0.9} delay={1.15} className="right-[-1%] top-[30%] sm:right-[-6%]">
-            <div className="flex items-center gap-2 rounded-2xl bg-yellow px-3.5 py-2.5 font-display text-[1.05rem] font-bold shadow-xl">
-              <Bolt className="h-5 w-5" /> +30 XP
-            </div>
-          </Float>
-          <Float mx={mx} my={my} depth={0.7} delay={1.3} className="bottom-[20%] left-[-2%] sm:left-[-9%]">
-            <div className="flex items-center gap-3 rounded-2xl bg-paper p-2.5 pr-4 shadow-xl ring-1 ring-ink/5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-green text-white"><Check className="h-5 w-5" /></span>
-              <span className="leading-tight"><b className="block text-[0.95rem]">Accepted</b><span className="text-[0.78rem] text-muted">9 of 9 tests passed</span></span>
-            </div>
-          </Float>
-          <Float mx={mx} my={my} depth={-1.3} delay={1.45} className="bottom-[9%] right-[-2%] sm:right-[-7%]">
-            <div className="flex items-center gap-2 rounded-2xl bg-ink px-3.5 py-2.5 text-white shadow-xl">
-              <Flame className="h-6 w-6" /><span className="font-display text-[1.05rem] font-bold">5</span><span className="text-[0.8rem] text-white/60">day streak</span>
-            </div>
-          </Float>
-        </div>
+          </Magnetic>
+          <Link href="/#tour" className="inline-flex items-center rounded-full bg-paper px-5 py-3.5 text-[0.95rem] font-semibold ring-1 ring-ink/10 transition-colors hover:bg-surface">
+            See how it works
+          </Link>
+        </motion.div>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.8 }}
+          className="mt-6 flex flex-wrap items-center justify-center gap-x-5 [@media(max-height:780px)_and_(min-width:1024px)]:hidden gap-y-1 text-[0.85rem] text-muted">
+          {["Android, iPhone and web", "English and Tamil", "No laptop needed"].map((t) => (
+            <span key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-violet-deep" />{t}</span>
+          ))}
+        </motion.p>
       </div>
+
+      {/* A fan of real screens, angled in 3D, rising out of the bottom of the frame. */}
+      <motion.div style={{ y: rise }} className="relative mx-auto mt-10 w-full flex-1 sm:mt-12 lg:mt-[4vh]">
+        <div className="absolute inset-x-0 top-0 h-[560px] origin-top scale-[0.62] sm:scale-[0.8] lg:scale-100" style={{ perspective: "1800px", perspectiveOrigin: "50% 30%" }}>
+          {fan.map((f) => (
+            <div key={f.screen} className={`absolute left-1/2 top-0 ${f.side ? "hidden md:block" : ""}`}
+              style={{ zIndex: f.z, transform: `translateX(-50%) translate3d(${f.x}px, ${f.y}px, 0) rotateY(${f.rotY}deg) rotateZ(${f.rotZ}deg)`, transformStyle: "preserve-3d" }}>
+              <motion.div initial={{ opacity: 0, y: 120 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.3, ease: EASE, delay: f.d }}
+                className="drop-shadow-[0_40px_40px_rgb(30_30_60/0.18)]">
+                <Phone screen={f.screen} alt={f.alt} className={f.x === 0 ? "w-[250px]" : "w-[226px]"} sizes="250px" priority={f.x === 0} />
+              </motion.div>
+            </div>
+          ))}
+        </div>
+        <div className="h-[340px] sm:h-[420px] lg:h-[460px]" aria-hidden />
+      </motion.div>
     </section>
   );
 }

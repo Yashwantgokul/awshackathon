@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #f5f2ec;
+  --color-canvas: #fafaf8;
   --color-paper: #ffffff;
   --color-ink: #1e1e22;
   --color-night: #0d0d0f;
   --color-graphite: #2b2c31;
   --color-muted: #5f5e66;
   --color-subtle: #9c9ca4;
-  --color-line: #e3dfd8;
+  --color-line: #ebeae6;
+  --color-surface: #f3f3f1;
   --color-orange: #f29a5c;
   --color-orange-deep: #c8693a;
   --color-peach: #fbeadc;
@@ -22,9 +23,11 @@
   --color-mint: #bfe3cf;
   --color-green: #2f8a5b;
 
-  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-brand: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-serif: "Instrument Serif", Georgia, serif;
 
   --ease-out-soft: cubic-bezier(0.3, 1, 0.3, 1);
 }
@@ -38,18 +41,19 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  ::selection { background: var(--color-orange); color: var(--color-ink); }
+  ::selection { background: var(--color-lilac); color: var(--color-ink); }
   :focus-visible { outline: 2px solid var(--color-violet); outline-offset: 3px; border-radius: 6px; }
   h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
   p { text-wrap: pretty; }
 }
 
 /* Display type: tight, heavy, a little optical character from Bricolage. */
-.display { font-family: var(--font-display); font-weight: 750; letter-spacing: -0.045em; line-height: 0.92; font-variation-settings: "opsz" 96; }
+.display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.035em; line-height: 1.04; }
+.accent { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; color: var(--color-violet-deep); }
 .eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
 
 /* The brand mark of the site: a terminal caret. */
-.caret { display: inline-block; width: 0.5em; height: 0.78em; margin-left: 0.06em; background: var(--color-orange); vertical-align: -0.04em; border-radius: 0.06em; animation: blink 1.1s steps(1) infinite; }
+.caret { display: inline-block; width: 0.5em; height: 0.78em; margin-left: 0.06em; background: var(--color-violet); vertical-align: -0.04em; border-radius: 0.06em; animation: blink 1.1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 
 /* A command chip, the way the app draws them above the keyboard. */

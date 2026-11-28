@@ -10,11 +10,11 @@ export function Arena() {
   const [i, setI] = useState(0);
   const a = arenas[i];
   return (
-    <section id="arena" className="overflow-hidden bg-ink px-5 py-24 text-white sm:px-8 sm:py-32">
+    <section id="arena" className="overflow-hidden bg-night px-5 py-24 text-white sm:px-8 sm:py-32">
       <div className="mx-auto max-w-6xl">
         <div className="text-center">
-          <Reveal><p className="eyebrow text-orange">Practice</p></Reveal>
-          <SplitHeading text="Five ways to practise for real." accent={["real."]} className="display mx-auto mt-5 max-w-4xl text-[clamp(2.6rem,6vw,5rem)]" />
+          <Reveal><p className="eyebrow text-lilac">Practice</p></Reveal>
+          <SplitHeading text="Five ways to practise for real." accent={["real."]} className="display mx-auto mt-5 max-w-4xl text-[clamp(2.4rem,5vw,4.2rem)]" />
           <Reveal delay={0.1}><p className="mx-auto mt-6 max-w-2xl text-[1.08rem] leading-relaxed text-white/60">Courses teach the idea. The practice paths sit in the same list and make you use it: a wargame, an incident round, a coding path, a design lab and a website builder.</p></Reveal>
         </div>
 
@@ -22,7 +22,7 @@ export function Arena() {
           {arenas.map((x, k) => (
             <button key={x.id} role="tab" aria-selected={k === i} aria-controls="arena-panel" onClick={() => setI(k)}
               className={`relative shrink-0 rounded-full px-4 py-2.5 text-[0.9rem] font-semibold transition-colors sm:px-5 ${k === i ? "text-ink" : "text-white/70 hover:text-white"}`}>
-              {k === i && <motion.span layoutId="arena-pill" className="absolute inset-0 rounded-full bg-orange" transition={{ duration: 0.5, ease: EASE }} />}
+              {k === i && <motion.span layoutId="arena-pill" className="absolute inset-0 rounded-full bg-white" transition={{ duration: 0.5, ease: EASE }} />}
               <span className="relative">{x.name}</span>
             </button>
           ))}
@@ -37,7 +37,7 @@ export function Arena() {
               <dl className="mt-8 grid grid-cols-3 divide-x divide-white/10 border-y border-white/10">
                 {a.facts.map(([v, l]) => (
                   <div key={l} className="px-3 py-4 first:pl-0">
-                    <dd className="font-display text-[1.15rem] font-bold leading-tight text-orange sm:text-[1.35rem]">{v}</dd>
+                    <dd className="font-display text-[1.15rem] font-bold leading-tight text-lilac sm:text-[1.35rem]">{v}</dd>
                     <dt className="mt-1 text-[0.8rem] text-white/50">{l}</dt>
                   </div>
                 ))}

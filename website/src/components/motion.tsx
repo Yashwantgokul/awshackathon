@@ -43,7 +43,7 @@ export function SplitHeading({ text, as: Tag = "h2", className, delay = 0, accen
         {words.map((w, i) => (
           <Fragment key={i}>
           <span className="-mb-[0.14em] inline-block overflow-hidden pb-[0.14em] align-bottom">
-            <motion.span className={`inline-block will-change-transform ${acc.has(clean(w)) ? "text-orange" : ""}`}
+            <motion.span className={`inline-block will-change-transform ${acc.has(clean(w)) ? "accent pr-[0.06em]" : ""}`}
               variants={{ hidden: { y: "110%", rotate: 3 }, show: { y: "0%", rotate: 0, transition: { duration: 1, ease: EASE } } }}>
               {w}
               {caret && i === words.length - 1 && <span className="caret" />}

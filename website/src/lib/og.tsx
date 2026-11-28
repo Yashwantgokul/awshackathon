@@ -14,7 +14,7 @@ const uri = async (file: string, w: number) =>
 
 export async function renderOg({ eyebrow, headline, screen = "s-home" }: { eyebrow: string; headline: string; screen?: string }) {
   const [display, body, mono, shot, icon] = await Promise.all([
-    font("bricolage-grotesque", "bricolage-grotesque-latin-800-normal.woff"),
+    font("plus-jakarta-sans", "plus-jakarta-sans-latin-800-normal.woff"),
     font("plus-jakarta-sans", "plus-jakarta-sans-latin-500-normal.woff"),
     font("jetbrains-mono", "jetbrains-mono-latin-500-normal.woff"),
     uri(`public/img/${screen}-600.webp`, 600),
@@ -37,7 +37,7 @@ export async function renderOg({ eyebrow, headline, screen = "s-home" }: { eyebr
                 <span style={{ color: "#F29A5C", marginRight: 10 }}>$</span>{eyebrow}
               </span>
             </div>
-            <div style={{ display: "flex", flexWrap: "wrap", marginTop: 26, fontFamily: "Bricolage", fontSize: size, lineHeight: 0.98, letterSpacing: -size * 0.045, color: "#1E1E22" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", marginTop: 26, fontFamily: "Bricolage", fontSize: size, lineHeight: 0.98, letterSpacing: -size * 0.035, color: "#1E1E22" }}>
               {words.map((w, i) => (
                 <span key={i} style={{ display: "flex", alignItems: "flex-end", marginRight: size * 0.22 }}>
                   {w}

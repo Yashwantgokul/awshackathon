@@ -31,7 +31,7 @@ export function Footer() {
               A real Linux computer, a code editor and a cloud lab, on the phone you already own.
             </p>
             <p className="mt-6 font-mono text-[0.8rem] text-white/45">
-              <span className="text-orange">student@uptime</span>:~$ echo &quot;see you tomorrow&quot;
+              <span className="text-lilac">student@uptime</span>:~$ echo &quot;see you tomorrow&quot;
             </p>
           </div>
           {cols.map((c) => (
@@ -40,7 +40,7 @@ export function Footer() {
               <ul className="mt-4 space-y-2.5">
                 {c.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="text-[0.95rem] text-white/75 transition-colors hover:text-orange">{l.label}</Link>
+                    <Link href={l.href} className="text-[0.95rem] text-white/75 transition-colors hover:text-lilac">{l.label}</Link>
                   </li>
                 ))}
               </ul>
@@ -50,7 +50,7 @@ export function Footer() {
             <h2 className="eyebrow text-white/40">Get the app</h2>
             <p className="mt-4 text-[0.95rem] text-white/60">Android, iPhone and the web. Start without an account.</p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <Link href="/#get" className="group inline-flex items-center gap-2 rounded-full bg-orange px-4 py-2.5 text-[0.9rem] font-semibold text-ink transition-colors hover:bg-white">
+              <Link href="/#get" className="group inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[0.9rem] font-semibold text-ink transition-colors hover:bg-lilac">
                 Get Uptime <Arrow className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <a href={site.repo} className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[0.9rem] font-semibold ring-1 ring-white/20 transition-colors hover:bg-white/10">
@@ -70,7 +70,7 @@ export function Footer() {
 
       {/* The wordmark, with Byte peeking over it. */}
       <div className="relative mx-auto max-w-[110rem] select-none overflow-hidden px-3 pt-[11vw] text-center" aria-hidden>
-        <motion.div className="relative font-display font-extrabold leading-[0.78] tracking-[-0.07em] text-[#f5f2ec]"
+        <motion.div className="relative font-[family-name:var(--font-brand)] font-extrabold leading-[0.78] tracking-[-0.07em] text-[#f5f2ec]"
           style={{ fontSize: "min(23vw, 26rem)" }}
           initial={{ y: "35%" }} whileInView={{ y: "6%" }} viewport={{ once: true }} transition={{ duration: 1.4, ease: EASE }}>
           uptime

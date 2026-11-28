@@ -25,12 +25,12 @@ const services = ["Cognito", "API Gateway", "Lambda", "DynamoDB", "S3", "CloudFr
 
 export function Cloud() {
   return (
-    <section id="cloud" className="px-5 py-24 sm:px-8 sm:py-32">
+    <section id="cloud" className="px-5 py-28 sm:px-8 sm:py-40">
       <div className="mx-auto max-w-6xl">
         <div className="grid gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
           <div>
-            <Reveal><p className="eyebrow text-orange-deep">How it works</p></Reveal>
-            <SplitHeading text="Real, not simulated." accent={["simulated."]} className="display mt-5 text-[clamp(2.8rem,6.4vw,5.4rem)]" />
+            <Reveal><p className="eyebrow text-violet-deep">How it works</p></Reveal>
+            <SplitHeading text="Real, not simulated." accent={["simulated."]} className="display mt-5 text-[clamp(2.4rem,5vw,4.2rem)]" />
             <Reveal delay={0.1}>
               <p className="mt-6 max-w-lg text-[1.08rem] leading-relaxed text-muted">
                 When you tap Start, a computer really starts. Uptime runs on one AWS stack in Mumbai, built so that ten students and ten thousand cost about the same per student.
@@ -60,7 +60,7 @@ export function Cloud() {
                     initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: "0px 0px -8% 0px" }}
                     transition={{ duration: 0.5, ease: EASE, delay: 0.15 + k * 0.22 }}>
                     <span className="text-lilac">{who}</span>
-                    <span className={tag === "pass" ? "text-[#7CDCA0]" : tag === "stop" ? "text-white/40" : "text-orange"}>{tag}</span>
+                    <span className={tag === "pass" ? "text-[#7CDCA0]" : tag === "stop" ? "text-white/40" : "text-lilac"}>{tag}</span>
                     <span className="text-white/80">{msg}</span>
                   </motion.li>
                 ))}
