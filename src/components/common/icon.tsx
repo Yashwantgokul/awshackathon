@@ -210,6 +210,12 @@ const glyphs = {
       <Path d="m4 7 8 6 8-6" />
     </>
   ),
+  phone: () => (
+    <>
+      <Rect x="7" y="2.5" width="10" height="19" rx="2.6" />
+      <Path d="M10.5 18.5h3" />
+    </>
+  ),
   code: () => <Path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13" />,
   task: () => (
     <>
