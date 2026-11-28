@@ -76,9 +76,9 @@ export function LearningHeatmap({ history, streak }: { history: Record<string, n
       <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         <View style={{ flexDirection: 'row', paddingLeft: LABEL_W, gap: GAP, height: 16 }}>
           {months.map((m, i) => (
-            <View key={i} style={{ width: cell, overflow: 'visible' }}>
+            <View key={i} style={{ width: cell }}>
               {m !== '' && (
-                <Txt variant="small" color={colors.muted} numberOfLines={1} style={styles.month}>
+                <Txt variant="small" color={colors.muted} style={styles.month}>
                   {m}
                 </Txt>
               )}
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   card: { padding: 16, borderRadius: radii.xl, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.surface, gap: 12 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 30, paddingHorizontal: 10, borderRadius: 15, backgroundColor: colors.peach },
-  month: { fontSize: 10.5, width: 40 },
+  month: { position: 'absolute', left: 0, top: 0, width: 40, fontSize: 10.5 },
   dayLabel: { fontSize: 10 },
   future: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.surface },
   picked: { borderWidth: 2, borderColor: colors.ink },
