@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/common/icon';
 import { ProgressBar } from '@/components/common/progress';
 import { Txt } from '@/components/common/txt';
-import { Nila } from '@/components/companion/nila';
+import { Byte } from '@/components/companion/byte';
 import { Coin, StatIcon } from '@/components/game/game-icon';
 import { colors, radii, space } from '@/theme/tokens';
 import type { DesignResult, DesignScenario } from '@/types/design';
@@ -92,7 +92,7 @@ export function RunReport({ scenario, result: r, previous, rewarded }: Props) {
           </View>
         </View>
         <View style={styles.heroStory}>
-          <Nila size={78} mood={r.passed ? 'cheer' : failedCount > 1 ? 'sad' : 'thinking'} />
+          <Byte size={86} pose={r.passed ? 'cheer' : 'idle'} mood={r.passed ? 'excited' : failedCount > 1 ? 'surprised' : 'thinking'} />
           <Txt variant="body" color="#E7E6EE" style={{ flex: 1 }}>
             {r.advice}
           </Txt>

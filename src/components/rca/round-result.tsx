@@ -4,7 +4,7 @@ import { Avatar } from '@/components/common/bits';
 import { Icon, type IconName } from '@/components/common/icon';
 import { ProgressBar } from '@/components/common/progress';
 import { Txt } from '@/components/common/txt';
-import { Nila } from '@/components/companion/nila';
+import { Byte } from '@/components/companion/byte';
 import { Coin, RankCrest, StatIcon } from '@/components/game/game-icon';
 import { RCA_MAX_SCORE, RCA_POINTS, rcaTierFor } from '@/data/rca-tiers';
 import { useAppStore } from '@/state/app-store';
@@ -73,7 +73,7 @@ export function RoundResult({ result: r }: { result: RcaResult }) {
         </Txt>
         <ProgressBar ratio={r.percentile / 100} color={colors.yellow} track={colors.slate} height={6} label={better} />
         <View style={styles.heroStory}>
-          <Nila size={84} mood={mood} />
+          <Byte size={92} pose={mood === 'cheer' ? 'cheer' : 'idle'} mood={mood === 'cheer' ? 'excited' : mood === 'thinking' ? 'thinking' : 'surprised'} />
           <View style={{ flex: 1, gap: 3 }}>
             <Txt variant="h2" color={colors.white}>
               {head.title}
