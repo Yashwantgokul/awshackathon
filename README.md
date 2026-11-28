@@ -29,7 +29,7 @@ It is a React Native app (iOS, Android and web) on a serverless AWS backend, bui
 
 | You have | Do this |
 | --- | --- |
-| An Android phone | Build and install the APK with one command, see [Install it on your phone for free](#install-it-on-your-phone-for-free) |
+| An Android phone | [Download the APK](https://expo.dev/accounts/itzprodhosh/projects/learning-app/builds/42f3f8ed-117f-4fee-a83b-5e70f9b4a3e7), open it on the phone and allow installs from unknown sources. More in [Install it on your phone for free](#install-it-on-your-phone-for-free) |
 | An iPhone | Install **Expo Go**, run `npx expo start` on a computer, scan the QR code |
 | A computer only | `npm install` then `npx expo start`, press `w` |
 
@@ -316,7 +316,7 @@ No app store account or laptop is needed for the demo.
 
 **iPhone and Android, with Expo Go:** install **Expo Go**, run `npx expo start` on a computer, and scan the QR code (iPhone: the Camera app, Android: inside Expo Go). Phone and computer must be on the same Wi-Fi.
 
-**Android APK:**
+**Android APK:** [download the latest build](https://expo.dev/accounts/itzprodhosh/projects/learning-app/builds/42f3f8ed-117f-4fee-a83b-5e70f9b4a3e7) and open it on an Android phone. To build your own:
 
 ```bash
 npx eas-cli@latest build -p android --profile preview
