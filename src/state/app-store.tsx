@@ -179,9 +179,10 @@ const initialState: AppState = {
 
 const SITE_DEPLOY_XP = 100;
 
-let activityId = 100;
+let activitySeq = 0;
+/** Ids must stay unique across launches: activity is saved, so a bare counter would repeat after a restart. */
 const activity = (kind: ActivityItem['kind'], title: string, detail: string): ActivityItem => ({
-  id: `act-${(activityId += 1)}`,
+  id: `act-${Date.now().toString(36)}-${(activitySeq += 1)}-${Math.random().toString(36).slice(2, 6)}`,
   kind,
   title,
   detail,
