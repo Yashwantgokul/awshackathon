@@ -128,18 +128,18 @@ RCA Arena is a timed incident round. The System Design Lab deploys the student's
 
 Four home screen widgets keep the daily habit in sight: your streak, your profile, the lesson to pick up next and a learning heatmap. They update whenever progress changes.
 
+<details>
+<summary><b>Show the four widgets</b></summary>
+<br>
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/widget-streak.png" width="250" alt="Streak widget"></td>
-    <td align="center"><img src="docs/widget-profile.png" width="250" alt="Profile widget"></td>
-  </tr>
-  <tr>
-    <td align="center" colspan="2"><img src="docs/widget-continue.png" width="510" alt="Continue learning widget"></td>
-  </tr>
-  <tr>
-    <td align="center" colspan="2"><img src="docs/widget-heatmap.png" width="510" alt="Learning heatmap widget"></td>
+    <td align="center"><img src="docs/widget-streak.png" width="170" alt="Streak widget"></td>
+    <td align="center"><img src="docs/widget-profile.png" width="170" alt="Profile widget"></td>
+    <td align="center"><img src="docs/widget-continue.png" width="260" alt="Continue learning widget"></td>
+    <td align="center"><img src="docs/widget-heatmap.png" width="260" alt="Learning heatmap widget"></td>
   </tr>
 </table>
+</details>
 
 Built with `expo-widgets` (SwiftUI on iOS, Jetpack Compose on Android) in `src/widgets/`. The images are previews rendered from the same layouts and demo data. Widgets are native, so install the Android APK to see them; Expo Go does not show them.
 
