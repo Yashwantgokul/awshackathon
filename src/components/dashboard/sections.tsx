@@ -254,6 +254,15 @@ const activityLook: Record<ActivityItem['kind'], { icon: IconName; bg: string; f
 };
 
 export function ActivityList({ items }: { items: ActivityItem[] }) {
+  if (items.length === 0) {
+    return (
+      <View style={[styles.activity, { padding: 16 }]}>
+        <Txt variant="small" color={colors.muted}>
+          Nothing here yet. Finish your first lesson and it will show up.
+        </Txt>
+      </View>
+    );
+  }
   return (
     <View style={styles.activity}>
       {items.map((item, i) => {

@@ -3,13 +3,11 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EmptyState, LoadingBlocks } from '@/components/common/bits';
-import { ScreenHeader } from '@/components/common/header';
 import { Icon } from '@/components/common/icon';
-import { ProgressBar } from '@/components/common/progress';
-import { Screen } from '@/components/common/screen';
+import { labArt } from '@/components/common/lab-art';
+import { TabPage } from '@/components/common/tab-page';
 import { Txt } from '@/components/common/txt';
-import { RankCrest } from '@/components/game/game-icon';
-import { RCA_POINTS, rcaTierFor, rcaTierProgress } from '@/data/rca-tiers';
+import { RCA_POINTS } from '@/data/rca-tiers';
 import { useResource } from '@/hooks/use-resource';
 import { rcaService } from '@/services';
 import { useAppStore } from '@/state/app-store';
@@ -34,32 +32,28 @@ export default function RcaArenaScreen() {
   const { state } = useAppStore();
   const { data: cases, loading, error, reload } = useResource(() => rcaService.listCases(), []);
   const { rating, played } = state.rca;
-  const tier = rcaTierFor(rating);
   const records = Object.values(played);
   const wins = records.filter((r) => r.placement === 1).length;
   const [rules, setRules] = useState(false);
   const firstNew = cases?.find((c) => !played[c.id])?.id;
 
-  return (
-    <Screen>
-      <ScreenHeader fallback="/labs" title="RCA Arena" right={<View style={{ width: 46 }} />} />
-      <View style={styles.page}>
-        <View style={styles.hero}>
-          <RankCrest rank={tier.name} size={72} />
-          <View style={{ flex: 1, gap: 4 }}>
-            <Txt variant="kicker" color={colors.orangeSoft}>
-              {tier.name.toUpperCase()} INVESTIGATOR
-            </Txt>
-            <Txt variant="display" color={colors.white} style={{ fontSize: 32, lineHeight: 36 }}>
-              {rating}
-            </Txt>
-            <ProgressBar ratio={rcaTierProgress(rating)} color={colors.orange} track={colors.slate} height={6} />
-            <Txt variant="small" color={colors.subtle}>
-              {tier.next ? `${tier.next - rating} to next tier` : 'Top tier reached'} · {records.length} played · {wins} won
-            </Txt>
-          </View>
-        </View>
+  const pill = (label: string) => (
+    <View key={label} style={styles.headPill}>
+      <Txt variant="label" color={colors.white} style={{ fontSize: 12.5 }}>
+        {label}
+      </Txt>
+    </View>
+  );
 
+  return (
+    <TabPage
+      back="/labs"
+      color="#9AD3B3"
+      title="RCA Arena"
+      subtitle="Find the root cause of an outage."
+      image={labArt.magnify}
+      headerExtra={<View style={styles.headPills}>{[pill(`Rating ${rating}`), pill(`${records.length} played`), pill(`${wins} won`)]}</View>}>
+      <View style={{ gap: space.md }}>
         <View style={styles.steps}>
           {['Read the clues', 'Pin the proof', 'Name cause and fix'].map((step, i) => (
             <View key={step} style={styles.step}>
@@ -154,13 +148,13 @@ export default function RcaArenaScreen() {
           );
         })}
       </View>
-    </Screen>
+    </TabPage>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { paddingHorizontal: space.gutter, paddingTop: space.md, gap: space.md },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: space.lg, borderRadius: radii.xl, backgroundColor: colors.charcoal },
+  headPills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  headPill: { height: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: colors.charcoal, justifyContent: 'center' },
   steps: { flexDirection: 'row', gap: 6, padding: 10, borderRadius: radii.md, backgroundColor: colors.surface },
   step: { flex: 1, alignItems: 'center', gap: 4 },
   stepNum: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.charcoal, alignItems: 'center', justifyContent: 'center' },

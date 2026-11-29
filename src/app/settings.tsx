@@ -101,23 +101,15 @@ export default function SettingsScreen() {
           />
         </RowGroup>
 
-        <RowGroup title="Privacy and about">
-          <Row icon="shield" label="Privacy" detail="How your data is handled" onPress={() => router.push('/about')} bubble={colors.greenSoft} tint={colors.green} />
-          <Row icon="help" label="Help and support" onPress={() => router.push('/help')} />
+        <RowGroup title="Help and about">
+          <Row icon="help" label="App guide" detail="A quick tour of everything" onPress={() => router.push('/guide')} bubble={colors.yellowSoft} tint="#8A6A12" />
+          <Row icon="shield" label="Privacy" detail="What we keep and why" onPress={() => router.push('/privacy')} bubble={colors.greenSoft} tint={colors.green} />
+          <Row icon="info" label="Help and support" onPress={() => router.push('/help')} />
           <Row icon="info" label="About Uptime" value="v1.0 preview" onPress={() => router.push('/about')} />
         </RowGroup>
 
-        <RowGroup title="Demo tools">
-          <ToggleRow
-            icon="wifi"
-            label="Simulate lab failure"
-            detail="Next lab launch shows the error and retry screen"
-            value={s.simulateLabFailure}
-            onChange={(v) => actions.updateSettings({ simulateLabFailure: v })}
-            bubble={colors.peach}
-            tint={colors.orangeDeep}
-          />
-          <Row icon="refresh" label="Reset demo progress" danger onPress={() => setConfirmReset(true)} />
+        <RowGroup title="Your data">
+          <Row icon="refresh" label="Reset my progress" detail="Start again from zero" danger onPress={() => setConfirmReset(true)} />
         </RowGroup>
 
         <Txt variant="small" color={colors.subtle} align="center">
@@ -132,10 +124,10 @@ export default function SettingsScreen() {
               <Icon name="refresh" size={24} color={colors.red} />
             </View>
             <Txt variant="h2" align="center">
-              Reset demo progress?
+              Reset your progress?
             </Txt>
             <Txt variant="body" color={colors.muted} align="center">
-              XP, lessons, badges and your profile go back to the starting demo values.
+              XP, coins, lessons, badges and streak go back to zero. This cannot be undone.
             </Txt>
             <Button
               label="Reset progress"

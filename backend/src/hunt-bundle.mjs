@@ -1,5 +1,5 @@
 // src/data/hunt-levels.ts
-var t = (en, ta) => ({ en, ta });
+var t = (en) => ({ en });
 var NAMES = [
   "Anbu",
   "Bala",
@@ -29,25 +29,23 @@ var huntLevels = [
   {
     id: "front-desk",
     number: 1,
-    room: t("The Front Desk", "\u0BAE\u0BC1\u0BA9\u0BCD \u0BAE\u0BC7\u0B9A\u0BC8"),
+    room: t("The Front Desk"),
     story: t(
-      "Kurinji, our school's old server, has gone silent. Before retiring, the caretaker locked every room and left a note at the front desk.",
-      "\u0BA8\u0BAE\u0BCD \u0BAA\u0BB3\u0BCD\u0BB3\u0BBF\u0BAF\u0BBF\u0BA9\u0BCD \u0BAA\u0BB4\u0BC8\u0BAF \u0B9A\u0BB0\u0BCD\u0BB5\u0BB0\u0BCD \u0B95\u0BC1\u0BB1\u0BBF\u0B9E\u0BCD\u0B9A\u0BBF \u0B85\u0BAE\u0BC8\u0BA4\u0BBF\u0BAF\u0BBE\u0B95\u0BBF\u0BB5\u0BBF\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1. \u0B93\u0BAF\u0BCD\u0BB5\u0BC1 \u0BAA\u0BC6\u0BB1\u0BC1\u0BAE\u0BCD \u0BAE\u0BC1\u0BA9\u0BCD, \u0B95\u0BBE\u0BAA\u0BCD\u0BAA\u0BBE\u0BB3\u0BB0\u0BCD \u0B92\u0BB5\u0BCD\u0BB5\u0BCA\u0BB0\u0BC1 \u0B85\u0BB1\u0BC8\u0BAF\u0BC8\u0BAF\u0BC1\u0BAE\u0BCD \u0BAA\u0BC2\u0B9F\u0BCD\u0B9F\u0BBF, \u0BAE\u0BC1\u0BA9\u0BCD \u0BAE\u0BC7\u0B9A\u0BC8\u0BAF\u0BBF\u0BB2\u0BCD \u0B92\u0BB0\u0BC1 \u0B95\u0BC1\u0BB1\u0BBF\u0BAA\u0BCD\u0BAA\u0BC8 \u0BB5\u0BC8\u0BA4\u0BCD\u0BA4\u0BC1\u0B9A\u0BCD \u0B9A\u0BC6\u0BA9\u0BCD\u0BB1\u0BBE\u0BB0\u0BCD."
+      "Kurinji, our school's old server, has gone silent. Before retiring, the caretaker locked every room and left a note at the front desk."
     ),
-    goal: t("Read the note and unlock the next room.", "\u0B95\u0BC1\u0BB1\u0BBF\u0BAA\u0BCD\u0BAA\u0BC8\u0BAA\u0BCD \u0BAA\u0B9F\u0BBF\u0BA4\u0BCD\u0BA4\u0BC1 \u0B85\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4 \u0B85\u0BB1\u0BC8\u0BAF\u0BC8\u0BA4\u0BCD \u0BA4\u0BBF\u0BB1\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD."),
+    goal: t("Read the note and unlock the next room."),
     skills: ["ls", "cat"],
     chips: ["ls", "cat note.txt"],
     xp: 30,
     coins: 5,
     hints: [
-      t("Type ls to see what is on the desk.", "\u0BAE\u0BC7\u0B9A\u0BC8\u0BAF\u0BBF\u0BB2\u0BCD \u0B8E\u0BA9\u0BCD\u0BA9 \u0B87\u0BB0\u0BC1\u0B95\u0BCD\u0B95\u0BBF\u0BB1\u0BA4\u0BC1 \u0B8E\u0BA9\u0BCD\u0BB1\u0BC1 \u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95 ls \u0B8E\u0BA9\u0BCD\u0BB1\u0BC1 \u0BA4\u0B9F\u0BCD\u0B9F\u0B9A\u0BCD\u0B9A\u0BC1 \u0B9A\u0BC6\u0BAF\u0BCD\u0BAF\u0BB5\u0BC1\u0BAE\u0BCD."),
-      t("cat shows what is inside a file. Try cat note.txt", "\u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BBF\u0BA9\u0BCD \u0B89\u0BB3\u0BCD\u0BB3\u0BC7 \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BA4\u0BC8 cat \u0B95\u0BBE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD. cat note.txt \u0BAE\u0BC1\u0BAF\u0BB1\u0BCD\u0B9A\u0BBF\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD."),
-      t("Send the note to the lock: cat note.txt | unlock", "\u0B95\u0BC1\u0BB1\u0BBF\u0BAA\u0BCD\u0BAA\u0BC8\u0BAA\u0BCD \u0BAA\u0BC2\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0B85\u0BA9\u0BC1\u0BAA\u0BCD\u0BAA\u0BB5\u0BC1\u0BAE\u0BCD: cat note.txt | unlock")
+      t("Type ls to see what is on the desk."),
+      t("cat shows what is inside a file. Try cat note.txt"),
+      t("Send the note to the lock: cat note.txt | unlock")
     ],
     solution: ["cat note.txt | unlock"],
     learned: t(
-      "ls lists files, cat reads them, and | sends one command's output into another.",
-      "ls \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BB3\u0BC8\u0BAA\u0BCD \u0BAA\u0B9F\u0BCD\u0B9F\u0BBF\u0BAF\u0BB2\u0BBF\u0B9F\u0BC1\u0BAE\u0BCD, cat \u0B85\u0BB5\u0BB1\u0BCD\u0BB1\u0BC8\u0BAA\u0BCD \u0BAA\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD, | \u0B92\u0BB0\u0BC1 \u0B95\u0B9F\u0BCD\u0B9F\u0BB3\u0BC8\u0BAF\u0BBF\u0BA9\u0BCD \u0BB5\u0BC6\u0BB3\u0BBF\u0BAF\u0BC0\u0B9F\u0BCD\u0B9F\u0BC8 \u0BAE\u0BB1\u0BCD\u0BB1\u0BCA\u0BA9\u0BCD\u0BB1\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0B85\u0BA9\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1\u0BAE\u0BCD."
+      "ls lists files, cat reads them, and | sends one command's output into another."
     ),
     build: ({ key }) => ({
       "welcome.txt": "Welcome to Kurinji.\nPlease sign in at the front desk.\n",
@@ -64,25 +62,23 @@ ${key}
   {
     id: "filing-cabinet",
     number: 2,
-    room: t("The Filing Cabinet", "\u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BC1 \u0B85\u0BB2\u0BAE\u0BBE\u0BB0\u0BBF"),
+    room: t("The Filing Cabinet"),
     story: t(
-      "This room holds a cabinet with a drawer for every year. A notice says which year matters.",
-      "\u0B87\u0BA8\u0BCD\u0BA4 \u0B85\u0BB1\u0BC8\u0BAF\u0BBF\u0BB2\u0BCD \u0B92\u0BB5\u0BCD\u0BB5\u0BCA\u0BB0\u0BC1 \u0B86\u0BA3\u0BCD\u0B9F\u0BC1\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD \u0B92\u0BB0\u0BC1 \u0B87\u0BB4\u0BC1\u0BAA\u0BCD\u0BAA\u0BB1\u0BC8 \u0B95\u0BCA\u0BA3\u0BCD\u0B9F \u0B85\u0BB2\u0BAE\u0BBE\u0BB0\u0BBF \u0B89\u0BB3\u0BCD\u0BB3\u0BA4\u0BC1. \u0B8E\u0BA8\u0BCD\u0BA4 \u0B86\u0BA3\u0BCD\u0B9F\u0BC1 \u0BAE\u0BC1\u0B95\u0BCD\u0B95\u0BBF\u0BAF\u0BAE\u0BCD \u0B8E\u0BA9\u0BCD\u0BB1\u0BC1 \u0B93\u0BB0\u0BCD \u0B85\u0BB1\u0BBF\u0BB5\u0BBF\u0BAA\u0BCD\u0BAA\u0BC1 \u0B9A\u0BCA\u0BB2\u0BCD\u0B95\u0BBF\u0BB1\u0BA4\u0BC1."
+      "This room holds a cabinet with a drawer for every year. A notice says which year matters."
     ),
-    goal: t("Find the right year's drawer and use its key.", "\u0B9A\u0BB0\u0BBF\u0BAF\u0BBE\u0BA9 \u0B86\u0BA3\u0BCD\u0B9F\u0BBF\u0BA9\u0BCD \u0B87\u0BB4\u0BC1\u0BAA\u0BCD\u0BAA\u0BB1\u0BC8\u0BAF\u0BC8\u0B95\u0BCD \u0B95\u0BA3\u0BCD\u0B9F\u0BC1\u0BAA\u0BBF\u0B9F\u0BBF\u0BA4\u0BCD\u0BA4\u0BC1 \u0B85\u0BA4\u0BA9\u0BCD \u0B9A\u0BBE\u0BB5\u0BBF\u0BAF\u0BC8\u0BAA\u0BCD \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BB5\u0BC1\u0BAE\u0BCD."),
+    goal: t("Find the right year's drawer and use its key."),
     skills: ["cd", "pwd"],
     chips: ["ls", "cat notice.txt", "cd cabinet", "cd .."],
     xp: 30,
     coins: 5,
     hints: [
-      t("Read notice.txt to learn the year.", "\u0B86\u0BA3\u0BCD\u0B9F\u0BC8 \u0B85\u0BB1\u0BBF\u0BAF notice.txt-\u0B90\u0BAA\u0BCD \u0BAA\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD."),
-      t("Move into a folder with cd, for example cd cabinet. Use ls to look around.", "cd \u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BC1 \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BC1\u0BB1\u0BC8\u0B95\u0BCD\u0B95\u0BC1\u0BB3\u0BCD \u0B9A\u0BC6\u0BB2\u0BCD\u0BB2\u0BB5\u0BC1\u0BAE\u0BCD, \u0B89\u0BA4\u0BBE\u0BB0\u0BA3\u0BAE\u0BCD cd cabinet. \u0B9A\u0BC1\u0BB1\u0BCD\u0BB1\u0BBF\u0BAA\u0BCD \u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95 ls \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BB5\u0BC1\u0BAE\u0BCD."),
-      t("Use the year from the notice: cat cabinet/YEAR/receipt.txt | unlock", "\u0B85\u0BB1\u0BBF\u0BB5\u0BBF\u0BAA\u0BCD\u0BAA\u0BBF\u0BB2\u0BCD \u0B89\u0BB3\u0BCD\u0BB3 \u0B86\u0BA3\u0BCD\u0B9F\u0BC8\u0BAA\u0BCD \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BB5\u0BC1\u0BAE\u0BCD: cat cabinet/YEAR/receipt.txt | unlock")
+      t("Read notice.txt to learn the year."),
+      t("Move into a folder with cd, for example cd cabinet. Use ls to look around."),
+      t("Use the year from the notice: cat cabinet/YEAR/receipt.txt | unlock")
     ],
     solution: ["cat notice.txt", "cat cabinet/<year>/receipt.txt | unlock"],
     learned: t(
-      "cd moves between folders, and paths like cabinet/1987 reach deep folders in one step.",
-      "cd \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BC1\u0BB1\u0BC8\u0B95\u0BB3\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0B87\u0B9F\u0BC8\u0BAF\u0BC7 \u0BA8\u0B95\u0BB0\u0BCD\u0BA4\u0BCD\u0BA4\u0BC1\u0BAE\u0BCD. cabinet/1987 \u0BAA\u0BCB\u0BA9\u0BCD\u0BB1 \u0BAA\u0BBE\u0BA4\u0BC8\u0B95\u0BB3\u0BCD \u0B89\u0BB3\u0BCD\u0BB3\u0BC7 \u0B87\u0BB0\u0BC1\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BC1\u0BB1\u0BC8\u0BAF\u0BC8 \u0B92\u0BB0\u0BC7 \u0BAA\u0B9F\u0BBF\u0BAF\u0BBF\u0BB2\u0BCD \u0B85\u0B9F\u0BC8\u0BAF\u0BC1\u0BAE\u0BCD."
+      "cd moves between folders, and paths like cabinet/1987 reach deep folders in one step."
     ),
     build: ({ key, decoy, pick }) => {
       const years = [1979, 1985, 1987, 1992, 1998, 2004];
@@ -103,26 +99,25 @@ Drawer code: ${y === year ? key : decoy()}
   {
     id: "hidden-shelf",
     number: 3,
-    room: t("The Hidden Shelf", "\u0BAE\u0BB1\u0BC8\u0BB5\u0BBE\u0BA9 \u0B85\u0B9F\u0BC1\u0B95\u0BCD\u0B95\u0BC1"),
+    room: t("The Hidden Shelf"),
     story: t(
-      "The caretaker kept a spare key on the shelf, but a plain look shows only books.",
-      "\u0B95\u0BBE\u0BAA\u0BCD\u0BAA\u0BBE\u0BB3\u0BB0\u0BCD \u0B93\u0BB0\u0BCD \u0B89\u0BA4\u0BBF\u0BB0\u0BBF\u0B9A\u0BCD \u0B9A\u0BBE\u0BB5\u0BBF\u0BAF\u0BC8 \u0B85\u0B9F\u0BC1\u0B95\u0BCD\u0B95\u0BBF\u0BB2\u0BCD \u0BB5\u0BC8\u0BA4\u0BCD\u0BA4\u0BBE\u0BB0\u0BCD, \u0B86\u0BA9\u0BBE\u0BB2\u0BCD \u0B9A\u0BBE\u0BA4\u0BBE\u0BB0\u0BA3\u0BAE\u0BBE\u0B95\u0BAA\u0BCD \u0BAA\u0BBE\u0BB0\u0BCD\u0BA4\u0BCD\u0BA4\u0BBE\u0BB2\u0BCD \u0BAA\u0BC1\u0BA4\u0BCD\u0BA4\u0B95\u0B99\u0BCD\u0B95\u0BB3\u0BCD \u0BAE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BC7 \u0BA4\u0BC6\u0BB0\u0BBF\u0BAF\u0BC1\u0BAE\u0BCD."
+      "The caretaker kept a spare key on the shelf, but a plain look shows only books."
     ),
-    goal: t("Find the hidden file on the shelf.", "\u0B85\u0B9F\u0BC1\u0B95\u0BCD\u0B95\u0BBF\u0BB2\u0BCD \u0BAE\u0BB1\u0BC8\u0BA8\u0BCD\u0BA4\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BC8\u0B95\u0BCD \u0B95\u0BA3\u0BCD\u0B9F\u0BC1\u0BAA\u0BBF\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD."),
+    goal: t("Find the hidden file on the shelf."),
     skills: ["ls -a"],
     chips: ["ls", "cat note.txt", "ls shelf"],
     xp: 40,
     coins: 5,
     hints: [
-      t("File names that start with a dot are hidden from plain ls.", "\u0BAA\u0BC1\u0BB3\u0BCD\u0BB3\u0BBF\u0BAF\u0BBF\u0BB2\u0BCD \u0BA4\u0BCA\u0B9F\u0B99\u0BCD\u0B95\u0BC1\u0BAE\u0BCD \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BC1\u0BAA\u0BCD \u0BAA\u0BC6\u0BAF\u0BB0\u0BCD\u0B95\u0BB3\u0BCD \u0B9A\u0BBE\u0BA4\u0BBE\u0BB0\u0BA3 ls-\u0B87\u0BB2\u0BCD \u0BA4\u0BC6\u0BB0\u0BBF\u0BAF\u0BBE\u0BA4\u0BC1."),
-      t("ls -a shows everything, including hidden files. Try ls -a shelf", "ls -a \u0BAE\u0BB1\u0BC8\u0BA8\u0BCD\u0BA4 \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BB3\u0BCD \u0B89\u0B9F\u0BCD\u0BAA\u0B9F \u0B85\u0BA9\u0BC8\u0BA4\u0BCD\u0BA4\u0BC8\u0BAF\u0BC1\u0BAE\u0BCD \u0B95\u0BBE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD. ls -a shelf \u0BAE\u0BC1\u0BAF\u0BB1\u0BCD\u0B9A\u0BBF\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD."),
-      t("Read it and send it to the lock: cat shelf/.spare-key | unlock", "\u0B85\u0BA4\u0BC8\u0BAA\u0BCD \u0BAA\u0B9F\u0BBF\u0BA4\u0BCD\u0BA4\u0BC1\u0BAA\u0BCD \u0BAA\u0BC2\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0B85\u0BA9\u0BC1\u0BAA\u0BCD\u0BAA\u0BB5\u0BC1\u0BAE\u0BCD: cat shelf/.spare-key | unlock")
+      t("File names that start with a dot are hidden from plain ls."),
+      t("ls -a shows everything, including hidden files. Try ls -a shelf"),
+      t("Read it and send it to the lock: cat shelf/.spare-key | unlock")
     ],
     solution: ["ls -a shelf", "cat shelf/.spare-key | unlock"],
-    learned: t("Hidden files start with a dot, and ls -a reveals them.", "\u0BAE\u0BB1\u0BC8\u0BA8\u0BCD\u0BA4 \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BB3\u0BCD \u0BAA\u0BC1\u0BB3\u0BCD\u0BB3\u0BBF\u0BAF\u0BBF\u0BB2\u0BCD \u0BA4\u0BCA\u0B9F\u0B99\u0BCD\u0B95\u0BC1\u0BAE\u0BCD. ls -a \u0B85\u0BB5\u0BB1\u0BCD\u0BB1\u0BC8\u0B95\u0BCD \u0B95\u0BBE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD."),
+    learned: t("Hidden files start with a dot, and ls -a reveals them."),
     build: ({ key }) => ({
       "note.txt": "I keep the spare key on the shelf, out of plain sight.\n",
-      "shelf/atlas.txt": "A dusty atlas of Tamil Nadu.\n",
+      "shelf/atlas.txt": "A dusty atlas of India.\n",
       "shelf/poems.txt": "A collection of Sangam poems.\n",
       "shelf/.spare-key": `${key}
 `
@@ -131,23 +126,22 @@ Drawer code: ${y === year ? key : decoy()}
   {
     id: "attendance-register",
     number: 4,
-    room: t("The Attendance Register", "\u0BB5\u0BB0\u0BC1\u0B95\u0BC8\u0BAA\u0BCD \u0BAA\u0BA4\u0BBF\u0BB5\u0BC7\u0B9F\u0BC1"),
+    room: t("The Attendance Register"),
     story: t(
-      "The register has 150 rows, and every row has a code. Only the person marked keeper holds the real key.",
-      "\u0BAA\u0BA4\u0BBF\u0BB5\u0BC7\u0B9F\u0BCD\u0B9F\u0BBF\u0BB2\u0BCD 150 \u0BB5\u0BB0\u0BBF\u0B95\u0BB3\u0BCD \u0B89\u0BB3\u0BCD\u0BB3\u0BA9, \u0B92\u0BB5\u0BCD\u0BB5\u0BCA\u0BA9\u0BCD\u0BB1\u0BBF\u0BB2\u0BC1\u0BAE\u0BCD \u0B92\u0BB0\u0BC1 \u0B95\u0BC1\u0BB1\u0BBF\u0BAF\u0BC0\u0B9F\u0BC1 \u0B89\u0BB3\u0BCD\u0BB3\u0BA4\u0BC1. keeper \u0B8E\u0BA9\u0B95\u0BCD \u0B95\u0BC1\u0BB1\u0BBF\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BB5\u0BB0\u0BBF\u0B9F\u0BAE\u0BCD \u0BAE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BC7 \u0B89\u0BA3\u0BCD\u0BAE\u0BC8\u0BAF\u0BBE\u0BA9 \u0B9A\u0BBE\u0BB5\u0BBF \u0B89\u0BB3\u0BCD\u0BB3\u0BA4\u0BC1."
+      "The register has 150 rows, and every row has a code. Only the person marked keeper holds the real key."
     ),
-    goal: t("Find the keeper's row.", "keeper \u0B87\u0BB0\u0BC1\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD \u0BB5\u0BB0\u0BBF\u0BAF\u0BC8\u0B95\u0BCD \u0B95\u0BA3\u0BCD\u0B9F\u0BC1\u0BAA\u0BBF\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD."),
+    goal: t("Find the keeper's row."),
     skills: ["grep"],
     chips: ["ls", "head register.txt", "grep "],
     xp: 40,
     coins: 10,
     hints: [
-      t("cat shows too much here. You need to search.", "\u0B87\u0B99\u0BCD\u0B95\u0BC7 cat \u0B85\u0BA4\u0BBF\u0B95\u0BAE\u0BBE\u0B95\u0B95\u0BCD \u0B95\u0BBE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD. \u0BA4\u0BC7\u0B9F \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD."),
-      t("grep word file prints only the lines containing that word.", "grep \u0B9A\u0BCA\u0BB2\u0BCD \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BC1 \u0B8E\u0BA9\u0BCD\u0BAA\u0BA4\u0BC1 \u0B85\u0BA8\u0BCD\u0BA4\u0B9A\u0BCD \u0B9A\u0BCA\u0BB2\u0BCD \u0B89\u0BB3\u0BCD\u0BB3 \u0BB5\u0BB0\u0BBF\u0B95\u0BB3\u0BC8 \u0BAE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD \u0B95\u0BBE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD."),
-      t("Search and send it to the lock: grep keeper register.txt | unlock", "\u0BA4\u0BC7\u0B9F\u0BBF\u0BAA\u0BCD \u0BAA\u0BC2\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0B85\u0BA9\u0BC1\u0BAA\u0BCD\u0BAA\u0BB5\u0BC1\u0BAE\u0BCD: grep keeper register.txt | unlock")
+      t("cat shows too much here. You need to search."),
+      t("grep word file prints only the lines containing that word."),
+      t("Search and send it to the lock: grep keeper register.txt | unlock")
     ],
     solution: ["grep keeper register.txt | unlock"],
-    learned: t("grep finds matching lines in files of any size.", "\u0B8E\u0BB5\u0BCD\u0BB5\u0BB3\u0BB5\u0BC1 \u0BAA\u0BC6\u0BB0\u0BBF\u0BAF \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BBF\u0BB2\u0BC1\u0BAE\u0BCD \u0BAA\u0BCA\u0BB0\u0BC1\u0BA8\u0BCD\u0BA4\u0BC1\u0BAE\u0BCD \u0BB5\u0BB0\u0BBF\u0B95\u0BB3\u0BC8 grep \u0B95\u0BA3\u0BCD\u0B9F\u0BC1\u0BAA\u0BBF\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD."),
+    learned: t("grep finds matching lines in files of any size."),
     build: ({ key, decoy, int, pick }) => {
       const target = int(20, 140);
       const rows = Array.from(
@@ -161,23 +155,22 @@ Drawer code: ${y === year ? key : decoy()}
   {
     id: "lost-parcel",
     number: 5,
-    room: t("The Lost Parcel", "\u0BA4\u0BCA\u0BB2\u0BC8\u0BA8\u0BCD\u0BA4 \u0BAA\u0BBE\u0BB0\u0BCD\u0B9A\u0BB2\u0BCD"),
+    room: t("The Lost Parcel"),
     story: t(
-      "A parcel came for the caretaker and was misplaced somewhere in the store room.",
-      "\u0B95\u0BBE\u0BAA\u0BCD\u0BAA\u0BBE\u0BB3\u0BB0\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0BB5\u0BA8\u0BCD\u0BA4 \u0B92\u0BB0\u0BC1 \u0BAA\u0BBE\u0BB0\u0BCD\u0B9A\u0BB2\u0BCD \u0B95\u0BBF\u0B9F\u0B99\u0BCD\u0B95\u0BC1 \u0B85\u0BB1\u0BC8\u0BAF\u0BBF\u0BB2\u0BCD \u0B8E\u0B99\u0BCD\u0B95\u0BCB \u0BA4\u0BB5\u0BB1\u0BBF \u0BB5\u0BC8\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1."
+      "A parcel came for the caretaker and was misplaced somewhere in the store room."
     ),
-    goal: t("Locate the file ending in .parcel and use its key.", ".parcel \u0B8E\u0BA9 \u0BAE\u0BC1\u0B9F\u0BBF\u0BAF\u0BC1\u0BAE\u0BCD \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BC8\u0B95\u0BCD \u0B95\u0BA3\u0BCD\u0B9F\u0BC1\u0BAA\u0BBF\u0B9F\u0BBF\u0BA4\u0BCD\u0BA4\u0BC1 \u0B85\u0BA4\u0BA9\u0BCD \u0B9A\u0BBE\u0BB5\u0BBF\u0BAF\u0BC8\u0BAA\u0BCD \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BB5\u0BC1\u0BAE\u0BCD."),
+    goal: t("Locate the file ending in .parcel and use its key."),
     skills: ["find"],
     chips: ["ls", "ls store", "find store"],
     xp: 50,
     coins: 10,
     hints: [
-      t("There are too many folders to check by hand.", "\u0B95\u0BC8\u0BAF\u0BBE\u0BB2\u0BCD \u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95 \u0BAE\u0BC1\u0B9F\u0BBF\u0BAF\u0BBE\u0BA4 \u0B85\u0BB3\u0BB5\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0BA8\u0BBF\u0BB1\u0BC8\u0BAF \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BC1\u0BB1\u0BC8\u0B95\u0BB3\u0BCD \u0B89\u0BB3\u0BCD\u0BB3\u0BA9."),
-      t('find store -name "*.parcel" searches every folder. The * matches any name.', 'find store -name "*.parcel" \u0B8E\u0BB2\u0BCD\u0BB2\u0BBE\u0B95\u0BCD \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BC1\u0BB1\u0BC8\u0B95\u0BB3\u0BBF\u0BB2\u0BC1\u0BAE\u0BCD \u0BA4\u0BC7\u0B9F\u0BC1\u0BAE\u0BCD. * \u0B8E\u0BA8\u0BCD\u0BA4\u0BAA\u0BCD \u0BAA\u0BC6\u0BAF\u0BB0\u0BC1\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD \u0BAA\u0BCA\u0BB0\u0BC1\u0BA8\u0BCD\u0BA4\u0BC1\u0BAE\u0BCD.'),
-      t("Run that find command, then cat the path it prints and pipe it to unlock.", "\u0B85\u0BA8\u0BCD\u0BA4 find \u0B95\u0B9F\u0BCD\u0B9F\u0BB3\u0BC8\u0BAF\u0BC8 \u0B87\u0BAF\u0B95\u0BCD\u0B95\u0BBF, \u0B85\u0BA4\u0BC1 \u0B95\u0BBE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD \u0BAA\u0BBE\u0BA4\u0BC8\u0BAF\u0BC8 cat \u0B9A\u0BC6\u0BAF\u0BCD\u0BA4\u0BC1 unlock-\u0B95\u0BCD\u0B95\u0BC1 \u0B85\u0BA9\u0BC1\u0BAA\u0BCD\u0BAA\u0BB5\u0BC1\u0BAE\u0BCD.")
+      t("There are too many folders to check by hand."),
+      t('find store -name "*.parcel" searches every folder. The * matches any name.'),
+      t("Run that find command, then cat the path it prints and pipe it to unlock.")
     ],
     solution: ['find store -name "*.parcel"', "cat <that path> | unlock"],
-    learned: t("find searches a whole folder tree by name.", "find \u0B92\u0BB0\u0BC1 \u0BAE\u0BC1\u0BB4\u0BC1 \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BC1\u0BB1\u0BC8 \u0B85\u0BAE\u0BC8\u0BAA\u0BCD\u0BAA\u0BBF\u0BB2\u0BC1\u0BAE\u0BCD \u0BAA\u0BC6\u0BAF\u0BB0\u0BBE\u0BB2\u0BCD \u0BA4\u0BC7\u0B9F\u0BC1\u0BAE\u0BCD."),
+    learned: t("find searches a whole folder tree by name."),
     build: ({ key, decoy, int, pick }) => {
       const rooms = ["room-a", "room-b", "room-c"];
       const shelves = ["shelf-1", "shelf-2", "shelf-3"];
@@ -199,25 +192,23 @@ Inside: ${key}
   {
     id: "generator-log",
     number: 6,
-    room: t("The Generator Log", "\u0B9C\u0BC6\u0BA9\u0BB0\u0BC7\u0B9F\u0BCD\u0B9F\u0BB0\u0BCD \u0BAA\u0BA4\u0BBF\u0BB5\u0BC1"),
+    room: t("The Generator Log"),
     story: t(
-      "The generator writes a new code each time it starts. Only its most recent code works.",
-      "\u0B9C\u0BC6\u0BA9\u0BB0\u0BC7\u0B9F\u0BCD\u0B9F\u0BB0\u0BCD \u0B92\u0BB5\u0BCD\u0BB5\u0BCA\u0BB0\u0BC1 \u0BAE\u0BC1\u0BB1\u0BC8 \u0B87\u0BAF\u0B99\u0BCD\u0B95\u0BC1\u0BAE\u0BCD\u0BAA\u0BCB\u0BA4\u0BC1\u0BAE\u0BCD \u0BAA\u0BC1\u0BA4\u0BBF\u0BAF \u0B95\u0BC1\u0BB1\u0BBF\u0BAF\u0BC0\u0B9F\u0BCD\u0B9F\u0BC8 \u0B8E\u0BB4\u0BC1\u0BA4\u0BC1\u0BAE\u0BCD. \u0B95\u0B9F\u0BC8\u0B9A\u0BBF\u0B95\u0BCD \u0B95\u0BC1\u0BB1\u0BBF\u0BAF\u0BC0\u0B9F\u0BC1 \u0BAE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BC7 \u0BB5\u0BC7\u0BB2\u0BC8 \u0B9A\u0BC6\u0BAF\u0BCD\u0BAF\u0BC1\u0BAE\u0BCD."
+      "The generator writes a new code each time it starts. Only its most recent code works."
     ),
-    goal: t("Get the newest code from the log.", "\u0BAA\u0BA4\u0BBF\u0BB5\u0BBF\u0BB2\u0BBF\u0BB0\u0BC1\u0BA8\u0BCD\u0BA4\u0BC1 \u0BAA\u0BC1\u0BA4\u0BBF\u0BAF \u0B95\u0BC1\u0BB1\u0BBF\u0BAF\u0BC0\u0B9F\u0BCD\u0B9F\u0BC8 \u0B8E\u0B9F\u0BC1\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD."),
+    goal: t("Get the newest code from the log."),
     skills: ["head", "tail"],
     chips: ["ls", "head generator.log", "tail generator.log"],
     xp: 50,
     coins: 10,
     hints: [
-      t("New log entries are added at the bottom.", "\u0BAA\u0BC1\u0BA4\u0BBF\u0BAF \u0BAA\u0BA4\u0BBF\u0BB5\u0BC1\u0B95\u0BB3\u0BCD \u0B95\u0BC0\u0BB4\u0BC7 \u0B9A\u0BC7\u0BB0\u0BCD\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BC1\u0BAE\u0BCD."),
-      t("tail shows the end of a file. tail -n 1 shows just the last line.", "tail \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BBF\u0BA9\u0BCD \u0B87\u0BB1\u0BC1\u0BA4\u0BBF\u0BAF\u0BC8\u0B95\u0BCD \u0B95\u0BBE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD. tail -n 1 \u0B95\u0B9F\u0BC8\u0B9A\u0BBF \u0BB5\u0BB0\u0BBF\u0BAF\u0BC8 \u0BAE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD \u0B95\u0BBE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD."),
-      t("Send it to the lock: tail -n 1 generator.log | unlock", "\u0BAA\u0BC2\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0B85\u0BA9\u0BC1\u0BAA\u0BCD\u0BAA\u0BB5\u0BC1\u0BAE\u0BCD: tail -n 1 generator.log | unlock")
+      t("New log entries are added at the bottom."),
+      t("tail shows the end of a file. tail -n 1 shows just the last line."),
+      t("Send it to the lock: tail -n 1 generator.log | unlock")
     ],
     solution: ["tail -n 1 generator.log | unlock"],
     learned: t(
-      "head reads the start of a file and tail reads the end, which is ideal for logs.",
-      "head \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BBF\u0BA9\u0BCD \u0BA4\u0BCA\u0B9F\u0B95\u0BCD\u0B95\u0BA4\u0BCD\u0BA4\u0BC8\u0BAF\u0BC1\u0BAE\u0BCD tail \u0B87\u0BB1\u0BC1\u0BA4\u0BBF\u0BAF\u0BC8\u0BAF\u0BC1\u0BAE\u0BCD \u0BAA\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD. \u0BAA\u0BA4\u0BBF\u0BB5\u0BC1\u0B95\u0BB3\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0B87\u0BA4\u0BC1 \u0BAE\u0BBF\u0B95\u0BB5\u0BC1\u0BAE\u0BCD \u0B89\u0BA4\u0BB5\u0BC1\u0BAE\u0BCD."
+      "head reads the start of a file and tail reads the end, which is ideal for logs."
     ),
     build: ({ key, decoy, int }) => {
       const rows = Array.from({ length: 200 }, (_, i) => {
@@ -231,25 +222,23 @@ Inside: ${key}
   {
     id: "top-of-class",
     number: 7,
-    room: t("Top of the Class", "\u0BB5\u0B95\u0BC1\u0BAA\u0BCD\u0BAA\u0BBF\u0BB2\u0BCD \u0BAE\u0BC1\u0BA4\u0BB2\u0BBF\u0B9F\u0BAE\u0BCD"),
+    room: t("Top of the Class"),
     story: t(
-      "The prize cupboard opens with the code of the student who scored the highest mark.",
-      "\u0B85\u0BA4\u0BBF\u0B95 \u0BAE\u0BA4\u0BBF\u0BAA\u0BCD\u0BAA\u0BC6\u0BA3\u0BCD \u0BAA\u0BC6\u0BB1\u0BCD\u0BB1 \u0BAE\u0BBE\u0BA3\u0BB5\u0BB0\u0BBF\u0BA9\u0BCD \u0B95\u0BC1\u0BB1\u0BBF\u0BAF\u0BC0\u0B9F\u0BCD\u0B9F\u0BBE\u0BB2\u0BCD \u0BAA\u0BB0\u0BBF\u0B9A\u0BC1 \u0B85\u0BB2\u0BAE\u0BBE\u0BB0\u0BBF \u0BA4\u0BBF\u0BB1\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD."
+      "The prize cupboard opens with the code of the student who scored the highest mark."
     ),
-    goal: t("Find the top mark in marks.txt.", "marks.txt-\u0B87\u0BB2\u0BCD \u0B85\u0BA4\u0BBF\u0B95 \u0BAE\u0BA4\u0BBF\u0BAA\u0BCD\u0BAA\u0BC6\u0BA3\u0BCD\u0BA3\u0BC8\u0B95\u0BCD \u0B95\u0BA3\u0BCD\u0B9F\u0BC1\u0BAA\u0BBF\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD."),
+    goal: t("Find the top mark in marks.txt."),
     skills: ["sort -n", "|"],
     chips: ["ls", "head marks.txt", "sort "],
     xp: 60,
     coins: 15,
     hints: [
-      t("sort puts lines in order, but plain sort treats 100 as smaller than 20.", "sort \u0BB5\u0BB0\u0BBF\u0B95\u0BB3\u0BC8 \u0BB5\u0BB0\u0BBF\u0B9A\u0BC8\u0BAA\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0BAE\u0BCD. \u0B86\u0BA9\u0BBE\u0BB2\u0BCD \u0B9A\u0BBE\u0BA4\u0BBE\u0BB0\u0BA3 sort 100-\u0B90 20-\u0B90 \u0BB5\u0BBF\u0B9F\u0B9A\u0BCD \u0B9A\u0BBF\u0BB1\u0BBF\u0BAF\u0BA4\u0BBE\u0B95\u0B95\u0BCD \u0B95\u0BB0\u0BC1\u0BA4\u0BC1\u0BAE\u0BCD."),
-      t("sort -n sorts by number, so the highest mark ends up last.", "sort -n \u0B8E\u0BA3\u0BCD \u0BB5\u0BB0\u0BBF\u0B9A\u0BC8\u0BAF\u0BBF\u0BB2\u0BCD \u0B85\u0B9F\u0BC1\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD. \u0B85\u0BA4\u0BA9\u0BBE\u0BB2\u0BCD \u0B85\u0BA4\u0BBF\u0B95 \u0BAE\u0BA4\u0BBF\u0BAA\u0BCD\u0BAA\u0BC6\u0BA3\u0BCD \u0B95\u0B9F\u0BC8\u0B9A\u0BBF\u0BAF\u0BBF\u0BB2\u0BCD \u0BB5\u0BB0\u0BC1\u0BAE\u0BCD."),
-      t("Chain them: sort -n marks.txt | tail -n 1 | unlock", "\u0B87\u0BB5\u0BB1\u0BCD\u0BB1\u0BC8 \u0B87\u0BA3\u0BC8\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD: sort -n marks.txt | tail -n 1 | unlock")
+      t("sort puts lines in order, but plain sort treats 100 as smaller than 20."),
+      t("sort -n sorts by number, so the highest mark ends up last."),
+      t("Chain them: sort -n marks.txt | tail -n 1 | unlock")
     ],
     solution: ["sort -n marks.txt | tail -n 1 | unlock"],
     learned: t(
-      "Pipes chain small tools together, and sort -n orders numbers correctly.",
-      "\u0BAA\u0BC8\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BB3\u0BCD \u0B9A\u0BBF\u0BB1\u0BBF\u0BAF \u0B95\u0BB0\u0BC1\u0BB5\u0BBF\u0B95\u0BB3\u0BC8 \u0B87\u0BA3\u0BC8\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD. sort -n \u0B8E\u0BA3\u0BCD\u0B95\u0BB3\u0BC8\u0B9A\u0BCD \u0B9A\u0BB0\u0BBF\u0BAF\u0BBE\u0B95 \u0BB5\u0BB0\u0BBF\u0B9A\u0BC8\u0BAA\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0BAE\u0BCD."
+      "Pipes chain small tools together, and sort -n orders numbers correctly."
     ),
     build: ({ key, decoy, pick, shuffle }) => {
       const marks = shuffle(Array.from({ length: 94 }, (_, i) => i + 5)).slice(0, 59);
@@ -262,25 +251,23 @@ Inside: ${key}
   {
     id: "busiest-token",
     number: 8,
-    room: t("The Busiest Token", "\u0B85\u0BA4\u0BBF\u0B95\u0BAE\u0BCD \u0BB5\u0BA8\u0BCD\u0BA4 \u0B9F\u0BCB\u0B95\u0BCD\u0B95\u0BA9\u0BCD"),
+    room: t("The Busiest Token"),
     story: t(
-      "Students hand in tokens at the canteen. The token handed in most often opens this room.",
-      "\u0BAE\u0BBE\u0BA3\u0BB5\u0BB0\u0BCD\u0B95\u0BB3\u0BCD \u0B89\u0BA3\u0BB5\u0B95\u0BA4\u0BCD\u0BA4\u0BBF\u0BB2\u0BCD \u0B9F\u0BCB\u0B95\u0BCD\u0B95\u0BA9\u0BCD\u0B95\u0BB3\u0BC8\u0B95\u0BCD \u0B95\u0BCA\u0B9F\u0BC1\u0B95\u0BCD\u0B95\u0BBF\u0BB1\u0BBE\u0BB0\u0BCD\u0B95\u0BB3\u0BCD. \u0B85\u0BA4\u0BBF\u0B95 \u0BAE\u0BC1\u0BB1\u0BC8 \u0B95\u0BCA\u0B9F\u0BC1\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F \u0B9F\u0BCB\u0B95\u0BCD\u0B95\u0BA9\u0BCD \u0B87\u0BA8\u0BCD\u0BA4 \u0B85\u0BB1\u0BC8\u0BAF\u0BC8\u0BA4\u0BCD \u0BA4\u0BBF\u0BB1\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD."
+      "Students hand in tokens at the canteen. The token handed in most often opens this room."
     ),
-    goal: t("Count the tokens and find the most common one.", "\u0B9F\u0BCB\u0B95\u0BCD\u0B95\u0BA9\u0BCD\u0B95\u0BB3\u0BC8 \u0B8E\u0BA3\u0BCD\u0BA3\u0BBF \u0B85\u0BA4\u0BBF\u0B95\u0BAE\u0BCD \u0BB5\u0BA8\u0BCD\u0BA4\u0BA4\u0BC8\u0B95\u0BCD \u0B95\u0BA3\u0BCD\u0B9F\u0BC1\u0BAA\u0BBF\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD."),
+    goal: t("Count the tokens and find the most common one."),
     skills: ["uniq -c", "sort"],
     chips: ["ls", "head tokens.txt", "sort tokens.txt"],
     xp: 60,
     coins: 15,
     hints: [
-      t("uniq -c counts repeated lines, but they must be next to each other.", "uniq -c \u0BAE\u0BC0\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD \u0BB5\u0BB0\u0BC1\u0BAE\u0BCD \u0BB5\u0BB0\u0BBF\u0B95\u0BB3\u0BC8 \u0B8E\u0BA3\u0BCD\u0BA3\u0BC1\u0BAE\u0BCD, \u0B86\u0BA9\u0BBE\u0BB2\u0BCD \u0B85\u0BB5\u0BC8 \u0B85\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1 \u0B87\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD."),
-      t("Sort first: sort tokens.txt | uniq -c", "\u0BAE\u0BC1\u0BA4\u0BB2\u0BBF\u0BB2\u0BCD \u0BB5\u0BB0\u0BBF\u0B9A\u0BC8\u0BAA\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BB5\u0BC1\u0BAE\u0BCD: sort tokens.txt | uniq -c"),
-      t("Rank the counts: sort tokens.txt | uniq -c | sort -n | tail -n 1 | unlock", "\u0B8E\u0BA3\u0BCD\u0BA3\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0BAF\u0BC8 \u0BB5\u0BB0\u0BBF\u0B9A\u0BC8\u0BAA\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BB5\u0BC1\u0BAE\u0BCD: sort tokens.txt | uniq -c | sort -n | tail -n 1 | unlock")
+      t("uniq -c counts repeated lines, but they must be next to each other."),
+      t("Sort first: sort tokens.txt | uniq -c"),
+      t("Rank the counts: sort tokens.txt | uniq -c | sort -n | tail -n 1 | unlock")
     ],
     solution: ["sort tokens.txt | uniq -c | sort -n | tail -n 1 | unlock"],
     learned: t(
-      "sort | uniq -c | sort -n is the classic way to find what appears most.",
-      "\u0B85\u0BA4\u0BBF\u0B95\u0BAE\u0BCD \u0BB5\u0BB0\u0BC1\u0BB5\u0BA4\u0BC8\u0B95\u0BCD \u0B95\u0BA3\u0BCD\u0B9F\u0BC1\u0BAA\u0BBF\u0B9F\u0BBF\u0B95\u0BCD\u0B95 sort | uniq -c | sort -n \u0B92\u0BB0\u0BC1 \u0B9A\u0BBF\u0BB1\u0BA8\u0BCD\u0BA4 \u0BB5\u0BB4\u0BBF."
+      "sort | uniq -c | sort -n is the classic way to find what appears most."
     ),
     build: ({ key, decoy, int, shuffle }) => {
       const groups = [];
@@ -304,25 +291,23 @@ Inside: ${key}
   {
     id: "static-radio",
     number: 9,
-    room: t("Static on the Radio", "\u0B87\u0BB0\u0BC8\u0B9A\u0BCD\u0B9A\u0BB2\u0BCD \u0BA8\u0BBF\u0BB1\u0BC8\u0BA8\u0BCD\u0BA4 \u0BB5\u0BBE\u0BA9\u0BCA\u0BB2\u0BBF"),
+    room: t("Static on the Radio"),
     story: t(
-      "The old radio log is full of static. Somewhere in the noise is one clear message.",
-      "\u0BAA\u0BB4\u0BC8\u0BAF \u0BB5\u0BBE\u0BA9\u0BCA\u0BB2\u0BBF\u0BAA\u0BCD \u0BAA\u0BA4\u0BBF\u0BB5\u0BC1 \u0BAE\u0BC1\u0BB4\u0BC1\u0BB5\u0BA4\u0BC1\u0BAE\u0BCD \u0B87\u0BB0\u0BC8\u0B9A\u0BCD\u0B9A\u0BB2\u0BCD. \u0B85\u0BA4\u0BB1\u0BCD\u0B95\u0BC1\u0BB3\u0BCD \u0B92\u0BB0\u0BC7 \u0B92\u0BB0\u0BC1 \u0BA4\u0BC6\u0BB3\u0BBF\u0BB5\u0BBE\u0BA9 \u0B9A\u0BC6\u0BAF\u0BCD\u0BA4\u0BBF \u0B89\u0BB3\u0BCD\u0BB3\u0BA4\u0BC1."
+      "The old radio log is full of static. Somewhere in the noise is one clear message."
     ),
-    goal: t("Remove the noise to reveal the message.", "\u0B87\u0BB0\u0BC8\u0B9A\u0BCD\u0B9A\u0BB2\u0BC8 \u0BA8\u0BC0\u0B95\u0BCD\u0B95\u0BBF\u0B9A\u0BCD \u0B9A\u0BC6\u0BAF\u0BCD\u0BA4\u0BBF\u0BAF\u0BC8\u0B95\u0BCD \u0B95\u0BA3\u0BCD\u0B9F\u0BC1\u0BAA\u0BBF\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD."),
+    goal: t("Remove the noise to reveal the message."),
     skills: ["grep -v"],
     chips: ["ls", "head radio.log", "grep "],
     xp: 70,
     coins: 15,
     hints: [
-      t("Every noisy line contains the word STATIC.", "\u0B87\u0BB0\u0BC8\u0B9A\u0BCD\u0B9A\u0BB2\u0BCD \u0B89\u0BB3\u0BCD\u0BB3 \u0B92\u0BB5\u0BCD\u0BB5\u0BCA\u0BB0\u0BC1 \u0BB5\u0BB0\u0BBF\u0BAF\u0BBF\u0BB2\u0BC1\u0BAE\u0BCD STATIC \u0B8E\u0BA9\u0BCD\u0BB1 \u0B9A\u0BCA\u0BB2\u0BCD \u0B87\u0BB0\u0BC1\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD."),
-      t("grep -v shows only the lines that do NOT match.", "grep -v \u0BAA\u0BCA\u0BB0\u0BC1\u0BA8\u0BCD\u0BA4\u0BBE\u0BA4 \u0BB5\u0BB0\u0BBF\u0B95\u0BB3\u0BC8 \u0BAE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD \u0B95\u0BBE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD."),
-      t("Filter and unlock: grep -v STATIC radio.log | unlock", "\u0BB5\u0B9F\u0BBF\u0B95\u0B9F\u0BCD\u0B9F\u0BBF\u0BA4\u0BCD \u0BA4\u0BBF\u0BB1\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD: grep -v STATIC radio.log | unlock")
+      t("Every noisy line contains the word STATIC."),
+      t("grep -v shows only the lines that do NOT match."),
+      t("Filter and unlock: grep -v STATIC radio.log | unlock")
     ],
     solution: ["grep -v STATIC radio.log | unlock"],
     learned: t(
-      "grep -v removes what you don't want, which is often easier than searching for what you do.",
-      "grep -v \u0BA4\u0BC7\u0BB5\u0BC8\u0BAF\u0BBF\u0BB2\u0BCD\u0BB2\u0BBE\u0BA4\u0BA4\u0BC8 \u0BA8\u0BC0\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD. \u0BA4\u0BC7\u0BB5\u0BC8\u0BAF\u0BBE\u0BA9\u0BA4\u0BC8\u0BA4\u0BCD \u0BA4\u0BC7\u0B9F\u0BC1\u0BB5\u0BA4\u0BC8 \u0BB5\u0BBF\u0B9F \u0B87\u0BA4\u0BC1 \u0BAA\u0BB2 \u0BA8\u0BC7\u0BB0\u0BAE\u0BCD \u0B8E\u0BB3\u0BBF\u0BA4\u0BC1."
+      "grep -v removes what you don't want, which is often easier than searching for what you do."
     ),
     build: ({ key, decoy, int }) => {
       const target = int(25, 110);
@@ -337,25 +322,23 @@ Inside: ${key}
   {
     id: "caretaker-vault",
     number: 10,
-    room: t("The Caretaker's Vault", "\u0B95\u0BBE\u0BAA\u0BCD\u0BAA\u0BBE\u0BB3\u0BB0\u0BBF\u0BA9\u0BCD \u0BAA\u0BC6\u0B9F\u0BCD\u0B9F\u0B95\u0BAE\u0BCD"),
+    room: t("The Caretaker's Vault"),
     story: t(
-      "The last door. The caretaker hid a master ledger in the vault and wrote the final key backwards.",
-      "\u0B87\u0BA4\u0BC1\u0BB5\u0BC7 \u0B95\u0B9F\u0BC8\u0B9A\u0BBF\u0B95\u0BCD \u0B95\u0BA4\u0BB5\u0BC1. \u0B95\u0BBE\u0BAA\u0BCD\u0BAA\u0BBE\u0BB3\u0BB0\u0BCD \u0B92\u0BB0\u0BC1 \u0BAE\u0BC1\u0BA4\u0BA9\u0BCD\u0BAE\u0BC8\u0BAA\u0BCD \u0BAA\u0BC7\u0BB0\u0BC7\u0B9F\u0BCD\u0B9F\u0BC8\u0BAA\u0BCD \u0BAA\u0BC6\u0B9F\u0BCD\u0B9F\u0B95\u0BA4\u0BCD\u0BA4\u0BBF\u0BB2\u0BCD \u0BAE\u0BB1\u0BC8\u0BA4\u0BCD\u0BA4\u0BC1, \u0B87\u0BB1\u0BC1\u0BA4\u0BBF\u0B9A\u0BCD \u0B9A\u0BBE\u0BB5\u0BBF\u0BAF\u0BC8\u0BA4\u0BCD \u0BA4\u0BB2\u0BC8\u0B95\u0BC0\u0BB4\u0BBE\u0B95 \u0B8E\u0BB4\u0BC1\u0BA4\u0BBF\u0BA9\u0BBE\u0BB0\u0BCD."
+      "The last door. The caretaker hid a master ledger in the vault and wrote the final key backwards."
     ),
-    goal: t("Find the hidden ledger, take the caretaker's entry, and reverse it.", "\u0BAE\u0BB1\u0BC8\u0BA8\u0BCD\u0BA4 \u0BAA\u0BC7\u0BB0\u0BC7\u0B9F\u0BCD\u0B9F\u0BC8\u0B95\u0BCD \u0B95\u0BA3\u0BCD\u0B9F\u0BC1\u0BAA\u0BBF\u0B9F\u0BBF\u0BA4\u0BCD\u0BA4\u0BC1, \u0B95\u0BBE\u0BAA\u0BCD\u0BAA\u0BBE\u0BB3\u0BB0\u0BBF\u0BA9\u0BCD \u0BAA\u0BA4\u0BBF\u0BB5\u0BC8 \u0B8E\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1, \u0B85\u0BA4\u0BC8\u0BA4\u0BCD \u0BA4\u0BB2\u0BC8\u0B95\u0BC0\u0BB4\u0BBE\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD."),
+    goal: t("Find the hidden ledger, take the caretaker's entry, and reverse it."),
     skills: ["find", "grep", "cut", "rev"],
     chips: ["ls", "ls vault", "find vault"],
     xp: 120,
     coins: 25,
     hints: [
-      t('Hidden files still show up in find. Try find vault -name ".*"', '\u0BAE\u0BB1\u0BC8\u0BA8\u0BCD\u0BA4 \u0B95\u0BCB\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BB3\u0BC1\u0BAE\u0BCD find-\u0B87\u0BB2\u0BCD \u0BA4\u0BC6\u0BB0\u0BBF\u0BAF\u0BC1\u0BAE\u0BCD. find vault -name ".*" \u0BAE\u0BC1\u0BAF\u0BB1\u0BCD\u0B9A\u0BBF\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD.'),
-      t("Rows look like id:owner:code. grep the caretaker, then cut -d: -f3 keeps only the code.", "\u0BB5\u0BB0\u0BBF\u0B95\u0BB3\u0BCD id:owner:code \u0BB5\u0B9F\u0BBF\u0BB5\u0BBF\u0BB2\u0BCD \u0B87\u0BB0\u0BC1\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD. caretaker-\u0B90 grep \u0B9A\u0BC6\u0BAF\u0BCD\u0BA4\u0BC1, cut -d: -f3 \u0BAE\u0BC2\u0BB2\u0BAE\u0BCD \u0B95\u0BC1\u0BB1\u0BBF\u0BAF\u0BC0\u0B9F\u0BCD\u0B9F\u0BC8 \u0BAE\u0B9F\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD \u0B8E\u0B9F\u0BC1\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD."),
-      t("rev reverses text: grep caretaker FILE | cut -d: -f3 | rev | unlock", "rev \u0B89\u0BB0\u0BC8\u0BAF\u0BC8\u0BA4\u0BCD \u0BA4\u0BB2\u0BC8\u0B95\u0BC0\u0BB4\u0BBE\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD: grep caretaker FILE | cut -d: -f3 | rev | unlock")
+      t('Hidden files still show up in find. Try find vault -name ".*"'),
+      t("Rows look like id:owner:code. grep the caretaker, then cut -d: -f3 keeps only the code."),
+      t("rev reverses text: grep caretaker FILE | cut -d: -f3 | rev | unlock")
     ],
     solution: ['find vault -name ".*"', "grep caretaker <that path> | cut -d: -f3 | rev | unlock"],
     learned: t(
-      "You combined find, grep, cut and rev. Real system admins solve problems this way.",
-      "find, grep, cut, rev \u0B86\u0B95\u0BBF\u0BAF\u0BB5\u0BB1\u0BCD\u0BB1\u0BC8 \u0B87\u0BA3\u0BC8\u0BA4\u0BCD\u0BA4\u0BC0\u0BB0\u0BCD\u0B95\u0BB3\u0BCD. \u0B89\u0BA3\u0BCD\u0BAE\u0BC8\u0BAF\u0BBE\u0BA9 \u0B95\u0BA3\u0BBF\u0BA9\u0BBF \u0BA8\u0BBF\u0BB0\u0BCD\u0BB5\u0BBE\u0B95\u0BBF\u0B95\u0BB3\u0BCD \u0B87\u0BAA\u0BCD\u0BAA\u0B9F\u0BBF\u0BA4\u0BCD\u0BA4\u0BBE\u0BA9\u0BCD \u0B9A\u0BBF\u0B95\u0BCD\u0B95\u0BB2\u0BCD\u0B95\u0BB3\u0BC8\u0BA4\u0BCD \u0BA4\u0BC0\u0BB0\u0BCD\u0B95\u0BCD\u0B95\u0BBF\u0BB1\u0BBE\u0BB0\u0BCD\u0B95\u0BB3\u0BCD."
+      "You combined find, grep, cut and rev. Real system admins solve problems this way."
     ),
     build: ({ key, decoy, int, pick }) => {
       const reverse = (text) => [...text].reverse().join("");

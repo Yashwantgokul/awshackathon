@@ -47,7 +47,7 @@ export default function HomeScreen() {
           <Avatar name={state.profile.name} avatar={state.profile.avatar} />
           <View style={{ flex: 1, gap: 2 }}>
             <Txt variant="h2" numberOfLines={1}>
-              {t(greetingKey())}, {firstName}!
+              {t(greetingKey())}{firstName ? `, ${firstName}` : ''}!
             </Txt>
             <Txt variant="small" color={colors.muted} numberOfLines={2}>
               {t('readyToLearn')}

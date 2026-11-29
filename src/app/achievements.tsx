@@ -49,7 +49,7 @@ export default function AchievementsScreen() {
 
   return (
     <Screen>
-      <ScreenHeader fallback="/progress" title="Achievements" right={<View style={{ width: 46 }} />} />
+      <ScreenHeader fallback="/profile" title="Achievements" right={<View style={{ width: 46 }} />} />
       <View style={styles.body}>
         <View style={styles.rank}>
           <View style={styles.rankTop}>

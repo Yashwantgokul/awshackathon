@@ -22,7 +22,7 @@ export default function AvatarStep() {
 
   const finish = () => {
     actions.completeOnboarding();
-    router.replace('/home');
+    router.replace({ pathname: '/guide', params: { first: '1' } });
   };
 
   return (

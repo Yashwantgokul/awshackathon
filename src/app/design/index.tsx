@@ -2,11 +2,10 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EmptyState, LoadingBlocks } from '@/components/common/bits';
-import { ScreenHeader } from '@/components/common/header';
 import { Icon } from '@/components/common/icon';
-import { Screen } from '@/components/common/screen';
+import { labArt } from '@/components/common/lab-art';
+import { TabPage } from '@/components/common/tab-page';
 import { Txt } from '@/components/common/txt';
-import { Byte } from '@/components/companion/byte';
 import { useResource } from '@/hooks/use-resource';
 import { designLabService } from '@/services';
 import { useAppStore } from '@/state/app-store';
@@ -26,21 +25,8 @@ export default function DesignLabScreen() {
   const { data: scenarios, loading, error, reload } = useResource(() => designLabService.listScenarios(), []);
 
   return (
-    <Screen>
-      <ScreenHeader fallback="/labs" title="System Design Lab" right={<View style={{ width: 46 }} />} />
-      <View style={styles.page}>
-        <View style={styles.hero}>
-          <Byte size={104} pose="point" mood="surprised" />
-          <View style={{ flex: 1, gap: 4 }}>
-            <Txt variant="h2" color={colors.white}>
-              Run it. Break it. Fix it live.
-            </Txt>
-            <Txt variant="small" color="#D8D7DE">
-              Each scenario starts a real system with a live link. A crowd uses it while you change the design and watch what happens.
-            </Txt>
-          </View>
-        </View>
-
+    <TabPage back="/labs" color={colors.yellow} title="System Design Lab" subtitle="Run it. Break it. Fix it live." image={labArt.servers}>
+      <View style={{ gap: space.md }}>
         <View style={styles.steps}>
           {['Go live', 'Add traffic', 'Redesign', 'Pass the check'].map((step, i) => (
             <View key={step} style={styles.stepItem}>
@@ -113,13 +99,11 @@ export default function DesignLabScreen() {
           );
         })}
       </View>
-    </Screen>
+    </TabPage>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { paddingHorizontal: space.gutter, paddingTop: space.md, gap: space.md },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: space.lg, paddingLeft: 6, borderRadius: radii.xl, backgroundColor: colors.charcoal },
   steps: { flexDirection: 'row', gap: 6, padding: 10, borderRadius: radii.md, backgroundColor: colors.surface },
   stepItem: { flex: 1, alignItems: 'center', gap: 4 },
   stepNumber: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.charcoal, alignItems: 'center', justifyContent: 'center' },

@@ -2981,6 +2981,9 @@ var avatarPresets = [
   { style: "notionists", seed: "kabir", bg: "bfe3cf", parts: { gesture: "none", beard: "none" }, colors: {} }
 ];
 
+// src/utils/byte-art.ts
+var BYTE_PNG = "data:image/png;base64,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";
+
 // src/data/courses.ts
 var courses = [
   {
@@ -2988,7 +2991,7 @@ var courses = [
     badge: { name: "Terminal Titan", art: "terminal" },
     title: "Linux Terminal",
     kicker: "STAGE 1 \xB7 HANDS-ON LAB",
-    description: "Talk to a computer by typing. The commands real engineers use every single day.",
+    description: "From your first command to writing scripts. The skills every engineer and every cloud server relies on.",
     category: "linux",
     difficulty: "Beginner",
     tone: "charcoal",
@@ -2997,7 +3000,11 @@ var courses = [
       "Move around any computer without a mouse",
       "Create, copy, move and delete files safely",
       "Search files and logs with grep and find",
-      "Chain commands with pipes like a pro"
+      "Chain commands with pipes like a pro",
+      'Read permissions and fix "Permission denied"',
+      "Check processes, disk and memory on a server",
+      "Connect to remote machines with ssh",
+      "Write and schedule your first script"
     ],
     modules: [
       {
@@ -3005,9 +3012,10 @@ var courses = [
         badge: { name: "Shell Explorer", art: "ruby" },
         title: "Hello, shell",
         lessons: [
-          { id: "lx-1-1", title: "What is a shell?", minutes: 6, kind: "read" },
+          { id: "lx-1-1", title: "What are Linux and the shell?", minutes: 6, kind: "read" },
           { id: "lx-1-2", title: "Your first commands", minutes: 10, kind: "lab" },
-          { id: "lx-1-3", title: "Reading the prompt", minutes: 6, kind: "read" }
+          { id: "lx-1-3", title: "Reading the prompt", minutes: 6, kind: "read" },
+          { id: "lx-1-4", title: "Getting unstuck: Tab, history and help", minutes: 7, kind: "read" }
         ]
       },
       {
@@ -3017,7 +3025,8 @@ var courses = [
         lessons: [
           { id: "lx-2-1", title: "Creating files with touch", minutes: 9, kind: "lab" },
           { id: "lx-2-2", title: "Listing with ls", minutes: 7, kind: "quiz" },
-          { id: "lx-2-3", title: "Build a project folder", minutes: 10, kind: "lab" }
+          { id: "lx-2-3", title: "Build a project folder", minutes: 10, kind: "lab" },
+          { id: "lx-2-4", title: "Writing and reading files", minutes: 8, kind: "read" }
         ]
       },
       {
@@ -3027,7 +3036,8 @@ var courses = [
         lessons: [
           { id: "lx-3-1", title: "cd and paths", minutes: 7, kind: "read" },
           { id: "lx-3-2", title: "Absolute vs relative", minutes: 7, kind: "read" },
-          { id: "lx-3-3", title: "Deep dive: nested folders", minutes: 10, kind: "lab" }
+          { id: "lx-3-3", title: "Deep dive: nested folders", minutes: 10, kind: "lab" },
+          { id: "lx-3-4", title: "The Linux folder map", minutes: 7, kind: "read" }
         ]
       },
       {
@@ -3037,7 +3047,8 @@ var courses = [
         lessons: [
           { id: "lx-4-1", title: "Hidden files with ls -a", minutes: 6, kind: "read" },
           { id: "lx-4-2", title: "cp and mv", minutes: 8, kind: "read" },
-          { id: "lx-4-3", title: "rm without regret", minutes: 7, kind: "read" }
+          { id: "lx-4-3", title: "rm without regret", minutes: 7, kind: "read" },
+          { id: "lx-4-4", title: "Wildcards: many files at once", minutes: 7, kind: "read" }
         ]
       },
       {
@@ -3047,7 +3058,8 @@ var courses = [
         lessons: [
           { id: "lx-5-1", title: "grep: search inside files", minutes: 8, kind: "read" },
           { id: "lx-5-2", title: "find: search for files", minutes: 8, kind: "read" },
-          { id: "lx-5-3", title: "head, tail and big logs", minutes: 7, kind: "read" }
+          { id: "lx-5-3", title: "head, tail and big logs", minutes: 7, kind: "read" },
+          { id: "lx-5-4", title: "Finding things quiz", minutes: 6, kind: "quiz" }
         ]
       },
       {
@@ -3057,6 +3069,7 @@ var courses = [
         lessons: [
           { id: "lx-6-1", title: "The pipe |", minutes: 8, kind: "read" },
           { id: "lx-6-2", title: "Redirects > and >>", minutes: 7, kind: "read" },
+          { id: "lx-6-4", title: "sort, uniq, wc and cut", minutes: 8, kind: "read" },
           { id: "lx-6-3", title: "Pipes quiz", minutes: 6, kind: "quiz" }
         ]
       },
@@ -3066,7 +3079,42 @@ var courses = [
         title: "Who can do what",
         lessons: [
           { id: "lx-7-1", title: "Users and permissions", minutes: 8, kind: "read" },
-          { id: "lx-7-2", title: "chmod and running scripts", minutes: 8, kind: "read" }
+          { id: "lx-7-2", title: "chmod and running scripts", minutes: 8, kind: "read" },
+          { id: "lx-7-3", title: "Permissions quiz", minutes: 6, kind: "quiz" }
+        ]
+      },
+      {
+        id: "lx-8",
+        badge: { name: "Process Wrangler", art: "chip" },
+        title: "Processes and the system",
+        lessons: [
+          { id: "lx-8-1", title: "What is running? ps and top", minutes: 8, kind: "read" },
+          { id: "lx-8-2", title: "Stopping and backgrounding", minutes: 8, kind: "read" },
+          { id: "lx-8-3", title: "Disk, memory and uptime", minutes: 8, kind: "read" },
+          { id: "lx-8-4", title: "System quiz", minutes: 6, kind: "quiz" }
+        ]
+      },
+      {
+        id: "lx-9",
+        badge: { name: "Net Navigator", art: "signal" },
+        title: "Software and the network",
+        lessons: [
+          { id: "lx-9-1", title: "Installing software with apt", minutes: 8, kind: "read" },
+          { id: "lx-9-2", title: "ping and curl", minutes: 8, kind: "read" },
+          { id: "lx-9-3", title: "Remote machines with ssh", minutes: 8, kind: "read" },
+          { id: "lx-9-4", title: "Network quiz", minutes: 6, kind: "quiz" }
+        ]
+      },
+      {
+        id: "lx-10",
+        badge: { name: "Automator", art: "bubble" },
+        title: "Scripts and automation",
+        lessons: [
+          { id: "lx-10-1", title: "Variables and the environment", minutes: 8, kind: "read" },
+          { id: "lx-10-2", title: "Your first script", minutes: 10, kind: "lab" },
+          { id: "lx-10-3", title: "Decisions and loops", minutes: 9, kind: "read" },
+          { id: "lx-10-4", title: "Cron: run things on a schedule", minutes: 7, kind: "read" },
+          { id: "lx-10-5", title: "Final quiz", minutes: 6, kind: "quiz" }
         ]
       }
     ]
@@ -3281,6 +3329,473 @@ var curriculumQuizzes = [
   }
 ];
 
+// src/data/lesson-kit.ts
+var exercise = ([prompt, options2, answer, explanation]) => ({ type: "exercise", prompt, options: options2, answer, explanation });
+var isCommand = (text3) => /^[a-z0-9*][\w./*-]*(\s|=|$)/.test(text3) && !/^(Tab|Ctrl)/.test(text3);
+function buildLesson(l) {
+  const sections = [
+    {
+      heading: "The idea",
+      ask: l.ask,
+      blocks: [
+        { type: "text", body: l.idea },
+        ...l.like ? [{ type: "analogy", title: l.like[0], body: l.like[1] }] : [],
+        ...l.x0 ? [exercise(l.x0)] : []
+      ]
+    }
+  ];
+  if (l.cmds || l.points || l.x) {
+    sections.push({
+      heading: "See it work",
+      ask: "Can you show me?",
+      blocks: [
+        ...(l.cmds ?? []).map(
+          ([command, explain]) => isCommand(command) ? { type: "command", command, explain } : { type: "analogy", title: command, body: explain }
+        ),
+        ...l.points ? [{ type: "steps", title: "Key points", items: l.points }] : [],
+        ...l.x ? [exercise(l.x)] : []
+      ]
+    });
+  }
+  sections.push({
+    heading: "Remember",
+    blocks: [
+      { type: "tip", body: l.tip },
+      ...l.secret ? [{ type: "analogy", title: "Secret mission", body: l.secret }] : []
+    ]
+  });
+  return sections;
+}
+var buildAll = (lessons2) => Object.fromEntries(Object.entries(lessons2).map(([id, l]) => [id, buildLesson(l)]));
+
+// src/data/linux-lessons.ts
+var lessons = {
+  // ---------- 1 · Hello, shell ----------
+  "lx-1-1": {
+    ask: "What are Linux and the shell?",
+    idea: "Linux is an operating system, like Windows or Android. It runs most of the internet: nearly every website, app server and cloud machine. The shell is the program where you control it by typing.",
+    like: ["Like ordering by text", "Clicking is like pointing at a menu. Typing is like telling the waiter exactly what you want. It takes a minute to learn, then it is faster and you can repeat it any time."],
+    points: ["Linux runs servers, phones, routers and the cloud.", "The terminal is the window. The shell is the program inside it.", "You type a command, press Enter, and it runs."],
+    tip: "The most common shell is called bash. You will see that name a lot."
+  },
+  "lx-1-2": {
+    ask: "Can I type my first commands?",
+    idea: "Three commands tell you everything you need at the start: where you are, what is here, and how to make something new.",
+    cmds: [
+      ["pwd", 'Print where you are, like "you are here" on a map.'],
+      ["ls", "List what is in this folder."],
+      ["mkdir projects", "Make a new folder called projects."]
+    ],
+    points: ["Commands are lowercase.", "Put one space between the command and its name.", "Nothing happens until you press Enter."],
+    tip: "Use the help command any time to see what is available in the practice terminal."
+  },
+  "lx-1-3": {
+    ask: "What is all that text before my cursor?",
+    idea: 'The prompt tells you who you are, which computer you are on and which folder you are in. It is the shell saying "ready when you are".',
+    cmds: [["student@uptime:~$", "user student, on the computer uptime, in the home folder (~). The $ means ready for a command."]],
+    points: ["student is your user name.", "uptime is the computer name.", "~ is a short way to write your home folder."],
+    tip: "If the prompt ends with # instead of $, you are the all-powerful admin. Be careful."
+  },
+  "lx-1-4": {
+    ask: "How do I get unstuck without leaving the terminal?",
+    idea: "Good engineers do not memorise everything. They use three tricks: Tab to finish names, the up arrow to bring back old commands, and help pages when they forget.",
+    like: ["Like autocomplete on your phone", "Type the first letters of a file name, press Tab, and the shell finishes it. It also prevents typos."],
+    cmds: [
+      ["Tab", "Finish a name. Press it twice to see every option."],
+      ["\u2191 and \u2193", "Walk back through commands you already typed."],
+      ["history", "Show a numbered list of your recent commands."],
+      ["ls --help", "Most commands explain themselves with --help."],
+      ["man ls", "Open the full manual. Press q to leave."],
+      ["Ctrl+C", "Stop whatever is running right now."]
+    ],
+    tip: "Stuck in a screen you cannot leave? Try q, then Ctrl+C."
+  },
+  // ---------- 2 · Making things ----------
+  "lx-2-1": {
+    ask: "How do I make a file?",
+    idea: "touch creates a new, empty file. It is the quickest way to make a file from the terminal.",
+    cmds: [
+      ["touch notes.txt", "Make an empty file called notes.txt."],
+      ["touch a.txt b.txt c.txt", "Make three files at once."],
+      ["ls", "Check that they are there."]
+    ],
+    points: ["A file name can have letters, numbers, dots and dashes.", "Avoid spaces in names. Use notes-2026.txt.", "Running touch on a file that exists does no harm."],
+    tip: "File names are case-sensitive. Notes.txt and notes.txt are two different files."
+  },
+  "lx-2-2": {
+    ask: "What can ls show me?",
+    idea: "ls lists what is inside a folder. Add a flag after it, such as -l, to get more detail.",
+    cmds: [
+      ["ls", "The names of files and folders."],
+      ["ls -l", "The long list: permissions, owner, size and date."],
+      ["ls -a", "Include hidden files, the ones that start with a dot."],
+      ["ls -lh", "Long list with sizes you can read, like 4K or 2M."]
+    ],
+    points: ["Flags start with a dash and change what a command does.", "You can combine them: ls -la.", "Folders usually show with a / at the end."],
+    tip: "When you are not sure where you are, run pwd then ls. It fixes most confusion."
+  },
+  "lx-2-3": {
+    ask: "Can I build a real project folder?",
+    idea: "Real projects have a tidy structure. You can build one with a few commands in under a minute.",
+    cmds: [
+      ["mkdir myapp", "Make the main folder."],
+      ["cd myapp", "Step inside it."],
+      ["mkdir src docs", "Make two folders with one command."],
+      ["touch README.md", "Add the README, the first file everyone reads."]
+    ],
+    points: ["Name folders for what is inside them.", "Put code in src, notes in docs.", "Every project should have a README."],
+    tip: "mkdir -p a/b/c creates a whole chain of folders in one go."
+  },
+  "lx-2-4": {
+    ask: "How do I put text in a file and read it back?",
+    idea: "echo prints text. With > it writes that text into a file instead. cat then shows you the file.",
+    cmds: [
+      ['echo "Hello Linux"', "Print the words on screen."],
+      ['echo "Hello Linux" > hello.txt', "Write them into hello.txt. This replaces what was there."],
+      ['echo "Second line" >> hello.txt', "Add a line to the end without erasing the file."],
+      ["cat hello.txt", "Show the whole file."]
+    ],
+    points: ["One > replaces the file.", "Two >> adds to the end.", "cat is short for concatenate, but you will use it to read."],
+    tip: "Be careful with a single >. It overwrites without asking."
+  },
+  // ---------- 3 · Moving around ----------
+  "lx-3-1": {
+    ask: "How do I move between folders?",
+    idea: "cd means change directory. Directory is the Linux word for folder. It is how you walk around the computer.",
+    cmds: [
+      ["cd projects", "Go into the projects folder."],
+      ["cd ..", 'Go up one level. The two dots mean "the folder above".'],
+      ["cd ~", "Go straight home from anywhere."],
+      ["cd -", "Jump back to where you just were."]
+    ],
+    tip: "Lost? cd ~ always takes you home."
+  },
+  "lx-3-2": {
+    ask: "What is the difference between absolute and relative paths?",
+    idea: "A path is the address of a file. An absolute path starts at the very top, /, and works from anywhere. A relative path starts from where you are now.",
+    like: ["Like giving directions", 'Absolute: "123 Main Street, Chennai". Relative: "two doors down on the left". The second only makes sense if you know where I am standing.'],
+    cmds: [
+      ["cd /home/student/projects", "Absolute: always lands in the same place."],
+      ["cd projects", "Relative: depends on the folder you are in."],
+      ["cd ../docs", "Relative: up one level, then into docs."]
+    ],
+    points: ["/ is the root, the top of everything.", ". means here and .. means one level up.", "~ is your home folder."],
+    tip: "In scripts, absolute paths are safer. At the keyboard, relative paths are quicker."
+  },
+  "lx-3-3": {
+    ask: "Can I try a deeper folder tree?",
+    idea: "Practise building and walking a nested path. You will use this every day.",
+    cmds: [
+      ["mkdir -p school/2026/maths", "Make all three folders at once."],
+      ["cd school/2026/maths", "Walk down in one command."],
+      ["pwd", "Confirm the full path."]
+    ],
+    tip: "From deep inside, cd ../../.. climbs three levels in one go.",
+    secret: "From inside maths, get back home using only cd .. commands."
+  },
+  "lx-3-4": {
+    ask: "What are all those folders at the top of Linux?",
+    idea: "Every Linux machine has the same map. Once you know it, any server feels familiar.",
+    cmds: [
+      ["/home", "Where users keep their own files. Yours is /home/student."],
+      ["/etc", "Settings for the system and for programs."],
+      ["/var/log", "Logs: what happened and when. The first place to look when something breaks."],
+      ["/tmp", "A scratch area. Safe to use, may be cleared on restart."],
+      ["/bin and /usr/bin", "The programs that run your commands."]
+    ],
+    points: ["Everything starts at /, the root.", "Settings live in /etc, logs in /var/log.", "Linux has no C: or D: drives. It is one tree."],
+    tip: "Try ls /etc to peek at the settings of your own machine. Looking is safe."
+  },
+  // ---------- 4 · Copy, move, delete ----------
+  "lx-4-1": {
+    ask: "Why can I not see some files?",
+    idea: "Files whose names start with a dot are hidden. Programs use them for settings. ls hides them until you ask.",
+    cmds: [
+      ["ls -a", "Show hidden files too."],
+      [".bashrc", "A hidden file of settings for your shell."]
+    ],
+    points: ["A leading dot means hidden.", "Hidden does not mean secret. Anyone can see it with -a.", "You will meet .gitignore and .env later."],
+    tip: '. and .. also show up in ls -a. They mean "here" and "the folder above".'
+  },
+  "lx-4-2": {
+    ask: "How do I copy and move files?",
+    idea: "cp makes a copy. mv moves a file, and also renames it, because renaming is just moving to a new name.",
+    cmds: [
+      ["cp notes.txt backup.txt", "Copy notes.txt to a new file called backup.txt."],
+      ["cp -r project project-old", "Copy a whole folder. -r means recursive: everything inside."],
+      ["mv notes.txt docs/", "Move the file into the docs folder."],
+      ["mv old.txt new.txt", "Rename old.txt to new.txt."]
+    ],
+    points: ["cp leaves the original. mv does not.", "Folders need -r with cp.", "The first name is the source, the second is the destination."],
+    tip: "If the destination already exists, cp and mv will overwrite it. Check with ls first."
+  },
+  "lx-4-3": {
+    ask: "How do I delete things without regret?",
+    idea: "rm removes files for good. There is no recycle bin in the terminal, so slow down and look first.",
+    cmds: [
+      ["rm old.txt", "Delete one file."],
+      ["rm -i old.txt", 'Ask "are you sure?" before deleting.'],
+      ["rmdir empty-folder", "Delete a folder only if it is empty."],
+      ["rm -r folder", "Delete a folder and everything in it. Handle with care."]
+    ],
+    points: ["Deleted means gone.", "Run ls first so you know what you are deleting.", "Never run rm -rf / or anything with a lonely /."],
+    tip: "Not sure? Use rm -i. The extra second can save a whole afternoon."
+  },
+  "lx-4-4": {
+    ask: "Can I act on many files at once?",
+    idea: "Wildcards are shortcuts that match many names. The shell expands them before the command runs.",
+    cmds: [
+      ["ls *.txt", "* means anything. This lists every file ending in .txt."],
+      ["ls report?.pdf", "? means exactly one character. Matches report1.pdf but not report10.pdf."],
+      ["cp *.jpg photos/", "Copy every jpg into photos."],
+      ["rm *.tmp", "Delete every .tmp file. Check with ls *.tmp first."]
+    ],
+    points: ["* matches any number of characters.", "? matches exactly one.", "Always preview with ls before a wildcard rm."],
+    tip: "echo *.txt shows you what a wildcard will match, with no risk."
+  },
+  // ---------- 5 · Finding things ----------
+  "lx-5-1": {
+    ask: "How do I search inside files?",
+    idea: "grep reads text and shows only the lines that match your word. It is the fastest way to find one error in a huge log.",
+    like: ["Like Ctrl+F for the terminal", "You give it a word and a file. It prints every line that has the word."],
+    cmds: [
+      ["grep error app.log", 'Show every line containing "error".'],
+      ["grep -i error app.log", "Ignore capital letters."],
+      ["grep -n error app.log", "Show line numbers too."],
+      ['grep -r "TODO" .', "Search every file in this folder and below."],
+      ["grep -v debug app.log", "Show lines that do NOT match."]
+    ],
+    tip: 'Put quotes around phrases with spaces: grep "not found" app.log'
+  },
+  "lx-5-2": {
+    ask: "How do I find a file when I forgot where it is?",
+    idea: "find walks through folders and lists files that match your rules: name, type, size or age.",
+    cmds: [
+      ['find . -name "notes.txt"', "Look from here downwards for that exact name."],
+      ['find . -name "*.log"', "Find every log file."],
+      ["find . -type d", "Only folders. -type f is only files."],
+      ["find . -size +10M", "Files bigger than 10 megabytes."],
+      ["find . -mtime -1", "Changed in the last day."]
+    ],
+    points: ["The first thing after find is where to start. A dot means here.", "Put wildcard patterns in quotes.", "grep searches inside files. find searches for files."],
+    tip: 'Not allowed somewhere? You will see "Permission denied" lines. They are noise, not a failure.'
+  },
+  "lx-5-3": {
+    ask: "What if a file is huge?",
+    idea: "Never open a giant log all at once. Look at the start, the end, or follow it live.",
+    cmds: [
+      ["head app.log", "First ten lines."],
+      ["tail app.log", "Last ten lines. The newest news is at the bottom."],
+      ["tail -n 50 app.log", "Last fifty lines."],
+      ["tail -f app.log", "Keep watching. New lines appear as they are written. Ctrl+C to stop."],
+      ["less app.log", "Scroll a long file page by page. Press q to quit."]
+    ],
+    tip: "During an outage, tail -f the error log while you reproduce the problem."
+  },
+  "lx-5-4": {
+    ask: "Ready to test what I know about searching?",
+    idea: "A quick quiz on grep, find, head and tail. Pass mark is 60%.",
+    tip: "Read each question slowly. The answers are in the last three lessons."
+  },
+  // ---------- 6 · Pipes and power ----------
+  "lx-6-1": {
+    ask: "What does the pipe do?",
+    idea: "The pipe | sends the output of one command into the next. Small tools, chained, can answer big questions.",
+    like: ["Like a kitchen line", "One person chops, the next cooks, the next plates. Each does one job. The pipe is the counter they pass things across."],
+    cmds: [
+      ["ls | wc -l", "Count the files in this folder."],
+      ["cat app.log | grep error", "Read the log, keep only the errors."],
+      ["ls -l | less", "Page through a long listing."]
+    ],
+    points: ["Read a pipe from left to right.", "Each command only does one small job.", "You can chain as many as you like."],
+    tip: "Build pipes one step at a time. Run the first part, check it, then add the next."
+  },
+  "lx-6-2": {
+    ask: "How do I save output to a file?",
+    idea: "Redirects send what a command prints into a file instead of the screen.",
+    cmds: [
+      ["ls > files.txt", "Save the listing. This replaces files.txt."],
+      ["date >> log.txt", "Add today's date to the end of log.txt."],
+      ["grep error app.log > errors.txt", "Keep only the errors in their own file."],
+      ["command 2> errors.txt", "Save only the error messages. 2 means the error stream."]
+    ],
+    tip: "> replaces. >> adds. If you only remember one thing, remember that."
+  },
+  "lx-6-4": {
+    ask: "What tools help me shape text?",
+    idea: "Four small commands do most of the work in a pipe: sort orders lines, uniq removes repeats, wc counts, and cut picks columns.",
+    cmds: [
+      ["sort names.txt", "Alphabetical order. sort -n sorts numbers properly."],
+      ["sort names.txt | uniq", "Remove repeated lines. uniq only removes repeats that sit next to each other, so sort first."],
+      ["uniq -c", "Count how many times each line appears."],
+      ["wc -l notes.txt", "Count lines. -w counts words."],
+      ["cut -d, -f2 marks.csv", "Take the second column of a comma separated file."]
+    ],
+    points: ["sort | uniq -c | sort -nr ranks things by how common they are.", "wc -l is the quickest counter.", "cut works on columns, grep on lines."],
+    tip: "Top five most common errors: grep error app.log | sort | uniq -c | sort -nr | head -5"
+  },
+  "lx-6-3": { ask: "Time for the pipes quiz.", idea: "Three questions on pipes and redirects.", tip: "Read pipes from left to right." },
+  // ---------- 7 · Who can do what ----------
+  "lx-7-1": {
+    ask: 'Why does it say "Permission denied"?',
+    idea: "Every file has an owner and rules for who can read it, change it or run it. Linux checks these rules every single time.",
+    cmds: [
+      ["ls -l notes.txt", "Shows something like -rw-r--r-- 1 student student 12 notes.txt"],
+      ["-rw-r--r--", "First dash: a file. Then owner rw-, group r--, others r--."],
+      ["whoami", "Shows which user you are."],
+      ["sudo command", "Run one command as the admin. Use it only when you know why."]
+    ],
+    points: ["r is read, w is write, x is execute.", "Three groups: the owner, the group, everyone else.", "A folder needs x to be entered."],
+    tip: "Permission denied is not a bug. It is Linux protecting something. Find out why before using sudo."
+  },
+  "lx-7-2": {
+    ask: "How do I change permissions or make a script run?",
+    idea: "chmod changes the rules. The two ways to write it are letters (+x) and numbers (755).",
+    cmds: [
+      ["chmod +x deploy.sh", "Let everyone run the file."],
+      ["./deploy.sh", 'Run it. The ./ says "the one in this folder".'],
+      ["chmod 600 secrets.txt", "Only you can read and write."],
+      ["chmod 755 deploy.sh", "Owner can do everything, others can read and run."]
+    ],
+    points: ["Each number is r=4 plus w=2 plus x=1.", "7 means rwx, 5 means r-x, 4 means r--.", "A file needs x before ./file will work."],
+    tip: "Never use chmod 777. It lets anyone change the file.",
+    secret: "Work out what chmod 640 means, digit by digit."
+  },
+  "lx-7-3": { ask: "Ready for the permissions quiz?", idea: "Four questions on owners, permissions and chmod.", tip: "Remember r=4, w=2, x=1." },
+  // ---------- 8 · Processes and the system ----------
+  "lx-8-1": {
+    ask: "What is running on my computer right now?",
+    idea: "Every running program is a process, and each has a number called a PID. You can list them and see which ones are using the most.",
+    like: ["Like the staff in a restaurant", "Each person has a badge number and a job. ps is the staff list. top is the manager watching who is busiest."],
+    cmds: [
+      ["ps aux", "List every process with its owner, PID and memory use."],
+      ["ps aux | grep nginx", "Is nginx running?"],
+      ["top", "A live view, updating every few seconds. Press q to leave."]
+    ],
+    points: ["A process is a running program.", "PID is its ID number.", "top shows who is using the CPU and memory."],
+    tip: "When a server is slow, top is often the first command a professional types."
+  },
+  "lx-8-2": {
+    ask: "How do I stop or hide a running program?",
+    idea: "You can stop a program politely, force it, or run it in the background so you can keep typing.",
+    cmds: [
+      ["Ctrl+C", "Stop the program running in front of you."],
+      ["sleep 100 &", "The & runs it in the background and gives you the prompt back."],
+      ["jobs", "List what you have running in the background."],
+      ["kill 1234", "Ask process 1234 to stop nicely."],
+      ["kill -9 1234", "Force it to stop. Use when the polite way fails."]
+    ],
+    points: ["Try Ctrl+C first, then kill, then kill -9.", "Find the PID with ps aux | grep name.", "Only kill things you recognise."],
+    tip: "kill -9 gives the program no chance to save its work. It is the last resort."
+  },
+  "lx-8-3": {
+    ask: "How do I check disk space and memory?",
+    idea: "Two common outages are a full disk and no memory left. These commands answer both in seconds.",
+    cmds: [
+      ["df -h", "How full each disk is. -h means human readable sizes."],
+      ["du -sh *", "How big each item in this folder is."],
+      ["free -h", "Used and free memory."],
+      ["uptime", "How long the machine has been on and how busy it is."],
+      ["uname -a", "Which Linux this is."]
+    ],
+    points: ["Use% near 100 on df -h is a problem.", "du finds what is eating the space.", "free shows memory, not disk."],
+    tip: "Disk full? Find the culprit with du -sh /var/log/* | sort -h"
+  },
+  "lx-8-4": { ask: "Ready for the system quiz?", idea: "Four questions on processes, disk and memory.", tip: "Think of PIDs as badge numbers." },
+  // ---------- 9 · Software and the network ----------
+  "lx-9-1": {
+    ask: "How do I install software on Linux?",
+    idea: "Instead of downloading installers from websites, Linux uses a package manager: a trusted app store you drive by typing. On Ubuntu and Debian it is called apt.",
+    cmds: [
+      ["sudo apt update", "Refresh the list of available software."],
+      ["sudo apt install htop", "Install a program called htop."],
+      ["apt search nginx", "Search for software."],
+      ["sudo apt remove htop", "Uninstall it."]
+    ],
+    points: ["sudo means run as admin. Installing needs it.", "Always run apt update first.", "Packages come from repositories your system trusts."],
+    tip: "Other families use other names: dnf on Fedora, pacman on Arch, but the idea is the same."
+  },
+  "lx-9-2": {
+    ask: "How do I check if a website or server is reachable?",
+    idea: 'Two commands cover most of what you need. ping asks "are you there?". curl asks a web server for a page, just like a browser.',
+    cmds: [
+      ["ping -c 3 google.com", "Send three tiny messages and time the reply."],
+      ["curl https://example.com", "Download the page and print it."],
+      ["curl -I https://example.com", "Show only the response headers, including the status code."],
+      ["curl -o page.html https://example.com", "Save the page to a file."]
+    ],
+    points: ["200 means OK, 404 means not found, 500 means the server broke.", "ping tests the connection.", "curl tests the web service."],
+    tip: "A website that does not load might be a DNS problem. ping the IP address to find out."
+  },
+  "lx-9-3": {
+    ask: "How do I control another computer from mine?",
+    idea: "ssh opens a terminal on a remote machine. It is how engineers manage servers all over the world. scp copies files across.",
+    like: ["Like a remote control", "You sit here. The commands run there. What you see is that computer's terminal."],
+    cmds: [
+      ["ssh student@192.168.1.20", "Log in to a machine. The part before @ is the user."],
+      ["exit", "Come back to your own computer."],
+      ["scp report.pdf student@192.168.1.20:/tmp/", "Copy a file to the other machine."],
+      ["ssh-keygen", "Make a key pair so you can log in without typing a password."]
+    ],
+    points: ["ssh gives you a shell on another machine.", "Keys are safer than passwords.", "Never share your private key, the file without .pub."],
+    tip: "Always check the prompt. It tells you which machine you are about to run a command on."
+  },
+  "lx-9-4": { ask: "Ready for the network quiz?", idea: "Four questions on apt, curl and ssh.", tip: "Think of ssh as a remote control." },
+  // ---------- 10 · Scripts and automation ----------
+  "lx-10-1": {
+    ask: "What are variables and the environment?",
+    idea: "A variable stores a value under a name so you can reuse it. Some variables belong to the system, like where to look for programs.",
+    cmds: [
+      ['name="Asha"', "Make a variable. No spaces around the equals sign."],
+      ['echo "Hello, $name"', "Use it with a dollar sign."],
+      ["echo $HOME", "A built-in variable with your home folder."],
+      ["echo $PATH", "The folders the shell searches when you type a command."],
+      ["export MODE=test", "Make a variable available to programs you start."]
+    ],
+    points: ["No spaces around = when you set a variable.", "$name reads it.", "PATH is why typing ls works from anywhere."],
+    tip: "Programs read settings from environment variables, so you will meet them again in cloud work."
+  },
+  "lx-10-2": {
+    ask: "How do I write my first script?",
+    idea: "A script is a text file full of commands. Run it, and the commands run one after the other. It is how you automate anything you do twice.",
+    cmds: [
+      ["touch hello.sh", "Make the file."],
+      ["#!/bin/bash", "The first line of a script. It says which shell should run it."],
+      ['echo "Hello from my script"', "Then add your commands, one per line."],
+      ["chmod +x hello.sh", "Let the file run."],
+      ["./hello.sh", "Run it."]
+    ],
+    points: ["The first line is called a shebang.", "The file needs x permission.", "Start small: three lines is a script."],
+    tip: "In the practice terminal you can create the file. Try the rest in the Linux computer lab."
+  },
+  "lx-10-3": {
+    ask: "Can a script make decisions and repeat things?",
+    idea: "if chooses between actions. for repeats an action. Together they turn a list of commands into a program.",
+    cmds: [
+      ['if [ -f notes.txt ]; then echo "found"; fi', 'Only say "found" if notes.txt exists.'],
+      ['for f in *.txt; do echo "$f"; done', "Do something for every .txt file."],
+      ['for i in 1 2 3; do echo "Round $i"; done', "Repeat three times."],
+      ["$?", "The result of the last command. 0 means it worked."]
+    ],
+    points: ["Spaces inside [ ] matter.", "Every if ends with fi, every for with done.", "A command that succeeds returns 0."],
+    tip: "Add set -e at the top of a script so it stops at the first error instead of carrying on."
+  },
+  "lx-10-4": {
+    ask: "How do I run something automatically?",
+    idea: "cron runs commands on a schedule, like a backup every night. You write the schedule in a small table called a crontab.",
+    cmds: [
+      ["crontab -e", "Edit your schedule."],
+      ["0 2 * * * /home/student/backup.sh", "Run backup.sh every day at 2:00 AM."],
+      ["*/15 * * * * /home/student/check.sh", "Run every 15 minutes."],
+      ["crontab -l", "See what is scheduled."]
+    ],
+    points: ["Five fields: minute, hour, day, month, weekday.", 'A star means "every".', "Always use full paths in cron jobs."],
+    tip: "cron runs with very little environment. If a script works by hand but not in cron, check the PATH."
+  },
+  "lx-10-5": { ask: "Ready for the final quiz?", idea: "Four questions on variables, scripts and cron. Pass it to finish the course.", tip: "You have come a long way. Take your time." }
+};
+var linuxLessons = buildAll(lessons);
+
 // src/data/lessons.ts
 var HOME2 = "/home/student";
 var labTasks = {
@@ -3298,6 +3813,19 @@ var labTasks = {
     hint: "Commands are lowercase. Leave one space between mkdir and the folder name.",
     check: { kind: "dirExists", path: `${HOME2}/projects` }
   },
+  "lx-10-2": {
+    id: "task-first-script",
+    title: "Create your script file",
+    goal: "Create a file named hello.sh in your home folder",
+    instructions: [
+      "Open Terminal.",
+      "Type  touch hello.sh  and press Run.",
+      "Type  ls  and look for hello.sh.",
+      "In the Linux computer lab you can also add the lines and run it with ./hello.sh"
+    ],
+    hint: "Scripts usually end in .sh. Run  pwd  if you are not sure you are in your home folder.",
+    check: { kind: "fileExists", path: `${HOME2}/hello.sh` }
+  },
   "lx-2-1": {
     id: "task-notes-file",
     title: "Create an empty file",
@@ -3313,8 +3841,72 @@ var labTasks = {
 };
 var lessonQuizzes = {
   ...curriculumQuizMap,
-  "lx-2-2": "quiz-linux-ls"
+  "lx-2-2": "quiz-linux-ls",
+  "lx-5-4": "quiz-find",
+  "lx-7-3": "quiz-permissions",
+  "lx-8-4": "quiz-system",
+  "lx-9-4": "quiz-network",
+  "lx-10-5": "quiz-scripts"
 };
+
+// src/data/linux-quizzes.ts
+var linuxQuizzes = [
+  {
+    id: "quiz-find",
+    title: "Finding things",
+    lessonId: "lx-5-4",
+    questions: [
+      { id: "q1", prompt: 'Which command shows only the lines of app.log that contain "error"?', options: ["find error app.log", "grep error app.log", "cat error", "head error"], answer: 1, explanation: "grep searches inside files for matching lines." },
+      { id: "q2", prompt: "You forgot where notes.txt is. What finds it?", options: ['find . -name "notes.txt"', "grep notes.txt", "ls -z", "tail notes.txt"], answer: 0, explanation: "find looks for files by name, starting from the folder you give it." },
+      { id: "q3", prompt: "How do you watch a log as new lines are added?", options: ["head -f app.log", "cat app.log", "tail -f app.log", "less -r app.log"], answer: 2, explanation: "tail -f follows the end of the file. Press Ctrl+C to stop." },
+      { id: "q4", prompt: "What does grep -v debug app.log do?", options: ["Shows lines with debug", "Shows lines WITHOUT debug", "Deletes debug lines", "Counts debug lines"], answer: 1, explanation: "-v inverts the match: it shows everything except matching lines." }
+    ]
+  },
+  {
+    id: "quiz-permissions",
+    title: "Permissions",
+    lessonId: "lx-7-3",
+    questions: [
+      { id: "q1", prompt: "In -rw-r--r--, who can WRITE to the file?", options: ["Everyone", "Only the owner", "The group only", "Nobody"], answer: 1, explanation: "The first rw- belongs to the owner. The group and others only have r--." },
+      { id: "q2", prompt: 'You get "Permission denied" running ./deploy.sh. What is the likely fix?', options: ["rm deploy.sh", "chmod +x deploy.sh", "cd ..", "ls -l"], answer: 1, explanation: "A script needs execute (x) permission before it can run." },
+      { id: "q3", prompt: "What does chmod 755 mean?", options: ["Everyone can do everything", "Owner rwx, others r-x", "Only the owner can read", "Nobody can run it"], answer: 1, explanation: "7 is rwx for the owner. 5 is r-x for the group and for others." },
+      { id: "q4", prompt: "When should you use sudo?", options: ["Always, to avoid errors", "Only when you know why you need admin rights", "Never", "Only on weekends"], answer: 1, explanation: "sudo is powerful. Understand the error first, then use it for the one command that needs it." }
+    ]
+  },
+  {
+    id: "quiz-system",
+    title: "Processes and the system",
+    lessonId: "lx-8-4",
+    questions: [
+      { id: "q1", prompt: "What is a PID?", options: ["A file name", "The ID number of a running process", "A password", "A folder"], answer: 1, explanation: "Every running program gets a Process ID." },
+      { id: "q2", prompt: 'A server says "No space left on device". Which command checks disk space?', options: ["free -h", "top", "df -h", "ps aux"], answer: 2, explanation: "df -h shows how full each disk is. free shows memory." },
+      { id: "q3", prompt: "What is the polite way to stop process 4321?", options: ["kill -9 4321", "kill 4321", "rm 4321", "stop 4321"], answer: 1, explanation: "kill sends a polite request. kill -9 is the forceful last resort." },
+      { id: "q4", prompt: "What does the & at the end of a command do?", options: ["Runs it in the background", "Deletes the output", "Runs it twice", "Makes it admin"], answer: 0, explanation: "The shell starts the command and gives you the prompt back right away." }
+    ]
+  },
+  {
+    id: "quiz-network",
+    title: "Software and the network",
+    lessonId: "lx-9-4",
+    questions: [
+      { id: "q1", prompt: "Which command installs software on Ubuntu?", options: ["sudo apt install htop", "install htop", "curl htop", "get htop"], answer: 0, explanation: "apt is the package manager. Installing needs sudo." },
+      { id: "q2", prompt: "curl -I shows\u2026", options: ["The whole web page", "Only the response headers and status code", "Your IP address", "The page source in colour"], answer: 1, explanation: "-I asks for headers only. It is a quick way to check a status code." },
+      { id: "q3", prompt: "What does ssh student@server do?", options: ["Copies a file", "Opens a terminal on another computer", "Restarts the server", "Installs a package"], answer: 1, explanation: "ssh logs you in to a remote machine." },
+      { id: "q4", prompt: "What does an HTTP status of 500 usually mean?", options: ["Page not found", "Success", "The server had an error", "You are not allowed in"], answer: 2, explanation: "5xx means the server broke. 4xx means the request was wrong." }
+    ]
+  },
+  {
+    id: "quiz-scripts",
+    title: "Scripts and automation",
+    lessonId: "lx-10-5",
+    questions: [
+      { id: "q1", prompt: "What is the first line of a bash script called?", options: ["The header", "The shebang, #!/bin/bash", "The main", "The prompt"], answer: 1, explanation: "The shebang tells the system which program should run the file." },
+      { id: "q2", prompt: "How do you read a variable called name?", options: ["name", "$name", "&name", "#name"], answer: 1, explanation: 'A dollar sign reads the value. Set it without one: name="Asha".' },
+      { id: "q3", prompt: "In cron, what does 0 2 * * * mean?", options: ["Every 2 minutes", "Every day at 2:00 AM", "On the 2nd of the month", "Every 2 hours"], answer: 1, explanation: "Minute 0, hour 2, every day, every month, every weekday." },
+      { id: "q4", prompt: "A command succeeded. What does $? hold?", options: ["1", "0", "true", "The command name"], answer: 1, explanation: "0 means success. Anything else means something went wrong." }
+    ]
+  }
+];
 
 // src/data/quizzes.ts
 var quizzes = [
@@ -3346,7 +3938,8 @@ var quizzes = [
       }
     ]
   },
-  ...curriculumQuizzes
+  ...curriculumQuizzes,
+  ...linuxQuizzes
 ];
 
 // src/services/mock/courseService.ts
@@ -3397,7 +3990,7 @@ function courseBadges(completed) {
 }
 
 // src/utils/profile-card.ts
-var CARD_SIZE = { width: 560, height: 220 };
+var CARD_SIZE = { width: 560, height: 316 };
 var WORD = /^[A-Za-z0-9_-]{1,40}$/;
 var HEX = /^[0-9a-fA-F]{6}$/;
 var FONT = "Segoe UI, Helvetica, Arial, sans-serif";
@@ -3454,9 +4047,16 @@ function picture(config) {
   } catch {
     svg = avatarSvg(avatarPresets[0]);
   }
-  return svg.replace("<svg ", '<svg x="24" y="24" width="96" height="96" ');
+  return svg.replace("<svg ", '<svg x="28" y="56" width="96" height="96" ');
 }
 var text2 = (x, y, size, fill, value, extra = "") => `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${size}" fill="${fill}"${extra}>${escape(value)}</text>`;
+var icons = {
+  xp: { color: "#F7C94E", draw: '<path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#F7C94E"/>' },
+  badges: { color: "#A9A4EE", draw: '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#A9A4EE"/>' },
+  streak: { color: "#F29A5C", draw: '<path d="M12 2c1 4.5 6 6.5 6 12.2a6 6 0 0 1-12 0c0-3 1.7-4.6 3-7 .9 1 1.5 2 1.6 3.6C11.5 8.5 12 5.5 12 2z" fill="#F29A5C"/>' },
+  lessons: { color: "#7CC29C", draw: '<path d="M6.5 12.5l3.6 3.6 7.4-8" fill="none" stroke="#7CC29C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' }
+};
+var icon = (key, cx, cy) => `<circle cx="${cx}" cy="${cy}" r="17" fill="${icons[key].color}" fill-opacity="0.16"/><g transform="translate(${cx - 12} ${cy - 12})">${icons[key].draw}</g>`;
 function renderCard(data, note) {
   const rank = rankFor(data.xp);
   const level = levelFor(data.xp);
@@ -3465,16 +4065,16 @@ function renderCard(data, note) {
   const toNext = next ? `${number(next.min - data.xp)} XP to ${next.name}` : "Top rank";
   const pill = 28 + rank.name.length * 9;
   const stats = [
-    ["Total XP", number(data.xp)],
-    ["Badges", number(data.badges)],
-    ["Day streak", number(data.streak)],
-    ["Lessons done", number(data.lessons)]
+    ["xp", "Total XP", number(data.xp)],
+    ["badges", "Badges", number(data.badges)],
+    ["streak", "Day streak", number(data.streak)],
+    ["lessons", "Lessons done", number(data.lessons)]
   ];
-  const tiles = stats.map(([label, value], i) => {
+  const tiles = stats.map(([key, label, value], i) => {
     const x = 24 + i * 130;
-    return `<rect x="${x}" y="148" width="122" height="54" rx="14" fill="#2B2C31"/>` + text2(x + 61, 172, 18, "#FFFFFF", value, ' font-weight="bold" text-anchor="middle"') + text2(x + 61, 190, 11, "#9C9CA4", label, ' text-anchor="middle"');
+    return `<rect x="${x}" y="206" width="122" height="86" rx="18" fill="#FFFFFF" fill-opacity="0.07"/>` + icon(key, x + 61, 230) + text2(x + 61, 270, 20, "#FFFFFF", value, ' font-weight="bold" text-anchor="middle"') + text2(x + 61, 285, 11, "#B9B8C2", label, ' text-anchor="middle"');
   }).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_SIZE.width}" height="${CARD_SIZE.height}" viewBox="0 0 ${CARD_SIZE.width} ${CARD_SIZE.height}"><rect x="1" y="1" width="558" height="218" rx="24" fill="#222226" stroke="${rank.color}" stroke-width="2"/><defs><clipPath id="uc-avatar"><circle cx="72" cy="72" r="48"/></clipPath></defs><g clip-path="url(#uc-avatar)">${picture(data.avatar)}</g><circle cx="72" cy="72" r="50" fill="none" stroke="${rank.color}" stroke-width="4"/>` + text2(140, 56, 24, "#FFFFFF", data.name, ' font-weight="bold"') + text2(140, 79, 13, "#A9A4EE", `${level.name} \xB7 Level ${level.index}`) + `<rect x="140" y="92" width="${pill}" height="24" rx="12" fill="${rank.color}"/>` + text2(140 + pill / 2, 108, 12, "#1E1E22", rank.name.toUpperCase(), ' font-weight="bold" text-anchor="middle"') + text2(152 + pill, 108, 12, "#9C9CA4", toNext) + text2(536, 40, 18, "#F29A5C", "uptime", ' font-weight="bold" text-anchor="end"') + text2(536, 57, 11, "#9C9CA4", note, ' text-anchor="end"') + `<rect x="24" y="132" width="512" height="6" rx="3" fill="#34343A"/><rect x="24" y="132" width="${Math.max(6, Math.round(512 * ratio))}" height="6" rx="3" fill="${rank.color}"/>` + tiles + `</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${CARD_SIZE.width}" height="${CARD_SIZE.height}" viewBox="0 0 ${CARD_SIZE.width} ${CARD_SIZE.height}"><defs><linearGradient id="uc-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34335F"/><stop offset="0.55" stop-color="#2A2A35"/><stop offset="1" stop-color="#1E1E22"/></linearGradient><clipPath id="uc-avatar"><circle cx="76" cy="104" r="48"/></clipPath><clipPath id="uc-card"><rect x="1" y="1" width="558" height="${CARD_SIZE.height - 2}" rx="28"/></clipPath></defs><rect x="1" y="1" width="558" height="${CARD_SIZE.height - 2}" rx="28" fill="url(#uc-bg)" stroke="${rank.color}" stroke-width="2"/><g clip-path="url(#uc-card)"><circle cx="520" cy="40" r="130" fill="#7F7BDE" fill-opacity="0.22"/><circle cx="20" cy="${CARD_SIZE.height}" r="110" fill="#F29A5C" fill-opacity="0.12"/></g>` + text2(24, 38, 20, "#F29A5C", "uptime", ' font-weight="bold"') + text2(536, 38, 11, "#B9B8C2", note, ' text-anchor="end"') + `<g clip-path="url(#uc-avatar)">${picture(data.avatar)}</g><circle cx="76" cy="104" r="50" fill="none" stroke="${rank.color}" stroke-width="4"/>` + text2(146, 92, 24, "#FFFFFF", data.name, ' font-weight="bold"') + text2(146, 114, 13, "#CFCDF7", `${level.name} \xB7 Level ${level.index}`) + `<rect x="146" y="124" width="${pill}" height="24" rx="12" fill="${rank.color}"/>` + text2(146 + pill / 2, 140, 12, "#1E1E22", rank.name.toUpperCase(), ' font-weight="bold" text-anchor="middle"') + `<image x="402" y="46" width="138" height="138" xlink:href="${BYTE_PNG}" preserveAspectRatio="xMidYMid meet"/><rect x="24" y="170" width="512" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.12"/><rect x="24" y="170" width="${Math.max(8, Math.round(512 * ratio))}" height="8" rx="4" fill="${rank.color}"/>` + text2(24, 196, 11, "#B9B8C2", toNext) + tiles + `</svg>`;
 }
 export {
   cardFromState,

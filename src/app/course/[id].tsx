@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CourseArt } from '@/components/common/art';
 import { EmptyState, LoadingBlocks, SectionHeader } from '@/components/common/bits';
 import { Button } from '@/components/common/button';
 import { ScreenHeader } from '@/components/common/header';
@@ -69,12 +70,19 @@ export default function CourseScreen() {
         <View style={[styles.hero, { backgroundColor: tone.bg, paddingTop: insets.top + space.sm }]}>
           <ScreenHeader fallback="/learn" tint={tone.fg} />
           <View style={styles.heroCopy}>
-            <Txt variant="kicker" color={light ? tone.accent : tone.sub}>
-              {course.kicker}
-            </Txt>
-            <Txt variant="h1" color={tone.fg}>
-              {course.title}
-            </Txt>
+            <View style={styles.heroTop}>
+              <View style={{ flex: 1, gap: 6 }}>
+                <Txt variant="kicker" color={light ? tone.accent : tone.sub}>
+                  {course.kicker}
+                </Txt>
+                <Txt variant="h1" color={tone.fg}>
+                  {course.title}
+                </Txt>
+              </View>
+              <View style={styles.heroArt} pointerEvents="none">
+                <CourseArt kind={course.art} width={132} />
+              </View>
+            </View>
             <Txt variant="body" color={tone.sub}>
               {course.description}
             </Txt>
@@ -144,6 +152,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   heroCopy: { paddingHorizontal: space.gutter, gap: space.sm },
+  heroTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  heroArt: { marginRight: -10, marginTop: -4, transform: [{ rotate: '5deg' }] },
   body: { paddingHorizontal: space.gutter, paddingTop: space.xl, gap: space.xxl },
   progressCard: {
     flexDirection: 'row',

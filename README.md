@@ -33,7 +33,7 @@ It is a React Native app (iOS, Android and web) on a serverless AWS backend, bui
 | An iPhone | Install **Expo Go**, run `npx expo start` on a computer, scan the QR code |
 | A computer only | `npm install` then `npx expo start`, press `w` |
 
-The app opens straight into the lessons with **Continue without an account**, and everything works on the device. Signing in with Google switches on the real cloud features: the live Linux lab, Key Hunt rooms, the System Design Lab and cloud progress sync.
+Sign in with Google, meet Byte, and take the one minute app guide. Every account starts at zero, and progress is saved to your account in DynamoDB, so it follows you to any phone or laptop. The live Linux lab, Key Hunt rooms and the System Design Lab run on AWS for signed-in students.
 
 ## Contents
 
@@ -63,7 +63,7 @@ A phone is not a computer, and most tech learning assumes one.
 
 | The student wants to | Uptime gives them |
 | --- | --- |
-| Start from zero | Short conversational lessons with Byte, our mascot |
+| Start from zero | Short conversational lessons with Byte, our mascot, and a quick check after every idea |
 | Practise Linux | A private Linux desktop and terminal in the cloud, with automatic task checks |
 | Learn to code | A phone code editor, plus DSA Quest with public and hidden tests |
 | Build a website | A Web Lab with live preview that publishes to a link and QR code |
@@ -320,7 +320,7 @@ npm install
 npx expo start
 ```
 
-Press `w` for the web app, `i` for iOS or `a` for Android, or scan the QR code with **Expo Go**. With no backend configured the app runs on the device and the virtual lab is simulated, so every lesson works straight away.
+Press `w` for the web app, `i` for iOS or `a` for Android, or scan the QR code with **Expo Go**. The app signs in with Google through Amazon Cognito, so you need a network connection the first time.
 
 **Android APK:** [download it](https://expo.dev/accounts/itzprodhosh/projects/learning-app/builds/42f3f8ed-117f-4fee-a83b-5e70f9b4a3e7) and share the same link with anyone. iPhone users can use Expo Go. To build your own APK:
 
@@ -352,7 +352,6 @@ We would rather you hear these from us.
 
 - The cloud features (live lab, Key Hunt rooms, System Design Lab) need Google sign-in. Without it, the lab is simulated on the device.
 - We tested the app in the browser at phone size and ran the live Linux lab and Key Hunt against AWS. It has not been tried on a physical phone yet, and the widget previews are renderings, not device captures.
-- A new account starts with sample progress (a 5 day streak and 450 XP) so demos look lived in. It is demo data and easy to switch to zero.
 - Lab capacity is capped on purpose to protect cost. For a bigger rollout, the limits in the template are the first thing to raise.
 
 **Next:** weekly leagues and a teacher view for classes.

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/common/button';
 import { ScreenHeader } from '@/components/common/header';
@@ -9,26 +9,48 @@ import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
 import { colors, radii, space } from '@/theme/tokens';
 
+const ISSUES = 'https://github.com/Yashwantgokul/awshackathon/issues';
+
 const faqs = [
   {
-    q: 'Do I need a computer to use Uptime?',
-    a: 'No. Lessons, quizzes and the virtual lab all run on your phone. The lab gives you a computer screen inside the app.',
+    q: 'How do I get started?',
+    a: 'Sign in with Google, tell us about you, and tap the big card on Home. Every lesson is a short chat with Byte, and the App guide (Me, then App guide) explains each part of the app.',
   },
   {
-    q: 'What is the virtual lab?',
-    a: 'A temporary Linux computer you can use during practical lessons. You can create files, use the terminal and complete tasks.',
-  },
-  {
-    q: 'Will my lab files be saved?',
-    a: 'No. Each workspace is temporary and is cleared when you end the session. Finish the task before you end it.',
+    q: 'How do lessons work?',
+    a: 'Each lesson gives you one idea, a quick check, examples, a second check and one thing to remember. Answer the check to move on. A wrong answer gets one more try, then the answer is shown with the reason.',
   },
   {
     q: 'How do I earn XP?',
-    a: 'Reading lessons earns 30 XP, quizzes 40 XP and lab tasks 50 XP. Repeating a lesson earns a 10 XP practice bonus.',
+    a: 'Reading lessons earn 30 XP, quizzes 40 and lab tasks 50. Repeating a lesson earns a 10 XP bonus. Challenges in Labs pay more. XP raises your level and rank.',
   },
   {
-    q: 'Is the terminal safe to experiment with?',
-    a: 'Yes. In this version the terminal is a practice simulation. Commands only change your practice workspace.',
+    q: 'What are coins and the shop?',
+    a: 'You earn coins from daily quests and your first pass of a lab. Spend them in the shop (Me, then Coins) on streak freezes, double XP and a gold avatar frame.',
+  },
+  {
+    q: 'How does my streak work?',
+    a: 'Learn something each day to keep it going. If you miss a day, a streak freeze from the shop saves it. Without one, the streak starts again.',
+  },
+  {
+    q: 'What is the Linux computer?',
+    a: 'A real private Linux machine in the cloud with a terminal and a desktop, started when you tap Start virtual lab. A session lasts up to 30 minutes and stops after 10 idle minutes. Files are deleted when it ends, so finish your task before you leave.',
+  },
+  {
+    q: 'A lab will not start. What now?',
+    a: 'Labs run real servers, so you need to be signed in and online. If many students are using them, wait a minute and try again. The Linux computer and System Design Lab each start a fresh machine, which takes up to a minute.',
+  },
+  {
+    q: 'What is the System Design Lab?',
+    a: 'It starts a real site for a scenario like Results Day, sends a crowd at it, and lets you change the design while it runs. It stays up for about 25 minutes and shuts down when you leave the screen.',
+  },
+  {
+    q: 'Is my code safe to run?',
+    a: 'Yes. Code from the editor and DSA Quest runs in an isolated sandbox with no internet access, and it never sees the hidden tests.',
+  },
+  {
+    q: 'Can I use Uptime on a laptop?',
+    a: 'Yes. The same app runs in a web browser, and your progress is the same on every device you sign in on.',
   },
 ];
 
@@ -74,17 +96,17 @@ export default function HelpScreen() {
           })}
         </View>
 
-        <View style={styles.contact}>
-          <Icon name="mail" size={22} />
+        <Pressable accessibilityRole="link" accessibilityLabel="Report a problem on GitHub" onPress={() => void Linking.openURL(ISSUES)} style={styles.contact}>
+          <Icon name="externalLink" size={22} />
           <View style={{ flex: 1, gap: 2 }}>
-            <Txt variant="title">Talk to a mentor</Txt>
+            <Txt variant="title">Still stuck? Report a problem</Txt>
             <Txt variant="small" color={colors.muted}>
-              Messaging opens when student accounts launch. Until then, ask your teacher or lab coordinator.
+              Open an issue on our GitHub page and the team will look at it. Say what you tapped and what you saw.
             </Txt>
           </View>
-        </View>
+        </Pressable>
 
-        <Button label="Replay the welcome tour" variant="secondary" icon="refresh" onPress={() => router.push('/onboarding')} />
+        <Button label="Open the app guide" variant="secondary" icon="help" onPress={() => router.push('/guide')} />
       </View>
     </Screen>
   );

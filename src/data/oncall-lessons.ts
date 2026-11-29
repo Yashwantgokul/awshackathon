@@ -1,0 +1,101 @@
+import { buildAll, type Lesson } from './lesson-kit';
+
+/** On-Call: keeping a live system running when something breaks. */
+const lessons: Record<string, Lesson> = {
+  'oc-1-1': {
+    ask: 'How do I know something is broken?',
+    idea: 'Three kinds of signals tell you how a system is doing. Metrics are numbers over time. Logs are written events. Alerts are a message that a number crossed a line. Learn which one answers which question.',
+    like: ['Like a hospital', 'Metrics are the heart monitor, logs are the doctor\'s notes, alerts are the alarm that wakes the nurse.'],
+    x0: ['You want to know how many errors happened each minute. What do you look at?', ['Metrics', 'The README', 'A screenshot', 'The calendar'], 0, 'Metrics are numbers over time, perfect for rates and trends.'],
+    points: ['Metrics: how much, how fast, how often.', 'Logs: what exactly happened, and to whom.', 'Alerts: tell a human when to look.', 'Start with metrics to find WHEN, then logs to find WHY.'],
+    x: ['An alert says "error rate above 5%". What is your next step?', ['Restart everything', 'Check the metrics graph, then the logs from that time', 'Ignore it until morning', 'Delete the logs'], 1, 'Confirm with the metric, then use logs from that moment to find the cause.'],
+    tip: 'A good alert says what is wrong, how bad, and where to look first. If it cannot, rewrite it.',
+  },
+  'oc-1-2': {
+    ask: 'How do I debug without panicking?',
+    idea: 'Panic makes people change five things at once and lose the trail. Calm debugging is a loop: look, guess, test, repeat. Change one thing at a time.',
+    x0: ['Why change only one thing at a time?', ['It is slower', 'So you know which change fixed or broke it', 'It looks professional', 'Rules say so'], 1, 'If you change five things, you will never know which one mattered.'],
+    points: ['1. What changed recently? Deploys cause most outages.', '2. Who is affected: everyone or some users?', '3. Write down your guess before you test it.', '4. Test the cheapest guess first.', '5. Fix, then watch the metrics to confirm.'],
+    x: ['Errors began at 2:05 PM. A deploy went out at 2:03 PM. What is the best first move?', ['Look at the deploy', 'Blame the network', 'Buy more servers', 'Wait and see'], 0, 'A change two minutes before the problem is the strongest clue. Check it first.'],
+    tip: 'Say your hypothesis out loud or type it in the incident chat. It stops you going in circles.',
+  },
+  'oc-1-3': {
+    ask: 'What should I measure on every service?',
+    idea: 'Four numbers describe almost any service. Latency is how long a request takes. Traffic is how many arrive. Errors is how many fail. Saturation is how full the system is. Together they are the four golden signals.',
+    x0: ['"The server CPU is at 98%." Which signal is that?', ['Latency', 'Traffic', 'Errors', 'Saturation'], 3, 'CPU, memory and disk usage are saturation: how close the system is to its limit.'],
+    points: ['Latency: p95 matters more than the average.', 'Traffic: requests per second.', 'Errors: share of requests that fail.', 'Saturation: CPU, memory, disk, connections.'],
+    x: ['Latency is fine but errors jumped to 20%. What is the situation?', ['Users get fast failures', 'Everything is healthy', 'Traffic is zero', 'The disk is empty'], 0, 'A service can answer quickly and still fail. Always watch errors beside latency.'],
+    tip: 'Look at p95 or p99 latency, not the average. The average hides the slow users.',
+  },
+  'oc-2-1': {
+    ask: 'What does a 502 mean and how do I fix it?',
+    idea: '502 Bad Gateway means the front door, such as a load balancer or nginx, is working but the app behind it is not answering properly. The problem is almost always the app, not the front door.',
+    x0: ['Users see 502. Which part is most likely down?', ['The app behind the load balancer', 'Their Wi-Fi', 'DNS', 'The browser'], 0, '502 comes from a gateway that could not get a valid answer from the app behind it.'],
+    cmds: [
+      ['sudo systemctl status myapp', 'Is the app running?'],
+      ['sudo journalctl -u myapp -n 50', 'Why did it stop? Read the last 50 lines.'],
+      ['curl -I localhost:3000', 'Does the app answer on its own port?'],
+      ['sudo systemctl restart myapp', 'Bring it back, once you know why it died.'],
+    ],
+    points: ['Check the app process first.', 'Then its logs, for a crash or out-of-memory kill.', 'Restarting hides the cause. Note why it crashed.'],
+    x: ['You restart the app and the 502 disappears. What should you do next?', ['Close the incident, done', 'Find out why it crashed so it does not repeat', 'Restart it daily', 'Delete the logs'], 1, 'A restart is a fix for the moment. The cause is still there until you find it.'],
+    tip: 'curl the app directly, skipping the front door. It tells you in one command which side is broken.',
+  },
+  'oc-2-2': {
+    code: true,
+    ask: 'Why is the page suddenly slow?',
+    idea: 'When one page crawls, the usual culprit is a database query that reads every row because it has no index. An index lets the database jump straight to the rows it needs, like the index of a book.',
+    like: ['Like finding a name in a phone book', 'Without an index you read every page. With one you flip straight to the letter.'],
+    x0: ['A query takes 9 seconds on a table with 5 lakh rows. What is the classic fix?', ['Add an index on the column you search by', 'Buy a bigger phone', 'Delete the table', 'Restart the browser'], 0, 'A missing index forces a full scan of every row. Indexing the searched column fixes it.'],
+    cmds: [
+      ['EXPLAIN SELECT * FROM marks WHERE reg_no = 1234;', 'Ask the database how it will run the query. Look for "Seq Scan".'],
+      ['CREATE INDEX idx_marks_reg ON marks(reg_no);', 'Add the index.'],
+    ],
+    points: ['Slow on one page usually means one slow query.', 'EXPLAIN shows if it scans every row.', 'Indexes speed up reads but slow down writes a little.'],
+    x: ['Why not index every column?', ['It uses space and slows down writes', 'It is illegal', 'Indexes break queries', 'The database refuses'], 0, 'Each index must be updated on every write and takes storage, so add them where reads need them.'],
+    tip: 'Fix the slowest query first. One index often removes most of the load.',
+  },
+  'oc-2-3': {
+    ask: 'What happens when the disk or memory fills up?',
+    idea: 'When the disk is full, programs cannot write: logs stop, databases fail, uploads break. When memory runs out, Linux kills a program to survive, which looks like a random crash. Both are easy to spot if you check.',
+    x0: ['A service crashes at random and the log ends mid-line. What might have happened?', ['It ran out of memory and was killed', 'The keyboard failed', 'DNS expired', 'A comment was deleted'], 0, 'The kernel\'s out-of-memory killer ends a program without warning, so logs stop abruptly.'],
+    cmds: [
+      ['df -h', 'How full each disk is.'],
+      ['du -sh /var/log/*', 'Which log folders are biggest.'],
+      ['free -h', 'How much memory is used and free.'],
+      ['dmesg | grep -i "killed process"', 'Did the kernel kill something for memory?'],
+    ],
+    points: ['Disk at 100% breaks writes everywhere.', 'Rotate and compress logs so they do not grow forever.', 'A memory leak shows as a slow climb on a graph.'],
+    x: ['df -h shows /var at 100%. What do you check?', ['What is eating space, with du -sh', 'The monitor brightness', 'The CPU temperature', 'The browser cache'], 0, 'du -sh finds the biggest folders. Often it is a log that was never rotated.'],
+    tip: 'Alert at 80% disk, not 100%. At 100% you are already down.',
+  },
+  'oc-2-5': {
+    ask: 'What if the problem started with my own deploy?',
+    idea: 'Most outages follow a change. When a new release breaks things, the fastest safe fix is to roll back to the last good version first, and find the bug afterwards.',
+    x0: ['A deploy caused errors. What is the fastest safe move?', ['Roll back to the last good version', 'Debug in production for an hour', 'Add more servers', 'Wait'], 0, 'Rolling back restores service quickly. Investigate calmly afterwards.'],
+    points: ['Keep the previous version ready to redeploy.', 'Roll out changes to a few users first (canary).', 'Make rollbacks boring and practised.', 'Feature flags let you switch a feature off without a deploy.'],
+    x: ['Why release to 5% of users first?', ['A bug only hurts a few people and you can stop', 'It is cheaper', 'It is faster', 'Users prefer it'], 0, 'A canary limits the damage and gives you real data before everyone is affected.'],
+    tip: 'Never deploy on a Friday evening without a rollback plan. Your weekend will thank you.',
+  },
+  'oc-2-4': { ask: 'Ready for the incident quiz?', idea: 'Four questions on classic outages. Pass mark is 60%.', tip: 'Think what changed, then which signal moved.' },
+  'oc-3-1': {
+    ask: 'How do I talk to people during an incident?',
+    idea: 'During an outage, people want three things: to know it is being handled, what is affected, and when the next update comes. Calm, short updates on a schedule beat long, late ones.',
+    x0: ['What should a good incident update include?', ['Who is affected, what you know, and when the next update is', 'A joke', 'Blame for the engineer', 'A long essay'], 0, 'Short and factual with a time for the next update keeps everyone calm.'],
+    points: ['Severity 1: the site is down for everyone. Wake people.', 'Severity 2: a big feature is broken. Act now.', 'Severity 3: a small issue. Fix in working hours.', 'One person leads. Others investigate.'],
+    x: ['Checkout is broken for all customers. What severity is it?', ['Severity 1', 'Severity 3', 'No severity', 'Cosmetic'], 0, 'Customers cannot pay: that is the business stopped. It is the highest severity.'],
+    tip: 'Name an incident lead at the start. Five people shouting is slower than one person deciding.',
+  },
+  'oc-3-2': {
+    ask: 'What is a blameless postmortem?',
+    idea: 'After an incident, the team writes down what happened and how to prevent it. A blameless postmortem asks "how did the system let this happen?", not "who messed up?". People who fear blame hide problems.',
+    like: ['Like an air crash investigation', 'The goal is never to punish the pilot. It is to find the gap in the process so it cannot happen again.'],
+    x0: ['In a blameless postmortem, what question do you ask?', ['Who did this?', 'How did our system allow this?', 'Who should be fired?', 'Whose fault is it?'], 1, 'Systems fail, not just people. Fixing the system fixes it for everyone.'],
+    points: ['Timeline: what happened, minute by minute.', 'Impact: who was affected and for how long.', 'Root cause: the deepest reason, not the first one.', 'Actions: owners and dates, so it really improves.'],
+    x: ['Root cause: "an engineer ran the wrong command". What is a better root cause?', ['No confirmation or guard on dangerous commands', 'The engineer was careless', 'Mondays', 'Bad luck'], 0, 'Add a guard so any engineer cannot make that mistake. That prevents repeats.'],
+    tip: 'Ask "why?" five times. The first answer is rarely the real one.',
+  },
+  'oc-3-3': { ask: 'Ready for the on-call quiz?', idea: 'Four questions on signals, response and postmortems. Pass mark is 60%.', tip: 'Calm, one change at a time, learn from it.' },
+};
+
+export const oncallLessons = buildAll(lessons);

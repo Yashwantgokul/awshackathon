@@ -147,21 +147,6 @@ function bumpHistory(history: Record<string, number>, minutes: number): Record<s
   return next;
 }
 
-/** Spreads the last seven days of demo minutes onto real dates, so a fresh install has a few filled squares. */
-function seedHistory(weekly: number[]): Record<string, number> {
-  const out: Record<string, number> = {};
-  weekly.forEach((m, i) => {
-    if (m > 0) out[dayKey(new Date(Date.now() - (weekly.length - 1 - i) * 86400000))] = m;
-  });
-  // Older demo weeks, a fixed pattern (not random) so the heatmap looks lived-in on first launch.
-  for (let back = weekly.length; back < 9 * 7; back += 1) {
-    const mix = (back * 37 + 11) % 10;
-    if (mix < 4) continue;
-    out[dayKey(new Date(Date.now() - back * 86400000))] = 6 + ((back * 13) % 34);
-  }
-  return out;
-}
-
 const daysBetween = (from: string, to: string) =>
   Math.round((new Date(`${to}T00:00:00`).getTime() - new Date(`${from}T00:00:00`).getTime()) / 86400000);
 
@@ -197,14 +182,14 @@ const initialState: AppState = {
   unlocked: mockProgress.unlockedAchievements,
   quizScores: mockProgress.quizScores,
   weeklyMinutes: mockProgress.weeklyMinutes,
-  history: seedHistory(mockProgress.weeklyMinutes),
+  history: {},
   activity: mockActivity,
   settings: defaultSettings,
   labOpened: false,
   avatarSet: false,
   today: { lessons: 0, xp: 0, practice: 0 },
   claimedQuests: [],
-  inventory: { freeze: 1, boost: 0, frame: 0 },
+  inventory: { freeze: 0, boost: 0, frame: 0 },
   rca: { rating: RCA_START_RATING, played: {} },
   hunt: { studentKey: Math.random().toString(36).slice(2, 12), cleared: {} },
   design: { passed: {}, checks: {}, runs: {} },
