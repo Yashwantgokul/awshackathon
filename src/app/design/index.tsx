@@ -27,7 +27,7 @@ export default function DesignLabScreen() {
 
   return (
     <Screen>
-      <ScreenHeader fallback="/home" title="System Design Lab" right={<View style={{ width: 46 }} />} />
+      <ScreenHeader fallback="/labs" title="System Design Lab" right={<View style={{ width: 46 }} />} />
       <View style={styles.page}>
         <View style={styles.hero}>
           <Byte size={104} pose="point" mood="surprised" />

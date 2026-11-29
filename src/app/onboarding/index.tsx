@@ -27,7 +27,7 @@ const steps: Step[] = [
   { key: 'hi', line: "Hi! I'm Byte, your guide in Uptime.", pose: 'wave', mood: 'excited', cta: 'Hi, Byte!' },
   {
     key: 'what',
-    line: "I'll teach you Linux, Git and the cloud by doing it on real computers, right from your phone.",
+    line: "Here you run real systems, break them and fix them, then climb the leaderboard with other students.",
     pose: 'point',
     mood: 'happy',
     cta: 'Sounds good',
@@ -39,10 +39,10 @@ const steps: Step[] = [
     mood: 'thinking',
     saveAs: 'goal',
     choices: [
-      { id: 'job', label: 'Get job-ready', icon: 'target' },
-      { id: 'college', label: 'Do better in college', icon: 'book' },
-      { id: 'build', label: 'Build my own projects', icon: 'terminal' },
-      { id: 'curious', label: 'Just curious', icon: 'sparkle' },
+      { id: 'placement', label: 'Crack placements', icon: 'target' },
+      { id: 'compete', label: 'Compete with other students', icon: 'bolt' },
+      { id: 'coursework', label: 'Do better in my courses', icon: 'book' },
+      { id: 'build', label: 'Build real projects', icon: 'terminal' },
     ],
   },
   {
@@ -57,7 +57,7 @@ const steps: Step[] = [
       { id: 'often', label: 'Yes, I use it often', icon: 'bolt' },
     ],
   },
-  { key: 'ready', line: "Perfect. Let's make your avatar!", pose: 'cheer', mood: 'excited', cta: "Let's go" },
+  { key: 'ready', line: "Perfect. Now tell me a bit about you!", pose: 'cheer', mood: 'excited', cta: "Let's go" },
 ];
 
 /** Byte walks in, says hi and gets to know the student before they start. */
@@ -91,7 +91,7 @@ export default function OnboardingScreen() {
 
   const next = () => {
     if (index < steps.length - 1) setIndex(index + 1);
-    else router.push('/onboarding/avatar');
+    else router.push('/onboarding/profile');
   };
   const answer = (choice: Choice) => {
     if (step.saveAs) actions.updateProfile({ [step.saveAs]: choice.id });
@@ -125,7 +125,7 @@ export default function OnboardingScreen() {
           ))}
         </View>
         {index < 2 && (
-          <Pressable accessibilityRole="button" onPress={() => router.push('/onboarding/avatar')} hitSlop={10}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/onboarding/profile')} hitSlop={10}>
             <Txt variant="label" color="#E6E4FF">
               Skip
             </Txt>

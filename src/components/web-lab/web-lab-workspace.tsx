@@ -56,7 +56,7 @@ export function WebLabWorkspace({ step }: { step: WebLabStep }) {
   const { width } = useWindowDimensions();
   const wide = width >= 768;
   const { state, actions } = useAppStore();
-  const language = state.language;
+  const language = 'en' as const;
   const toast = useToast();
   const keyboard = useSoftKeyboardVisible();
   const editor = useRef<CodeEditorHandle>(null);

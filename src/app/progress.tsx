@@ -1,38 +1,29 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { SectionHeader } from '@/components/common/bits';
+import { ScreenHeader } from '@/components/common/header';
 import { Icon, type IconName } from '@/components/common/icon';
 import { ProgressBar, ProgressRing } from '@/components/common/progress';
 import { Screen } from '@/components/common/screen';
+import { DailyQuests } from '@/components/game/quests';
 import { Sticker } from '@/components/common/sticker';
 import { Txt } from '@/components/common/txt';
-import { AchievementBadge } from '@/components/progress/badge';
-import { ByteTip } from '@/components/companion/byte-tip';
-import { usePracticePaths } from '@/components/courses/practice-paths';
 import { LearningHeatmap } from '@/components/progress/heatmap';
-import { DailyQuests } from '@/components/game/quests';
 import { ActivityChart } from '@/components/progress/weekly-chart';
-import { achievements } from '@/data/achievements';
 import { courses } from '@/data/courses';
-import { useT } from '@/i18n/strings';
-import { progressService } from '@/services';
+import { flatLessons } from '@/services/mock/courseService';
 import { useAppStore, useProgress } from '@/state/app-store';
-import { colors, radii, space, tones } from '@/theme/tokens';
+import { colors, radii, space } from '@/theme/tokens';
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
 export default function ProgressScreen() {
-  const t = useT();
   const { state } = useAppStore();
   const { completed, xp, streak, level, levelRatio } = useProgress();
   const [now] = useState(() => Date.now());
 
-  const paths = usePracticePaths();
-  const perCourse = courses.map((c) => ({ course: c, ...progressService.courseProgress(c, completed) }));
-  const coursesDone =
-    perCourse.filter((c) => c.done === c.total).length + paths.filter((p) => p.total > 0 && p.done >= p.total).length;
+  const coursesDone = courses.filter((c) => flatLessons(c).every((l) => completed.has(l.id))).length;
   const lessonsThisWeek = state.activity.filter(
     (a) => (a.kind === 'lesson' || a.kind === 'quiz') && now - a.at < WEEK,
   ).length;
@@ -53,13 +44,9 @@ export default function ProgressScreen() {
   ];
 
   return (
-    <Screen withTabBar>
+    <Screen>
+      <ScreenHeader fallback="/profile" title="Progress" right={<View style={{ width: 46 }} />} />
       <View style={styles.page}>
-        <View style={styles.titleRow}>
-          <Txt variant="display" style={{ fontSize: 32 }}>
-            {t('progressTitle')}
-          </Txt>
-        </View>
 
         <View style={styles.level}>
           <ProgressRing size={76} ratio={levelRatio} stroke={6} color={colors.lavender} track={colors.slate}>
@@ -82,8 +69,6 @@ export default function ProgressScreen() {
           <Sticker name="trophy" width={64} rotate={8} />
         </View>
 
-        <ByteTip />
-
         <DailyQuests />
 
         <View style={styles.tiles}>
@@ -102,22 +87,6 @@ export default function ProgressScreen() {
 
         <ActivityChart weekly={state.weeklyMinutes} lessonsThisWeek={lessonsThisWeek} />
         <LearningHeatmap history={state.history} streak={state.streak} />
-
-        <View style={styles.section}>
-          <SectionHeader title="Achievements" action="View all" onAction={() => router.push('/achievements')} />
-          <Pressable accessibilityRole="button" accessibilityLabel="Open achievements" onPress={() => router.push('/achievements')}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.badges}>
-              {achievements.map((a) => (
-                <View key={a.id} style={styles.badgeItem}>
-                  <AchievementBadge achievement={a} earned={state.unlocked.includes(a.id)} size={64} />
-                  <Txt variant="small" align="center" numberOfLines={2} style={{ fontSize: 11.5 }}>
-                    {a.title}
-                  </Txt>
-                </View>
-              ))}
-            </ScrollView>
-          </Pressable>
-        </View>
 
         <View style={styles.section}>
           <SectionHeader title="Skills" />
@@ -143,57 +112,6 @@ export default function ProgressScreen() {
             Dark tags are mastered. Light tags are in progress.
           </Txt>
         </View>
-
-        <View style={styles.section}>
-          <SectionHeader title="Course progress" />
-          <View style={styles.courseList}>
-            {perCourse.map(({ course, done, total, ratio }) => (
-              <Pressable
-                key={course.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${course.title}, ${done} of ${total} lessons`}
-                onPress={() => router.push({ pathname: '/course/[id]', params: { id: course.id } })}
-                style={styles.courseRow}>
-                <View style={[styles.courseDot, { backgroundColor: tones[course.tone].bg }]} />
-                <View style={{ flex: 1, gap: 6 }}>
-                  <View style={styles.between}>
-                    <Txt variant="bodyStrong" numberOfLines={1} style={{ flexShrink: 1 }}>
-                      {course.title}
-                    </Txt>
-                    <Txt variant="small" color={colors.muted}>
-                      {done}/{total}
-                    </Txt>
-                  </View>
-                  <ProgressBar ratio={ratio} color={ratio === 1 ? colors.green : colors.ink} />
-                </View>
-              </Pressable>
-            ))}
-            {paths.map((p) => {
-              const ratio = p.total ? Math.min(1, p.done / p.total) : 0;
-              return (
-                <Pressable
-                  key={p.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${p.title}, ${p.done} of ${p.total} ${p.unit.replace(/^\d+\s/, '')}`}
-                  onPress={() => router.push(p.href)}
-                  style={styles.courseRow}>
-                  <View style={[styles.courseDot, { backgroundColor: tones[p.tone].bg }]} />
-                  <View style={{ flex: 1, gap: 6 }}>
-                    <View style={styles.between}>
-                      <Txt variant="bodyStrong" numberOfLines={1} style={{ flexShrink: 1 }}>
-                        {p.title}
-                      </Txt>
-                      <Txt variant="small" color={colors.muted}>
-                        {p.done}/{p.total}
-                      </Txt>
-                    </View>
-                    <ProgressBar ratio={ratio} color={ratio === 1 ? colors.green : colors.ink} />
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
       </View>
     </Screen>
   );
@@ -214,12 +132,7 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: { flexGrow: 1, flexBasis: '45%', padding: 14, borderRadius: radii.lg, gap: 2 },
   section: { gap: space.md },
-  badges: { gap: 14, paddingRight: space.gutter },
-  badgeItem: { width: 72, alignItems: 'center', gap: 6 },
   skills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   skill: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 12, borderRadius: 17 },
   halfDot: { width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: colors.orange },
-  courseList: { gap: 6, padding: 6, borderRadius: radii.lg, backgroundColor: colors.surface },
-  courseRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radii.md, backgroundColor: colors.white },
-  courseDot: { width: 12, height: 40, borderRadius: 6 },
 });

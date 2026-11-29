@@ -5,12 +5,12 @@ const DAY = 24 * 60 * 60 * 1000;
 const now = Date.now();
 
 export const mockProfile: UserProfile = {
-  name: 'Ravi Kumar',
-  school: 'Government Higher Secondary School',
-  grade: 'Class 10',
-  joined: 'June 2025',
+  name: '',
+  school: '',
+  grade: '',
+  joined: new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }),
   avatar: avatarPresets[0],
-  bio: 'Learning computers so I can build things one day.',
+  bio: '',
 };
 
 /** Starting progress for the demo student. */

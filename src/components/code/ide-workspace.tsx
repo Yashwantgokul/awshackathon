@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -13,7 +13,7 @@ import { useCodeT, type CodeStringKey } from '@/i18n/code-strings';
 import { codeRunnerService } from '@/services';
 import { loadSnippets, saveSnippets } from '@/services/local/code-storage';
 import { PYTHON_DOWNLOAD_MB } from '@/services/mock/py-sandbox-document';
-import { colors, fonts, radii, space, TAB_BAR_HEIGHT } from '@/theme/tokens';
+import { colors, fonts, radii, space } from '@/theme/tokens';
 import type { CodeSnippet, RunResult, RunStatus } from '@/types/code-runner';
 
 import { CodeEditor } from './code-editor';
@@ -50,7 +50,7 @@ const LANGUAGE_BADGE: Record<string, { label: string; bg: string; fg: string }> 
 const badgeFor = (id: string) => LANGUAGE_BADGE[id] ?? { label: id.slice(0, 2).toUpperCase(), bg: colors.slate, fg: colors.white };
 const cleanStem = (raw: string) => raw.trim().replace(/\.[A-Za-z0-9]+$/, '').replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 24);
 
-export function IdeWorkspace() {
+export function IdeWorkspace({ standalone = false }: { standalone?: boolean }) {
   const t = useCodeT();
   const insets = useSafeAreaInsets();
   const keyboard = useSoftKeyboardVisible();
@@ -197,7 +197,7 @@ export function IdeWorkspace() {
     editor.current?.insert(text, at < 0 ? 0 : at - text.length);
   };
 
-  const bottom = keyboard ? 0 : TAB_BAR_HEIGHT + Math.max(insets.bottom, space.md) + space.sm;
+  const bottom = keyboard ? 0 : Math.max(insets.bottom, space.md);
   const practice = codeRunnerService.mode === 'practice';
   const status = result ? STATUS[result.status] : null;
 
@@ -205,6 +205,16 @@ export function IdeWorkspace() {
     <KeyboardAvoidingView style={[styles.root, { paddingTop: insets.top + 4, paddingBottom: bottom }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <StatusBar style="light" />
       <View style={styles.toolbar}>
+        {standalone && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            hitSlop={8}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/labs'))}
+            style={styles.back}>
+            <Icon name="chevronLeft" size={20} color={colors.white} strokeWidth={2.4} />
+          </Pressable>
+        )}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${t('language')}: ${language.name}`}
@@ -399,6 +409,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.night },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   toolbar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingBottom: 8 },
+  back: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.graphite },
   langPill: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingLeft: 6, paddingRight: 12, borderRadius: 22, backgroundColor: colors.graphite },
   badge: { minWidth: 32, height: 32, paddingHorizontal: 6, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   badgeLg: { width: 44, height: 44, borderRadius: 14 },

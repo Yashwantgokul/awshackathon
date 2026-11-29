@@ -194,6 +194,5 @@ export const faqs: [string, string][] = [
   ["I have never used a terminal. Can I start?", "Yes. Stage 1, Linux Terminal, starts with what a shell is and your first command, with a checked task after each short lesson."],
   ["Is the Linux lab a real computer?", "Yes. When you sign in with Google, each lab is a private Linux container on AWS Fargate with a terminal, a file manager and a full desktop. Without an account the lab is simulated on your device, so every lesson still works."],
   ["Is my code safe to run?", "Student programs run in an isolated Lambda inside a VPC with no internet route and a role that can only write logs. It never sees the hidden tests."],
-  ["Which languages does the app speak?", "The interface is in English and Tamil. Lessons are in English for now, with full Tamil lesson content next, then Hindi."],
   ["What does it cost?", "Uptime runs on a serverless AWS backend built so that an idle app costs close to nothing. Lab sessions are capped at 30 minutes and every container is deleted when the session ends."],
 ];

@@ -18,7 +18,6 @@ import { huntService } from '@/services';
 import { useAppStore } from '@/state/app-store';
 import { colors, radii, space } from '@/theme/tokens';
 import type { HuntLevel, HuntSession, HuntUnlock } from '@/types/hunt';
-import type { LanguageCode } from '@/types/user';
 
 type Phase = 'brief' | 'play' | 'cleared';
 
@@ -49,39 +48,13 @@ const copy = {
     lockedBody: 'Clear the room before it to get in.',
     openError: 'Could not open this room. Try again.',
   },
-  ta: {
-    room: 'அறை',
-    goal: 'உங்கள் இலக்கு',
-    teaches: 'பயன்படுத்தும் கட்டளைகள்',
-    enter: 'அறைக்குள் செல்லவும்',
-    opening: 'திறக்கிறது…',
-    starting: 'உங்கள் லினக்ஸ் கணினி தொடங்குகிறது',
-    startingLines: ['உங்களுக்காக உண்மையான கணினியைத் தயார் செய்கிறோம்.', 'அறையை அமைத்து சாவியை மறைக்கிறோம்.', 'கிட்டத்தட்ட முடிந்தது. முதல் முறை சுமார் ஒரு நிமிடம் ஆகும்.'] as [string, string, string],
-    hints: 'குறிப்புகள்',
-    hintCost: 'ஒவ்வொரு குறிப்பும் இந்த அறையின் XP-ஐ 15% குறைக்கும்.',
-    replayHint: 'இது மறுமுயற்சி, எனவே குறிப்புகள் இலவசம்.',
-    showHint: 'குறிப்பைக் காட்டு',
-    noMore: 'இதுவே கடைசிக் குறிப்பு.',
-    close: 'டெர்மினலுக்குத் திரும்பு',
-    unlocked: 'அறை திறந்தது!',
-    wokeUp: 'குறிஞ்சியை எழுப்பிவிட்டீர்கள்!',
-    finalBody: 'எல்லாக் கதவுகளும் திறந்தன. பத்து அறைகளையும் லினக்ஸ் கட்டளைகளால் முடித்தீர்கள்.',
-    learned: 'நீங்கள் கற்றது',
-    solution: 'தீர்க்க ஒரு வழி',
-    replay: 'இது மறுமுயற்சி, எனவே புதிய XP இல்லை.',
-    next: 'அடுத்த அறை',
-    trail: 'அறைகளுக்குத் திரும்பு',
-    lockedTitle: 'இந்த அறை பூட்டப்பட்டுள்ளது',
-    lockedBody: 'உள்ளே செல்ல முந்தைய அறையை முடிக்கவும்.',
-    openError: 'இந்த அறையைத் திறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
-  },
 };
 
 export default function HuntRoomScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state } = useAppStore();
   const { data: levels, loading } = useResource(() => huntService.listLevels(), []);
-  const text = copy[state.language];
+  const text = copy.en;
 
   if (loading && !levels) {
     return (
@@ -120,7 +93,7 @@ export default function HuntRoomScreen() {
 function HuntRoom({ level, next }: { level: HuntLevel; next: HuntLevel | null }) {
   const insets = useSafeAreaInsets();
   const { state, actions } = useAppStore();
-  const lang = state.language;
+  const lang = 'en' as const;
   const text = copy[lang];
   const [phase, setPhase] = useState<Phase>('brief');
   const [session, setSession] = useState<HuntSession | null>(null);
@@ -128,7 +101,7 @@ function HuntRoom({ level, next }: { level: HuntLevel; next: HuntLevel | null })
   const [openError, setOpenError] = useState(false);
   const [hintsUsed, setHintsUsed] = useState(0);
   const [hintsOpen, setHintsOpen] = useState(false);
-  const [hintLang, setHintLang] = useState<LanguageCode>(lang);
+  const hintLang = lang;
   const [outcome, setOutcome] = useState<HuntUnlock | null>(null);
   // Fixed on entry, so saving this clear doesn't turn the result into a replay.
   const [firstClear] = useState(() => !state.hunt.cleared[level.id]);
@@ -282,21 +255,6 @@ function HuntRoom({ level, next }: { level: HuntLevel; next: HuntLevel | null })
                 <Txt variant="h2" style={{ flex: 1 }}>
                   {copy[hintLang].hints}
                 </Txt>
-                <View style={styles.langSwitch} accessibilityRole="radiogroup" accessibilityLabel="Hint language">
-                  {(['en', 'ta'] as const).map((code) => (
-                    <Pressable
-                      key={code}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: hintLang === code }}
-                      accessibilityLabel={code === 'en' ? 'English' : 'Tamil'}
-                      onPress={() => setHintLang(code)}
-                      style={[styles.langOption, hintLang === code && styles.langOn]}>
-                      <Txt variant="label" color={hintLang === code ? colors.white : colors.ink} style={{ fontSize: 12 }}>
-                        {code === 'en' ? 'EN' : 'தமிழ்'}
-                      </Txt>
-                    </Pressable>
-                  ))}
-                </View>
               </View>
               <Txt variant="small" color={colors.muted}>
                 {firstClear ? copy[hintLang].hintCost : copy[hintLang].replayHint}
@@ -395,9 +353,6 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(13,13,15,0.6)' },
   sheet: { gap: space.md, padding: space.xl, borderTopLeftRadius: 30, borderTopRightRadius: 30, backgroundColor: colors.white },
   sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  langSwitch: { flexDirection: 'row', padding: 3, borderRadius: 14, backgroundColor: colors.surface },
-  langOption: { minHeight: 34, paddingHorizontal: 10, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  langOn: { backgroundColor: colors.charcoal },
   hint: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: radii.md, backgroundColor: colors.surface },
   hintNumber: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.yellow, alignItems: 'center', justifyContent: 'center' },
   clearedHero: { alignItems: 'center', gap: 6, padding: space.xl, borderRadius: radii.xl, backgroundColor: colors.charcoal },

@@ -27,10 +27,10 @@ export function DailyQuests() {
       <View style={styles.head}>
         <View style={{ flex: 1 }}>
           <Txt variant="h3" color={colors.white}>
-            Daily quests
+            Today&apos;s quests
           </Txt>
           <Txt variant="small" color={colors.subtle}>
-            Clear all three for a chest
+            Finish all three for a bonus chest
           </Txt>
         </View>
         <Pressable
@@ -40,7 +40,9 @@ export function DailyQuests() {
           style={styles.wallet}>
           <Coin size={18} />
           <Txt variant="label">{state.coins}</Txt>
-          <Icon name="chevronRight" size={14} color={colors.ink} />
+          <Txt variant="label" style={{ fontSize: 12 }}>
+            · Shop
+          </Txt>
         </Pressable>
       </View>
 

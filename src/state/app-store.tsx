@@ -17,7 +17,6 @@ import type { RcaProgress, RcaResult } from '@/types/rca';
 import type {
   ActivityItem,
   AppSettings,
-  LanguageCode,
   LessonReward,
   UserProfile,
 } from '@/types/user';
@@ -30,7 +29,6 @@ export interface AppState {
   /** Local calendar day (YYYY-MM-DD) the daily counters belong to. */
   day: string;
   onboarded: boolean;
-  language: LanguageCode;
   profile: UserProfile;
   xp: number;
   coins: number;
@@ -69,7 +67,6 @@ export interface AppState {
 const SNAPSHOT_KEYS = [
   'day',
   'onboarded',
-  'language',
   'profile',
   'xp',
   'coins',
@@ -192,7 +189,6 @@ function rollDay(s: AppState): AppState {
 const initialState: AppState = {
   day: dayKey(),
   onboarded: false,
-  language: 'en',
   profile: mockProfile,
   xp: mockProgress.xp,
   coins: mockProgress.coins,
@@ -261,7 +257,6 @@ interface Actions {
   /** Wipes all local progress, used on sign-out so the next account starts clean. */
   clearLocal: () => void;
   completeOnboarding: () => void;
-  setLanguage: (code: LanguageCode) => void;
   updateProfile: (patch: Partial<UserProfile>) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
   completeLesson: (lessonId: string, xp: number, score?: number) => LessonReward;
@@ -341,7 +336,6 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       },
       clearLocal: () => commit({ ...initialState, lab: idleLab() }),
       completeOnboarding: () => patch((s) => ({ ...s, onboarded: true })),
-      setLanguage: (language) => patch((s) => ({ ...s, language })),
       updateProfile: (p) =>
         patch((s) => {
           const next = { ...s, profile: { ...s.profile, ...p }, avatarSet: s.avatarSet || !!p.avatar };

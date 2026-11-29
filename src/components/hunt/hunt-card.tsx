@@ -15,8 +15,8 @@ export function HuntCard() {
   const { data: levels } = useResource(() => huntService.listLevels(), []);
   const total = levels?.length ?? 0;
   const cleared = Object.keys(state.hunt.cleared).length;
-  const label = state.language === 'ta' ? 'குறிஞ்சி சாவி வேட்டை' : 'Kurinji Key Hunt';
-  const body = state.language === 'ta' ? 'லினக்ஸ் கட்டளைகளால் அறைகளைத் திறக்கவும்' : 'Unlock rooms with Linux commands';
+  const label = 'Kurinji Key Hunt';
+  const body = 'Unlock rooms with Linux commands';
 
   return (
     <Pressable

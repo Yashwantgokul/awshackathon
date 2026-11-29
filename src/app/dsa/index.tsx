@@ -12,7 +12,7 @@ import { Screen } from '@/components/common/screen';
 import { Toast, useToast } from '@/components/common/toast';
 import { Txt } from '@/components/common/txt';
 import { useDailyProblem } from '@/components/dsa/quest-card';
-import { Crowns, EnergyPill, GemPill, StreakPill, useEnergy, XpPill } from '@/components/dsa/wallet';
+import { Crowns, EnergyPill, GemPill, StreakPill, useEnergy } from '@/components/dsa/wallet';
 import { useDsaT } from '@/i18n/dsa-strings';
 import { dsaPathService } from '@/services';
 import { useDsaProgress } from '@/services/mock/dsaProgressStore';
@@ -46,6 +46,11 @@ function PathStep({ node, offset, onLocked }: { node: PathNode; offset: number; 
   const state = locked ? t('locked') : node.status === 'done' ? (node.fading ? t('needsPractice') : t('solved')) : t('start');
   return (
     <View style={[styles.step, { transform: [{ translateX: offset }] }]}>
+      {current && (
+        <View style={styles.startTag} pointerEvents="none">
+          <Txt variant="kicker" color={colors.white} style={{ fontSize: 10.5 }}>START</Txt>
+        </View>
+      )}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${kindLabel}: ${node.title}. ${state}`}
@@ -160,7 +165,7 @@ export default function DsaPathScreen() {
       <Screen edgeToEdge statusBar="dark" contentStyle={{ paddingBottom: insets.bottom + space.xxl }}>
         <View style={[styles.header, { paddingTop: insets.top + space.md }]}>
           <View style={styles.headerRow}>
-            <CircleButton icon="chevronLeft" label="Back" onPress={() => goBack('/learn')} color={colors.ink} size={44} />
+            <CircleButton icon="chevronLeft" label="Back" onPress={() => goBack('/labs')} color={colors.ink} size={44} />
             <View style={{ flex: 1 }}>
               <Txt variant="h1">{t('questTitle')}</Txt>
             </View>
@@ -171,7 +176,6 @@ export default function DsaPathScreen() {
             <StreakPill streak={state.streak} />
             <EnergyPill />
             <GemPill />
-            <XpPill xp={state.xp} />
           </View>
           {energy < 5 && wait && <Txt variant="small" color="#4A2A16">{`${t('energy')}: ${t('refillIn', { time: wait })}`}</Txt>}
         </View>
@@ -243,6 +247,7 @@ const styles = StyleSheet.create({
   step: { width: 120, alignItems: 'center', gap: 4 },
   node: { width: NODE_SIZE, height: NODE_SIZE, borderRadius: NODE_SIZE / 2, borderWidth: 3, borderBottomWidth: 6, alignItems: 'center', justifyContent: 'center' },
   nodeCurrent: { shadowColor: colors.orangeDeep, shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
+  startTag: { position: 'absolute', top: -16, zIndex: 2, paddingHorizontal: 10, height: 22, borderRadius: 11, backgroundColor: colors.charcoal, alignItems: 'center', justifyContent: 'center' },
   crownSpace: { height: 10 },
   stepTitle: { width: 120 },
   lockedUnit: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radii.md, backgroundColor: colors.surface },

@@ -15,7 +15,7 @@ export const courses: Course[] = [
     badge: { name: 'Terminal Titan', art: 'terminal' },
     title: 'Linux Terminal',
     kicker: 'STAGE 1 · HANDS-ON LAB',
-    description: 'Talk to a computer by typing. The commands real engineers use every single day.',
+    description: 'From your first command to writing scripts. The skills every engineer and every cloud server relies on.',
     category: 'linux',
     difficulty: 'Beginner',
     tone: 'charcoal',
@@ -25,6 +25,10 @@ export const courses: Course[] = [
       'Create, copy, move and delete files safely',
       'Search files and logs with grep and find',
       'Chain commands with pipes like a pro',
+      'Read permissions and fix "Permission denied"',
+      'Check processes, disk and memory on a server',
+      'Connect to remote machines with ssh',
+      'Write and schedule your first script',
     ],
     modules: [
       {
@@ -32,9 +36,10 @@ export const courses: Course[] = [
         badge: { name: 'Shell Explorer', art: 'ruby' },
         title: 'Hello, shell',
         lessons: [
-          { id: 'lx-1-1', title: 'What is a shell?', minutes: 6, kind: 'read' },
+          { id: 'lx-1-1', title: 'What are Linux and the shell?', minutes: 6, kind: 'read' },
           { id: 'lx-1-2', title: 'Your first commands', minutes: 10, kind: 'lab' },
           { id: 'lx-1-3', title: 'Reading the prompt', minutes: 6, kind: 'read' },
+          { id: 'lx-1-4', title: 'Getting unstuck: Tab, history and help', minutes: 7, kind: 'read' },
         ],
       },
       {
@@ -45,6 +50,7 @@ export const courses: Course[] = [
           { id: 'lx-2-1', title: 'Creating files with touch', minutes: 9, kind: 'lab' },
           { id: 'lx-2-2', title: 'Listing with ls', minutes: 7, kind: 'quiz' },
           { id: 'lx-2-3', title: 'Build a project folder', minutes: 10, kind: 'lab' },
+          { id: 'lx-2-4', title: 'Writing and reading files', minutes: 8, kind: 'read' },
         ],
       },
       {
@@ -55,6 +61,7 @@ export const courses: Course[] = [
           { id: 'lx-3-1', title: 'cd and paths', minutes: 7, kind: 'read' },
           { id: 'lx-3-2', title: 'Absolute vs relative', minutes: 7, kind: 'read' },
           { id: 'lx-3-3', title: 'Deep dive: nested folders', minutes: 10, kind: 'lab' },
+          { id: 'lx-3-4', title: 'The Linux folder map', minutes: 7, kind: 'read' },
         ],
       },
       {
@@ -65,6 +72,7 @@ export const courses: Course[] = [
           { id: 'lx-4-1', title: 'Hidden files with ls -a', minutes: 6, kind: 'read' },
           { id: 'lx-4-2', title: 'cp and mv', minutes: 8, kind: 'read' },
           { id: 'lx-4-3', title: 'rm without regret', minutes: 7, kind: 'read' },
+          { id: 'lx-4-4', title: 'Wildcards: many files at once', minutes: 7, kind: 'read' },
         ],
       },
       {
@@ -75,6 +83,7 @@ export const courses: Course[] = [
           { id: 'lx-5-1', title: 'grep: search inside files', minutes: 8, kind: 'read' },
           { id: 'lx-5-2', title: 'find: search for files', minutes: 8, kind: 'read' },
           { id: 'lx-5-3', title: 'head, tail and big logs', minutes: 7, kind: 'read' },
+          { id: 'lx-5-4', title: 'Finding things quiz', minutes: 6, kind: 'quiz' },
         ],
       },
       {
@@ -84,6 +93,7 @@ export const courses: Course[] = [
         lessons: [
           { id: 'lx-6-1', title: 'The pipe |', minutes: 8, kind: 'read' },
           { id: 'lx-6-2', title: 'Redirects > and >>', minutes: 7, kind: 'read' },
+          { id: 'lx-6-4', title: 'sort, uniq, wc and cut', minutes: 8, kind: 'read' },
           { id: 'lx-6-3', title: 'Pipes quiz', minutes: 6, kind: 'quiz' },
         ],
       },
@@ -94,6 +104,41 @@ export const courses: Course[] = [
         lessons: [
           { id: 'lx-7-1', title: 'Users and permissions', minutes: 8, kind: 'read' },
           { id: 'lx-7-2', title: 'chmod and running scripts', minutes: 8, kind: 'read' },
+          { id: 'lx-7-3', title: 'Permissions quiz', minutes: 6, kind: 'quiz' },
+        ],
+      },
+      {
+        id: 'lx-8',
+        badge: { name: 'Process Wrangler', art: 'chip' },
+        title: 'Processes and the system',
+        lessons: [
+          { id: 'lx-8-1', title: 'What is running? ps and top', minutes: 8, kind: 'read' },
+          { id: 'lx-8-2', title: 'Stopping and backgrounding', minutes: 8, kind: 'read' },
+          { id: 'lx-8-3', title: 'Disk, memory and uptime', minutes: 8, kind: 'read' },
+          { id: 'lx-8-4', title: 'System quiz', minutes: 6, kind: 'quiz' },
+        ],
+      },
+      {
+        id: 'lx-9',
+        badge: { name: 'Net Navigator', art: 'signal' },
+        title: 'Software and the network',
+        lessons: [
+          { id: 'lx-9-1', title: 'Installing software with apt', minutes: 8, kind: 'read' },
+          { id: 'lx-9-2', title: 'ping and curl', minutes: 8, kind: 'read' },
+          { id: 'lx-9-3', title: 'Remote machines with ssh', minutes: 8, kind: 'read' },
+          { id: 'lx-9-4', title: 'Network quiz', minutes: 6, kind: 'quiz' },
+        ],
+      },
+      {
+        id: 'lx-10',
+        badge: { name: 'Automator', art: 'bubble' },
+        title: 'Scripts and automation',
+        lessons: [
+          { id: 'lx-10-1', title: 'Variables and the environment', minutes: 8, kind: 'read' },
+          { id: 'lx-10-2', title: 'Your first script', minutes: 10, kind: 'lab' },
+          { id: 'lx-10-3', title: 'Decisions and loops', minutes: 9, kind: 'read' },
+          { id: 'lx-10-4', title: 'Cron: run things on a schedule', minutes: 7, kind: 'read' },
+          { id: 'lx-10-5', title: 'Final quiz', minutes: 6, kind: 'quiz' },
         ],
       },
     ],

@@ -10,7 +10,6 @@ import { ProgressBar } from '@/components/common/progress';
 import { Screen } from '@/components/common/screen';
 import { Toast, useToast } from '@/components/common/toast';
 import { Txt } from '@/components/common/txt';
-import { ByteTip } from '@/components/companion/byte-tip';
 import { Byte } from '@/components/companion/byte';
 import { DecisionPicker } from '@/components/design/decision-picker';
 import { LiveFrame } from '@/components/design/live-frame';
@@ -46,6 +45,8 @@ function LiveLab({ scenario }: { scenario: DesignScenario }) {
   const [busy, setBusy] = useState<null | 'start' | 'deploy' | 'traffic' | 'check'>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [frameKey, setFrameKey] = useState(0);
+  const [tab, setTab] = useState<'live' | 'design' | 'check'>('live');
+  const [hood, setHood] = useState(false);
   const [now, setNow] = useState(0);
   const { message, show } = useToast();
   const ticketRef = useRef<LiveTicket | null>(null);
@@ -260,104 +261,136 @@ function LiveLab({ scenario }: { scenario: DesignScenario }) {
 
         {problem && <Problem text={problem} />}
 
-        <Section title="Your live site" note={`A real site on your servers. ${scenario.siteHint ?? 'Use it yourself while the crowd does.'}`}>
-          <LiveLink url={url} />
-          <View style={styles.frame}>
-            <LiveFrame url={url} reloadKey={frameKey} />
-          </View>
-          <Pressable accessibilityRole="button" onPress={() => setFrameKey((k) => k + 1)} style={styles.reload}>
-            <Icon name="refresh" size={14} color={colors.muted} />
-            <Txt variant="small" color={colors.muted}>
-              Reload the site
-            </Txt>
-          </Pressable>
-        </Section>
+        <View style={styles.tabs} accessibilityRole="tablist">
+          {([
+            ['live', 'Live site'],
+            ['design', 'Design'],
+            ['check', 'Check'],
+          ] as const).map(([key, label]) => (
+            <Pressable
+              key={key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: tab === key }}
+              onPress={() => setTab(key)}
+              style={[styles.tab, tab === key && styles.tabOn]}>
+              <Txt variant="label" color={tab === key ? colors.white : colors.ink}>
+                {label}
+              </Txt>
+              {key === 'design' && changed && <View style={styles.dot} />}
+            </Pressable>
+          ))}
+        </View>
 
-        <Section title="Traffic" note={checking ? 'The check controls the traffic until it finishes.' : `How many ${scenario.people.many} arrive each second.`}>
-          <TrafficControl
-            scenario={scenario}
-            level={live.level}
-            disabled={checking || busy === 'traffic'}
-            onChange={(level: TrafficLevel) => void run('traffic', () => designLabService.traffic(ticket!, level))}
-          />
-        </Section>
+        {tab === 'live' && (
+          <>
+            <Section title="Right now">
+              <LivePulse scenario={scenario} state={live} />
+              <TruthStrip scenario={scenario} truth={live.truth} />
+            </Section>
 
-        <Section title="Right now">
-          <LivePulse scenario={scenario} state={live} />
-          <TruthStrip scenario={scenario} truth={live.truth} />
-        </Section>
-
-        <Section title="Your system" note="Every number is measured from the real containers.">
-          <LiveSystem state={live} people={scenario.people.many} />
-        </Section>
-
-        <Section title="What is happening">
-          <EventFeed events={live.events} />
-        </Section>
-
-        <Section title="Change the design" note="Your changes deploy to the running system. The link stays the same.">
-          <ByteTip
-            tip={{
-              line: overBudget
-                ? 'This design costs more than the budget. Try fewer servers, or drop something you do not need.'
-                : 'Change one thing at a time, then deploy. That is how you see what really moved the numbers.',
-              pose: overBudget ? 'point' : 'wave',
-              mood: overBudget ? 'surprised' : 'happy',
-            }}
-          />
-          {scenario.decisions
-            .filter((d) => isDecisionActive(d, decisions))
-            .map((d) => (
-              <DecisionPicker
-                key={d.id}
-                decision={d}
-                value={decisions[d.id]}
-                live={live.decisions[d.id]}
-                onChange={(option) => setDraft({ ...decisions, [d.id]: option })}
+            <Section title="Crowd" note={checking ? 'The check controls the crowd until it finishes.' : `How many ${scenario.people.many} arrive each second.`}>
+              <TrafficControl
+                scenario={scenario}
+                level={live.level}
+                disabled={checking || busy === 'traffic'}
+                onChange={(level: TrafficLevel) => void run('traffic', () => designLabService.traffic(ticket!, level))}
               />
-            ))}
-          <View style={{ gap: 4 }}>
-            <View style={styles.between}>
-              <Txt variant="label">Cost</Txt>
-              <Txt variant="label" color={overBudget ? colors.red : colors.ink}>
-                {formatCost(cost)} of {formatCost(scenario.budgetPerHour)} budget
+            </Section>
+
+            <Section title="Your site" note={scenario.siteHint}>
+              <LiveLink url={url} />
+              <View style={styles.frame}>
+                <LiveFrame url={url} reloadKey={frameKey} />
+              </View>
+              <Pressable accessibilityRole="button" onPress={() => setFrameKey((k) => k + 1)} style={styles.reload}>
+                <Icon name="refresh" size={14} color={colors.muted} />
+                <Txt variant="small" color={colors.muted}>
+                  Reload the site
+                </Txt>
+              </Pressable>
+            </Section>
+
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: hood }} onPress={() => setHood((v) => !v)} style={styles.hood}>
+              <Txt variant="label" style={{ flex: 1 }}>
+                Under the hood: servers and events
+              </Txt>
+              <View style={{ transform: [{ rotate: hood ? '180deg' : '0deg' }] }}>
+                <Icon name="chevronDown" size={16} color={colors.ink} strokeWidth={2.2} />
+              </View>
+            </Pressable>
+            {hood && (
+              <>
+                <Section title="Your system" note="Every number is measured from the real containers.">
+                  <LiveSystem state={live} people={scenario.people.many} />
+                </Section>
+                <Section title="What is happening">
+                  <EventFeed events={live.events} />
+                </Section>
+              </>
+            )}
+          </>
+        )}
+
+        {tab === 'design' && (
+          <>
+            <View style={styles.costCard}>
+              <View style={styles.between}>
+                <Txt variant="label">Cost per hour</Txt>
+                <Txt variant="label" color={overBudget ? colors.red : colors.ink}>
+                  {formatCost(cost)} of {formatCost(scenario.budgetPerHour)}
+                </Txt>
+              </View>
+              <ProgressBar ratio={Math.min(1, cost / scenario.budgetPerHour)} color={overBudget ? colors.red : colors.green} height={6} label="Budget used" />
+              <Txt variant="small" color={overBudget ? colors.red : colors.muted}>
+                {overBudget ? 'Over budget. Remove something you do not need.' : 'Change one thing at a time, then deploy. You will see what really helped.'}
               </Txt>
             </View>
-            <ProgressBar ratio={Math.min(1, cost / scenario.budgetPerHour)} color={overBudget ? colors.red : colors.green} height={6} label="Budget used" />
-          </View>
-          <Button
-            label={updating ? 'Deploying your changes…' : changed ? 'Deploy changes' : 'No changes to deploy'}
-            icon="refresh"
-            variant="accent"
-            loading={busy === 'deploy' || updating}
-            disabled={!changed || updating || checking}
-            onPress={deploy}
-          />
-          {changed && !updating && (
-            <Pressable onPress={() => setDraft(live.decisions)} style={styles.reload}>
-              <Icon name="undo" size={14} color={colors.muted} />
-              <Txt variant="small" color={colors.muted}>
-                Undo my unsaved changes
-              </Txt>
-            </Pressable>
-          )}
-        </Section>
+            {scenario.decisions
+              .filter((d) => isDecisionActive(d, decisions))
+              .map((d) => (
+                <DecisionPicker
+                  key={d.id}
+                  decision={d}
+                  value={decisions[d.id]}
+                  live={live.decisions[d.id]}
+                  onChange={(option) => setDraft({ ...decisions, [d.id]: option })}
+                />
+              ))}
+            {changed && !updating && (
+              <Pressable onPress={() => setDraft(live.decisions)} style={styles.reload}>
+                <Icon name="undo" size={14} color={colors.muted} />
+                <Txt variant="small" color={colors.muted}>
+                  Undo my changes
+                </Txt>
+              </Pressable>
+            )}
+          </>
+        )}
 
-        <Section title="The check" note={scenario.goal.text}>
-          <CheckPanel
-            scenario={scenario}
-            check={live.check}
-            starting={busy === 'check'}
-            now={now}
-            disabled={checking || updating || changed}
-            onRun={() => void run('check', () => designLabService.check(ticket!))}
-          />
-          {changed && (
-            <Txt variant="small" color={colors.muted}>
-              Deploy your changes first, so the check tests the design you chose.
-            </Txt>
-          )}
-        </Section>
+        {tab === 'check' && (
+          <>
+            <View style={styles.goal}>
+              <Icon name="target" size={18} color={colors.violetDeep} />
+              <Txt variant="small" style={{ flex: 1 }}>
+                <Txt variant="label">Goal: </Txt>
+                {scenario.goal.text}
+              </Txt>
+            </View>
+            <CheckPanel
+              scenario={scenario}
+              check={live.check}
+              starting={busy === 'check'}
+              now={now}
+              disabled={checking || updating || changed}
+              onRun={() => void run('check', () => designLabService.check(ticket!))}
+            />
+            {changed && (
+              <Txt variant="small" color={colors.muted}>
+                Deploy your changes first, so the check tests the design you chose.
+              </Txt>
+            )}
+          </>
+        )}
       </View>
       <Toast message={message} />
     </Screen>
@@ -365,6 +398,8 @@ function LiveLab({ scenario }: { scenario: DesignScenario }) {
 }
 
 function Story({ scenario }: { scenario: DesignScenario }) {
+  const [more, setMore] = useState(false);
+  const steps = ['Start it', 'Add a crowd', 'Fix the design', 'Run the check'];
   return (
     <View style={{ gap: space.md }}>
       <View style={styles.story}>
@@ -374,48 +409,55 @@ function Story({ scenario }: { scenario: DesignScenario }) {
               {scenario.org.toUpperCase()}
             </Txt>
             <Txt variant="h2" color={colors.white}>
-              “{scenario.moment}”
+              {scenario.moment}
             </Txt>
           </View>
           <Byte size={84} pose="point" mood="thinking" />
         </View>
-        <Txt variant="body" color="#E2E1EA">
-          {scenario.brief}
-        </Txt>
-        <View style={styles.role}>
-          <Icon name="user" size={16} color={colors.ink} />
-          <Txt variant="small" style={{ flex: 1 }}>
-            {scenario.role}
-          </Txt>
-        </View>
       </View>
+
       <View style={styles.goal}>
         <Icon name="target" size={18} color={colors.violetDeep} />
         <Txt variant="small" style={{ flex: 1 }}>
-          <Txt variant="label">Goal: </Txt>
+          <Txt variant="label">Your goal: </Txt>
           {scenario.goal.text}
         </Txt>
       </View>
-      <View style={{ gap: 6 }}>
-        <Txt variant="h3">How it works</Txt>
-        {[
-          'Real servers start for you, with a live link anyone can open.',
-          `A crowd of simulated ${scenario.people.many} uses it. You choose how many.`,
-          'Watch what breaks, change your design, and deploy it while it runs.',
-          'When you are ready, run the check at peak traffic.',
-        ].map((line, i) => (
-          <View key={line} style={styles.howRow}>
+
+      <View style={styles.stepsRow}>
+        {steps.map((step, i) => (
+          <View key={step} style={styles.stepItem}>
             <View style={styles.howNum}>
               <Txt variant="label" color={colors.white} style={{ fontSize: 12 }}>
                 {i + 1}
               </Txt>
             </View>
-            <Txt variant="small" style={{ flex: 1 }}>
-              {line}
+            <Txt variant="small" align="center" style={{ fontSize: 11.5 }}>
+              {step}
             </Txt>
           </View>
         ))}
       </View>
+
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: more }} onPress={() => setMore((v) => !v)} style={styles.hood}>
+        <Txt variant="label" style={{ flex: 1 }}>
+          The full story
+        </Txt>
+        <View style={{ transform: [{ rotate: more ? '180deg' : '0deg' }] }}>
+          <Icon name="chevronDown" size={16} color={colors.ink} strokeWidth={2.2} />
+        </View>
+      </Pressable>
+      {more && (
+        <View style={{ gap: 8 }}>
+          <Txt variant="body">{scenario.brief}</Txt>
+          <View style={styles.role}>
+            <Icon name="user" size={16} color={colors.ink} />
+            <Txt variant="small" style={{ flex: 1 }}>
+              {scenario.role}
+            </Txt>
+          </View>
+        </View>
+      )}
     </View>
   );
 }
@@ -448,13 +490,20 @@ function Problem({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
+  tabs: { flexDirection: 'row', padding: 4, gap: 4, borderRadius: 16, backgroundColor: colors.surface },
+  tab: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 },
+  tabOn: { backgroundColor: colors.charcoal },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.orange },
+  hood: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, paddingHorizontal: 14, borderRadius: radii.md, backgroundColor: colors.surface },
+  costCard: { gap: 8, padding: 14, borderRadius: radii.lg, backgroundColor: colors.surface },
   page: { paddingHorizontal: space.gutter, paddingTop: space.md, paddingBottom: space.xxl, gap: space.xl },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   story: { gap: 10, padding: space.lg, borderRadius: radii.xl, backgroundColor: colors.charcoal },
   role: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: radii.md, backgroundColor: colors.yellow },
   goal: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: radii.md, backgroundColor: colors.lilacSoft },
   storyTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  howRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  stepsRow: { flexDirection: 'row', gap: 6, padding: 10, borderRadius: radii.md, backgroundColor: colors.surface },
+  stepItem: { flex: 1, alignItems: 'center', gap: 4 },
   howNum: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.charcoal, alignItems: 'center', justifyContent: 'center' },
   warning: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radii.md, backgroundColor: colors.peach },
   problem: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radii.md, backgroundColor: colors.redSoft },
@@ -462,7 +511,7 @@ const styles = StyleSheet.create({
   badge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radii.pill },
   pulseDot: { width: 7, height: 7, borderRadius: 4 },
   stop: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, paddingVertical: 7, borderRadius: radii.pill, backgroundColor: colors.redSoft },
-  frame: { height: 480, borderRadius: radii.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.hairline, backgroundColor: colors.white },
+  frame: { height: 400, borderRadius: radii.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.hairline, backgroundColor: colors.white },
   reload: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 4 },
   deployBar: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radii.lg, backgroundColor: colors.yellowSoft },
 });

@@ -11,7 +11,7 @@
 
 ## Companion: what's next
 
-- **Voice:** Nila reads her lines aloud in English and Tamil (expo-speech), with her mouth synced to the audio.
+- **Voice:** Nila reads her lines aloud (expo-speech), with her mouth synced to the audio.
 - **More reactions:** she cheers when a lab task passes, gives a hint after two wrong terminal commands, and celebrates on the reward screen.
 - **Check-in questions:** a quick "Which one is a folder?" tap-to-answer inside reading sections, so lessons feel interactive between screens.
 - **Outfits:** sell outfits for Nila in the shop, a cosmetic coin sink.
@@ -78,6 +78,5 @@ Coding already has many gamified platforms. Core computer science (system design
   - Cache progress on the device and sync when back online.
   - Lessons downloadable for low-connectivity areas.
 - **Builds:** EAS development builds, then TestFlight and Play internal testing; OTA updates with `eas update`.
-- **Localisation:** full Tamil content, then Hindi; right now only the UI chrome is translated.
 - **Analytics:** lesson drop-off, quest completion and time to first lab, to tune difficulty and rewards.
 - **Teacher view:** class progress, assigning courses and seeing who is stuck.

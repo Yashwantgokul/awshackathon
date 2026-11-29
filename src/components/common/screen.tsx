@@ -19,7 +19,7 @@ type Props = {
   statusBar?: 'light' | 'dark';
   /** Scrollable body (default) or a fixed layout. */
   scroll?: boolean;
-  /** Reserve room for the floating tab bar. */
+  /** Reserve room for the bottom tab bar. */
   withTabBar?: boolean;
   /** Sticky footer, e.g. a primary call to action. */
   footer?: ReactNode;
@@ -42,7 +42,7 @@ export function Screen({
   const insets = useSafeAreaInsets();
   const top = edgeToEdge ? 0 : insets.top + space.sm;
   const bottomPad = withTabBar
-    ? TAB_BAR_HEIGHT + Math.max(insets.bottom, space.md) + space.xl
+    ? TAB_BAR_HEIGHT + insets.bottom + space.xl
     : footer
       ? space.xl
       : Math.max(insets.bottom, space.lg) + space.lg;

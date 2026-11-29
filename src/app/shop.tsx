@@ -49,7 +49,7 @@ export default function ShopScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Screen>
-        <ScreenHeader fallback="/progress" title="Shop" right={<View style={{ width: 46 }} />} />
+        <ScreenHeader fallback="/profile" title="Shop" right={<View style={{ width: 46 }} />} />
         <View style={styles.body}>
           <View style={styles.hero}>
             <Byte size={110} pose="wave" mood="excited" />

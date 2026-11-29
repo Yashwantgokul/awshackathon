@@ -1,6 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/common/bits';
 import { Sparkles } from '@/components/common/brand';
@@ -11,32 +10,28 @@ import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
 import { avatarPresets, type AvatarConfig } from '@/avatar/render';
 import { useAppStore } from '@/state/app-store';
-import { colors, fonts, radii, space } from '@/theme/tokens';
+import { colors, radii, space } from '@/theme/tokens';
 
 
-/** Final onboarding step: pick a character and a display name. */
+/** Final onboarding step: pick a character. */
 export default function AvatarStep() {
   const { state, actions } = useAppStore();
   const avatar = state.profile.avatar;
-  const [name, setName] = useState(state.profile.name);
   const pick = (a: AvatarConfig) => actions.updateProfile({ avatar: a });
   const same = (a: AvatarConfig) => JSON.stringify(a) === JSON.stringify(avatar);
-  const valid = name.trim().length >= 2;
 
   const finish = () => {
-    if (!valid) return;
-    actions.updateProfile({ name: name.trim() });
     actions.completeOnboarding();
     router.replace('/home');
   };
 
   return (
-    <Screen footer={<Button label="Start learning" iconRight="arrowRight" onPress={finish} disabled={!valid} />}>
-      <ScreenHeader fallback="/onboarding" />
+    <Screen footer={<Button label="Start learning" iconRight="arrowRight" onPress={finish} />}>
+      <ScreenHeader fallback="/onboarding/profile" />
       <View style={styles.body}>
         <View style={[styles.stage, { backgroundColor: `#${avatar.bg}` }]}>
           <Sparkles width={340} height={200} />
-          <Avatar name={name || 'You'} avatar={avatar} size={132} />
+          <Avatar name={state.profile.name || 'You'} avatar={avatar} size={132} />
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/avatar-builder')}
@@ -77,22 +72,6 @@ export default function AvatarStep() {
           })}
         </View>
 
-        <View style={{ gap: 6 }}>
-          <Txt variant="label" color={colors.muted}>
-            What should we call you?
-          </Txt>
-          <TextInput
-            value={name}
-            onChangeText={setName}
-            placeholder="Your name"
-            placeholderTextColor={colors.subtle}
-            autoCapitalize="words"
-            returnKeyType="done"
-            onSubmitEditing={finish}
-            accessibilityLabel="Your name"
-            style={styles.input}
-          />
-        </View>
       </View>
     </Screen>
   );
@@ -142,15 +121,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.orange,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  input: {
-    height: 54,
-    borderRadius: radii.md,
-    borderWidth: 1.5,
-    borderColor: colors.hairline,
-    paddingHorizontal: 16,
-    fontFamily: fonts.semibold,
-    fontSize: 16,
-    color: colors.ink,
   },
 });

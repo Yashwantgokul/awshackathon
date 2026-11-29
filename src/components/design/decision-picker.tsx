@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/common/icon';
 import { Txt } from '@/components/common/txt';
 import { colors, radii } from '@/theme/tokens';
 import type { DesignDecision } from '@/types/design';
@@ -14,13 +16,22 @@ type Props = {
 };
 
 export function DecisionPicker({ decision, value, live, onChange }: Props) {
+  const [why, setWhy] = useState(false);
   return (
     <View style={{ gap: 8 }} accessibilityRole="radiogroup" accessibilityLabel={decision.title}>
-      <View style={{ gap: 2 }}>
+      <View style={{ gap: 4 }}>
         <Txt variant="h3">{decision.title}</Txt>
-        <Txt variant="small" color={colors.muted}>
-          {decision.help}
-        </Txt>
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: why }} onPress={() => setWhy((v) => !v)} hitSlop={8} style={styles.why}>
+          <Icon name="help" size={14} color={colors.violetDeep} />
+          <Txt variant="label" color={colors.violetDeep} style={{ fontSize: 12.5 }}>
+            {why ? 'Hide hint' : 'Why does this matter?'}
+          </Txt>
+        </Pressable>
+        {why && (
+          <Txt variant="small" color={colors.muted}>
+            {decision.help}
+          </Txt>
+        )}
       </View>
       <View style={styles.options}>
         {decision.options.map((option) => {
@@ -60,6 +71,7 @@ export function DecisionPicker({ decision, value, live, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
+  why: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', minHeight: 32 },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   option: {
     flexGrow: 1,

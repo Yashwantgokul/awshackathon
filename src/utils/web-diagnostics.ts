@@ -16,16 +16,6 @@ const messages = {
     missingEnd: 'Your code ends too early. A bracket or quote is probably not closed.',
     unexpected: 'JavaScript found a symbol it did not expect here. Check the brackets, quotes and commas.',
   },
-  ta: {
-    unclosed: (tag: string) => `<${tag}> குறிச்சொல் மூடப்படவில்லை. </${tag}> சேர்க்கவும்.`,
-    stray: (tag: string) => `</${tag}>-க்கு தொடக்க <${tag}> குறிச்சொல் இல்லை.`,
-    wrongOrder: (open: string, close: string) => `</${close}>-க்கு முன் <${open}>-ஐ மூடவும்.`,
-    notDefined: (name: string) => `"${name}" இன்னும் இல்லை. எழுத்துப்பிழையைச் சரிபாருங்கள், அல்லது முதலில் let அல்லது const கொண்டு உருவாக்குங்கள்.`,
-    nullRead: 'பக்கத்தில் இல்லாத ஒன்றை உங்கள் குறியீடு தேடியது. selector அல்லது id-ஐச் சரிபாருங்கள்.',
-    notFunction: (name: string) => `"${name}" ஒரு செயல்பாடு அல்ல, எனவே அதை () கொண்டு அழைக்க முடியாது.`,
-    missingEnd: 'உங்கள் குறியீடு முன்கூட்டியே முடிகிறது. ஓர் அடைப்புக்குறி அல்லது மேற்கோள் மூடப்படாமல் இருக்கலாம்.',
-    unexpected: 'இங்கே எதிர்பாராத குறியீடு உள்ளது. அடைப்புக்குறிகள், மேற்கோள்கள், காற்புள்ளிகளைச் சரிபாருங்கள்.',
-  },
 };
 
 const lineAt = (text: string, index: number) => text.slice(0, index).split('\n').length;
