@@ -3,6 +3,17 @@
 **Goal:** make the new live lab work on our AWS link. Submission closes **30 Nov, 11:59 PM IST**.
 Get Results Day working first. Tatkal is a bonus.
 
+## Status: deployed on 29 Nov
+
+Everything below is deployed from branch `design-live-aws`. The sections after this note are the original task list.
+
+- Results Day and Tatkal ran end to end on AWS (invoking the API function as a test student): start, live site forms, crowd, redeploy, check and stop. A stopped test machine reached "live" in about 33 seconds.
+- The live site worked in headless Chrome, opened directly and framed on the web address, and could not read the app's storage.
+- Profile card publish and removal, and the terminal keeping its shell after a reconnect, passed on AWS.
+- Differences from the notes: a sleeping machine shows as "starting" instead of asking the student to retry; app routes are rewritten by a CloudFront function, so the live site keeps its own error pages; live pages are sandboxed by the gateway.
+- Still to check by hand, signed in: the System Design screen on the web address and on a phone, "Share my profile card", certificates, and the terminal or desktop choice.
+- Older app builds call `/design/runs`, which no longer exists. Build the APK again.
+
 ## Where things stand (29 Nov)
 
 - The app calls `/design/live`. The deployed API returns 404 for it and only has the old `/design/runs`.
