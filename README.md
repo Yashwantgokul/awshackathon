@@ -1,153 +1,152 @@
 <div align="center">
 
-<img src="docs/uptime-banner.png" alt="UPTIME" width="520">
+<img src="docs/uptime-banner.png" alt="UPTIME" width="480">
 
-### Learn computers by using one. On the phone you already own.
+<br>
 
-A real Linux computer, a code editor and a cloud lab, in your pocket.
+<img src="docs/byte.png" alt="Byte, the Uptime mascot, waving" width="120">
 
-Built by **Team Stack Wars**
+# Learn real systems by running them.
+### On the phone you already own.
+
+A real Linux computer, a live system you can break and fix, and a game that makes you come back tomorrow. Built on AWS for college students across India.
+
+![Expo](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)
+![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-serverless-FF9900?logo=amazonaws&logoColor=white)
+![Region](https://img.shields.io/badge/region-ap--south--1%20Mumbai-232F3E?logo=amazonaws&logoColor=white)
+
+**Built by Team Stack Wars**
+
+<!-- Add the live web app address and the demo video link here before submitting. -->
+
+<img src="docs/hero.png" alt="Uptime screens: Me, Labs, Home, DSA Quest map and Learn" width="900">
 
 </div>
 
-<p align="center">
-  <img src="docs/screenshots/home.png" width="190">
-  <img src="docs/screenshots/learn.png" width="190">
-  <img src="docs/screenshots/hunt-terminal.png" width="190">
-  <img src="docs/screenshots/progress.png" width="190">
-</p>
+---
 
-## In 30 seconds
+## The 30 second pitch
 
-Many students own a smartphone and nothing else. Almost every skill in tech needs a computer to practise on, so they read about Linux, code and the cloud but never touch them.
+Placements ask for system design, Linux and debugging. Those skills are learned by **running** real systems, but most students only own a phone and have never touched a server.
 
-**Uptime gives them the computer.** A student opens a short lesson, taps "Start virtual lab", and a private Linux machine starts in AWS and streams to the phone. They type real commands, get the work checked, and earn XP, streaks and badges. The same app has a code editor, a website builder, a coding path with hidden tests, an incident game and a system design lab that deploys and load-tests the student's design.
+**Uptime gives them the computer.**
+A student opens a short lesson, answers a quick question, and taps **Start virtual lab**. A private Linux machine starts in AWS and streams to the phone. In the **System Design Lab** they deploy a real site, send a crowd at it, watch it crash, and fix it while it runs. Every step earns XP, coins, badges and a streak.
 
-It is a React Native app (iOS, Android and web) on a serverless AWS backend, built so that ten students and ten thousand cost almost the same per student, and an idle app costs close to nothing.
-
-## Try it in two minutes
-
-| You have | Do this |
+| | |
 | --- | --- |
-| An Android phone | [Download the APK](https://expo.dev/accounts/itzprodhosh/projects/learning-app/builds/42f3f8ed-117f-4fee-a83b-5e70f9b4a3e7), open it and allow installs from unknown sources |
-| An iPhone | Install **Expo Go**, run `npx expo start` on a computer, scan the QR code |
-| A computer only | `npm install` then `npx expo start`, press `w` |
+| **5 courses, 90 lessons** | Linux, Servers, On-Call, System Design, Web. A quick check after every idea, 123 in all, and 13 quizzes. |
+| **7 hands-on labs** | A real Linux computer, System Design Lab, RCA Arena, DSA Quest, Key Hunt, Web Lab and a code editor. |
+| **A game loop** | XP, levels, five ranks, coins and a shop, 19 achievements, badges, streaks, daily quests, certificates and a shareable profile card. |
+| **Real AWS, not a mock** | Cognito, API Gateway, Lambda, DynamoDB, ECS Fargate, EC2, S3 and CloudFront in one SAM stack. |
 
-Sign in with Google, meet Byte, and take the one minute app guide. Every account starts at zero, and progress is saved to your account in DynamoDB, so it follows you to any phone or laptop. The live Linux lab, Key Hunt rooms and the System Design Lab run on AWS for signed-in students.
+## How Uptime meets the judging criteria
 
-## Contents
-
-1. [The problem](#the-problem)
-2. [What we built](#what-we-built)
-3. [What makes it different](#what-makes-it-different)
-4. [See the app](#see-the-app)
-5. [How it runs on AWS](#how-it-runs-on-aws)
-6. [Scale, cost and security](#scale-cost-and-security)
-7. [Tech stack](#tech-stack)
-8. [Run it yourself](#run-it-yourself)
-9. [Limits and what is next](#limits-and-what-is-next)
-10. [Team](#team)
+| Criteria | What to look at |
+| --- | --- |
+| **Bharat impact** (30%) | The problem is access. Many students own a smartphone and nothing else, so reading about Linux and cloud never turns into doing. Uptime puts a real computer, a code runner and a cloud lab on that phone, with a layout made for one hand and a weak connection. Lessons, scenarios and the Results Day and Tatkal labs use situations Indian students know. |
+| **Working AWS build** (25%) | Live, signed-in and deployed: Linux labs on **ECS Fargate**, the System Design bench on **EC2**, progress in **DynamoDB**, sign-in with **Cognito**, code in a no-internet **Lambda** sandbox, the web app on **S3 and CloudFront**. See [How it runs on AWS](#how-it-runs-on-aws). |
+| **Innovation** (25%) | Students do not read about system design. They **run** it: a real site on Postgres, Redis and Nginx with a simulated crowd, and a score that comes from real measurements. A real Linux desktop streams to a phone. |
+| **Demo and storytelling** (20%) | One idea, told in three screens: learn a concept, run it for real, earn the reward. The [product tour](#product-tour) below follows that path. |
 
 ## The problem
 
 A phone is not a computer, and most tech learning assumes one.
 
 - **You cannot learn Linux by watching Linux.** Videos show someone else typing. The student never feels a wrong command or a fix.
-- **Setup is a wall.** Installing a compiler, an editor, Docker or Linux is hard with a good laptop and impossible without one, so many people never start.
-- **Practice has no feedback.** Reading about DNS, caches or databases is easy to forget. Nothing tells you whether you really understood.
-- **The cloud is out of reach.** Deploying something real normally needs a card, an account and the nerve to risk a surprise bill.
-- **The content is not made for them.** It skips the first steps (what a folder is) and rarely speaks the student's language.
-- **Solo learning fades fast.** With no class, no streak and nobody checking in, most people stop in the first week.
+- **Setup is a wall.** Installing a compiler, an editor, Docker or Linux is hard with a good laptop and impossible without one.
+- **System design is taught as diagrams.** Students memorise answers and never see a system fall over.
+- **The cloud is out of reach.** Deploying something real needs a card, an account and the nerve to risk a bill.
+- **Solo learning fades.** With no class, no streak and nobody checking in, most people stop in the first week.
 
 ## What we built
 
 | The student wants to | Uptime gives them |
 | --- | --- |
-| Start from zero | Short conversational lessons with Byte, our mascot, and a quick check after every idea |
-| Practise Linux | A private Linux desktop and terminal in the cloud, with automatic task checks |
-| Learn to code | A phone code editor, plus DSA Quest with public and hidden tests |
-| Build a website | A Web Lab with live preview that publishes to a link and QR code |
-| Learn on-call skills | Kurinji Key Hunt (a Linux wargame) and RCA Arena (find the root cause of an outage) |
-| Understand system design | A lab that deploys their design on real infrastructure and load-tests it |
-| Keep going | Daily quests, streaks, coins, badges, ranks, a learning heatmap and home screen widgets |
+| Learn a concept | Short lessons with Byte. One idea, a quick check, an example, a second check, one thing to remember |
+| Practise Linux | A private Linux computer in the cloud, terminal or full desktop, with automatic task checks |
+| Learn system design | A live site they deploy, load with a crowd, break and fix, scored on measured results |
+| Think like an on-call engineer | RCA Arena: read the clues, pin the proof, name the cause and the fix |
+| Prepare for interviews | DSA Quest: a game map of problems with hidden tests, hints and a visualiser |
+| Build something | Web Lab with a live preview that publishes to a link and a QR code, and a code editor in five languages |
+| Stay motivated | XP, ranks, coins, badges, streaks, daily quests, certificates, home screen widgets and a shareable profile card |
 
-## What makes it different
+## Product tour
 
-- **Real, not simulated.** The Linux machine is a real container. The design lab runs a live site on Postgres, Redis, Nginx and app servers, which students break and fix while a simulated crowd uses it. Students see real consequences of their choices.
-- **Built for a phone.** Command chips, a keys bar, big tap targets and a layout that works one handed, on a weak connection.
-- **Safe and cheap by design.** Lab sessions are capped, student code runs with no internet, and the expensive test bench only runs while someone uses it.
-- **Learning that sticks.** Every module ends with doing the thing on a real system, checked by code, and the game loop gives a reason to come back tomorrow.
+All screens below show a sample student, **Asha Menon**. A real account starts at zero.
 
-## See the app
+### Meet Byte
+
+Signing in is one tap. Byte says hi, then asks a few questions (name, college, year) and shows a one minute guide to the whole app.
+
+<table><tr><td align="center"><img src="docs/screenshots/sign-in.png" width="190" alt="Sign in screen with Byte"><br><sub><b>Welcome</b></sub></td><td align="center"><img src="docs/screenshots/onboarding-profile.png" width="190" alt="Tell us about you"><br><sub><b>About you</b></sub></td><td align="center"><img src="docs/screenshots/guide.png" width="190" alt="App guide"><br><sub><b>App guide</b></sub></td><td align="center"><img src="docs/screenshots/home.png" width="190" alt="Home"><br><sub><b>Home</b></sub></td></tr></table>
 
 ### Learn
 
-Courses and practice paths sit in one list, so DSA Quest, Key Hunt, RCA Arena and the System Design Lab feel like part of the same journey. Lessons are short conversations: the student asks, Byte answers.
+Every lesson is a short chat. Byte explains an idea, then a **quick check** appears. You answer it before you can continue, so the idea sticks. Modules end with a quiz and a badge.
 
-| Home | Learn | Courses and paths | Lesson |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/home.png" width="180"> | <img src="docs/screenshots/learn.png" width="180"> | <img src="docs/screenshots/learn-paths.png" width="180"> | <img src="docs/screenshots/lesson.png" width="180"> |
+<table><tr><td align="center"><img src="docs/screenshots/learn.png" width="190" alt="Learn tab"><br><sub><b>Courses</b></sub></td><td align="center"><img src="docs/screenshots/course.png" width="190" alt="Linux Terminal course"><br><sub><b>Course map</b></sub></td><td align="center"><img src="docs/screenshots/lesson-idea.png" width="190" alt="Lesson idea"><br><sub><b>The idea</b></sub></td><td align="center"><img src="docs/screenshots/lesson-check.png" width="190" alt="Quick check"><br><sub><b>Quick check</b></sub></td></tr></table>
 
-| Quiz | Progress | Learning heatmap | Achievements |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/quiz.png" width="180"> | <img src="docs/screenshots/progress.png" width="180"> | <img src="docs/screenshots/heatmap.png" width="180"> | <img src="docs/screenshots/achievements.png" width="180"> |
+Five courses: **Linux Terminal** (40 lessons), **Servers and the Web** (11), **On-Call** (11), **System Design** (16) and **Build Your First Website** (12).
 
-### A real Linux computer in the cloud
+### Labs: do it for real
 
-Each student gets a private container with a terminal, a file manager and a full desktop, and the task is checked automatically. Key Hunt turns the same containers into a wargame.
+The Labs tab holds every hands-on challenge as one big card. The System Design Lab is the headline.
 
-| Lab intro | Files | Linux desktop | Key Hunt terminal | Room unlocked |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/lab.png" width="150"> | <img src="docs/screenshots/lab-files.png" width="150"> | <img src="docs/screenshots/desktop-real.png" width="150"> | <img src="docs/screenshots/hunt-terminal.png" width="150"> | <img src="docs/screenshots/hunt-cleared.png" width="150"> |
+<table><tr><td align="center"><img src="docs/screenshots/labs.png" width="190" alt="Labs tab"><br><sub><b>Labs</b></sub></td><td align="center"><img src="docs/screenshots/design.png" width="190" alt="System Design Lab"><br><sub><b>System Design</b></sub></td><td align="center"><img src="docs/screenshots/design-start.png" width="190" alt="Results Day"><br><sub><b>Results Day</b></sub></td><td align="center"><img src="docs/screenshots/rca.png" width="190" alt="RCA Arena"><br><sub><b>RCA Arena</b></sub></td></tr></table>
 
-### Code, build and publish
+<table><tr><td align="center"><img src="docs/screenshots/dsa-map.png" width="190" alt="DSA Quest map"><br><sub><b>DSA Quest</b></sub></td><td align="center"><img src="docs/screenshots/dsa-problem.png" width="190" alt="DSA problem"><br><sub><b>Problem</b></sub></td><td align="center"><img src="docs/screenshots/hunt.png" width="190" alt="Kurinji Key Hunt"><br><sub><b>Key Hunt</b></sub></td><td align="center"><img src="docs/screenshots/ide.png" width="190" alt="Code editor"><br><sub><b>Code editor</b></sub></td></tr></table>
 
-Students write and run code on a phone, then build a web page and publish it to a shareable link.
+**On the real machines.** These two were captured from a real Linux container on AWS: the Key Hunt terminal with a key to find, and the full desktop streamed to the phone.
 
-| Code IDE | Web Lab editor | Live preview |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/ide-output.png" width="200"> | <img src="docs/screenshots/web-editor.png" width="200"> | <img src="docs/screenshots/web-preview.png" width="200"> |
+<table><tr>
+<td align="center"><img src="docs/screenshots/hunt-terminal.png" width="190" alt="Key Hunt terminal on a real Linux container"><br><sub><b>Key Hunt terminal</b></sub></td>
+<td align="center"><img src="docs/screenshots/desktop-real.png" width="190" alt="Real Linux desktop streamed to a phone"><br><sub><b>Linux desktop</b></sub></td>
+<td align="center"><img src="docs/screenshots/web-editor.png" width="190" alt="Web Lab editor"><br><sub><b>Web Lab editor</b></sub></td>
+<td align="center"><img src="docs/screenshots/web-preview.png" width="190" alt="Web Lab live preview"><br><sub><b>Live preview</b></sub></td>
+</tr></table>
 
-### DSA Quest
+### Rewards that explain themselves
 
-A path from Big-O to interview problems, run against public and hidden tests in a sandbox with no internet.
+The Me tab says what XP, coins, badges and streaks are for, and links each one to its screen.
 
-| Path | Problem | Accepted |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/dsa-path.png" width="200"> | <img src="docs/screenshots/dsa-problem.png" width="200"> | <img src="docs/screenshots/dsa-accepted.png" width="200"> |
+<table><tr><td align="center"><img src="docs/screenshots/me.png" width="190" alt="Me tab"><br><sub><b>Me</b></sub></td><td align="center"><img src="docs/screenshots/progress.png" width="190" alt="Progress and quests"><br><sub><b>Progress</b></sub></td><td align="center"><img src="docs/screenshots/shop.png" width="190" alt="Shop"><br><sub><b>Shop</b></sub></td><td align="center"><img src="docs/screenshots/achievements.png" width="190" alt="Achievements"><br><sub><b>Achievements</b></sub></td></tr></table>
 
-### On-call and system design
+### Share what you learned
 
-RCA Arena is a timed incident round. The System Design Lab deploys the student's design on real infrastructure and load-tests it.
+<table><tr><td align="center"><img src="docs/screenshots/certificate.png" width="190" alt="Lesson certificate"><br><sub><b>Certificate</b></sub></td><td align="center"><img src="docs/screenshots/profile-card.png" width="190" alt="Profile card"><br><sub><b>Profile card</b></sub></td><td align="center"><img src="docs/screenshots/settings.png" width="190" alt="Settings"><br><sub><b>Settings</b></sub></td><td align="center"><img src="docs/screenshots/privacy.png" width="190" alt="Privacy"><br><sub><b>Privacy</b></sub></td></tr></table>
 
-| RCA Arena | Investigate | Round result | Design scenarios | Design builder |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/rca-brief.png" width="150"> | <img src="docs/screenshots/rca-investigate.png" width="150"> | <img src="docs/screenshots/rca-result.png" width="150"> | <img src="docs/screenshots/design-scenarios.png" width="150"> | <img src="docs/screenshots/design-builder.png" width="150"> |
+The **profile card** is a live image link for a GitHub README. It shows only name, avatar, rank and progress, never college, year, bio or email.
 
-### Widgets that keep you coming back
+### Home screen widgets
 
-Four home screen widgets keep the daily habit in sight: your streak, your profile, the lesson to pick up next and a learning heatmap. They update whenever progress changes.
+Four native widgets keep the habit in sight. They are built with `expo-widgets` (SwiftUI on iOS, Jetpack Compose on Android) and refresh whenever progress changes.
 
-<details>
-<summary><b>Show the four widgets</b></summary>
-<br>
-<table align="center">
-  <tr>
-    <td align="center"><img src="docs/widget-streak.png" width="170" alt="Streak widget"></td>
-    <td align="center"><img src="docs/widget-profile.png" width="170" alt="Profile widget"></td>
-    <td align="center"><img src="docs/widget-continue.png" width="260" alt="Continue learning widget"></td>
-    <td align="center"><img src="docs/widget-heatmap.png" width="260" alt="Learning heatmap widget"></td>
-  </tr>
-</table>
-</details>
+<table><tr>
+<td align="center"><img src="docs/widget-streak.png" width="150" alt="Streak widget"><br><sub><b>Streak</b></sub></td>
+<td align="center"><img src="docs/widget-profile.png" width="150" alt="Profile widget"><br><sub><b>Profile</b></sub></td>
+<td align="center"><img src="docs/widget-continue.png" width="230" alt="Continue learning widget"><br><sub><b>Continue</b></sub></td>
+<td align="center"><img src="docs/widget-heatmap.png" width="230" alt="Learning heatmap widget"><br><sub><b>Heatmap</b></sub></td>
+</tr></table>
 
-Built with `expo-widgets` (SwiftUI on iOS, Jetpack Compose on Android) in `src/widgets/`. The images are previews rendered from the same layouts and demo data. Widgets are native, so install the Android APK to see them; Expo Go does not show them.
+<sub>Widget images are previews rendered from the same layouts. Widgets are native, so install the Android APK to see them. Expo Go does not show them.</sub>
 
-### Keep going
+## What makes it different
 
-| Coin shop | Profile |
-| :---: | :---: |
-| <img src="docs/screenshots/shop.png" width="200"> | <img src="docs/screenshots/profile.png" width="200"> |
+- **Real, not simulated.** The Linux machine is a real container. The design lab runs a live site on Postgres, Redis, Nginx and app servers, which students break and fix while a simulated crowd uses it.
+- **Learning that sticks.** Content, then a question, then content, then a question. A wrong answer gets one more try and an explanation. Every module ends with a quiz and a badge.
+- **Built for a phone.** Four labelled tabs, big tap targets, command chips, a keys bar and a layout that works one handed.
+- **A reason to return.** Daily quests, streaks, a shop and certificates, all clearly explained in the app.
+- **Safe and cheap by design.** Lab sessions are capped, student code runs with no internet, and the expensive test bench only runs while someone uses it.
+
+## Judges: a 3 minute path
+
+1. **Sign in with Google.** Meet Byte, fill in your name and college, and take the app guide.
+2. **Learn.** Open *Linux Terminal*, read one lesson and answer the quick check.
+3. **Linux lab.** Tap *Start virtual lab* on a lab lesson, or Labs then *Linux computer*, and run a command on a real machine.
+4. **System Design Lab.** Labs, then System Design Lab, then *Results Day*. Start the live system, raise the crowd, watch it crash, change the design and deploy.
+5. **Rewards.** Open Me to see XP, coins and badges, then share your profile card.
 
 ## How it runs on AWS
 
@@ -282,7 +281,7 @@ Progress is saved on the device first, so the app works on a weak connection. Wh
 **Cost control**
 
 - Lab sessions are capped by default at 3 at once, 30 minutes each and 10 minutes idle (parameters in the template).
-- The System Design test bench is one on-demand EC2 machine that stops when idle, and runs one test at a time.
+- The System Design test bench is one on-demand EC2 machine that stops when idle.
 - Every container is deleted when its session ends.
 
 **Security**
@@ -297,7 +296,7 @@ Progress is saved on the device first, so the app works on a weak connection. Wh
 | Layer | Technology |
 | --- | --- |
 | **App** | React Native 0.88, Expo SDK 58, Expo Router, TypeScript |
-| **UI** | react-native-svg, Reanimated, Plus Jakarta Sans, a custom design system and the Byte mascot |
+| **UI** | react-native-svg, Reanimated, Plus Jakarta Sans, a custom design system, the Byte mascot and sticker art |
 | **Code editor** | CodeMirror 6 in a WebView on phones, bundled so it works offline |
 | **On-device code running** | JavaScript natively, Python through Pyodide |
 | **Home screen widgets** | `expo-widgets`, SwiftUI (iOS) and Jetpack Compose (Android) |
@@ -311,24 +310,24 @@ Progress is saved on the device first, so the app works on a weak connection. Wh
 | **Hosting** | S3 and CloudFront |
 | **Infrastructure as code** | AWS CloudFormation through AWS SAM |
 
-## Run it yourself
+## Try it
 
-You need Node 22.
+| You have | Do this |
+| --- | --- |
+| An Android phone | [Download the APK](https://expo.dev/accounts/itzprodhosh/projects/learning-app/builds/42f3f8ed-117f-4fee-a83b-5e70f9b4a3e7), open it and allow installs from unknown sources |
+| An iPhone | Install **Expo Go**, run `npx expo start` on a computer, scan the QR code |
+| A computer | `npm install`, then `npx expo start`, and press `w` |
+
+Sign in with **Google**. Every account starts at zero, and progress is saved to your account in DynamoDB, so it follows you to any phone or laptop. The live Linux lab, Key Hunt rooms and System Design Lab run on AWS for signed-in students.
 
 ```bash
 npm install
-npx expo start
+npx expo start      # press w for web, i for iOS, a for Android, or scan with Expo Go
+npx expo lint       # lint
+npx tsc --noEmit    # typecheck
 ```
 
-Press `w` for the web app, `i` for iOS or `a` for Android, or scan the QR code with **Expo Go**. The app signs in with Google through Amazon Cognito, so you need a network connection the first time.
-
-**Android APK:** [download it](https://expo.dev/accounts/itzprodhosh/projects/learning-app/builds/42f3f8ed-117f-4fee-a83b-5e70f9b4a3e7) and share the same link with anyone. iPhone users can use Expo Go. To build your own APK:
-
-```bash
-npx eas-cli@latest build -p android --profile preview
-```
-
-The AWS stack is described in [`backend/template.yaml`](backend/template.yaml) and deployed with `backend/deploy.sh`.
+To build your own APK: `npx eas-cli@latest build -p android --profile preview`. The AWS stack is described in [`backend/template.yaml`](backend/template.yaml) and deployed with `backend/deploy.sh`. The web app goes out with `backend/deploy-web.sh`.
 
 ## Project structure
 
@@ -336,25 +335,28 @@ The AWS stack is described in [`backend/template.yaml`](backend/template.yaml) a
 backend/          CloudFormation template, Lambda code, lab, gateway and runner images
 lab-server/       Local Docker Lab API for development
 src/
-  app/            Screens and navigation (Expo Router)
-  components/     Shared UI, plus the Byte mascot
-  data/           Courses, lessons, DSA content, achievements
+  app/            Screens and navigation (Expo Router): tabs, labs, lessons, guide, settings
+  components/     Shared UI, lesson blocks, the Byte mascot and lab sticker art
+  data/           Courses, lesson text and quick checks, quizzes, DSA problems, achievements
   services/       Service contracts, with mock, local and AWS implementations
   state/          App store: progress, XP, streak, heatmap history, cloud sync
   widgets/        Home screen widgets (iOS and Android)
   theme/          Design tokens
-docs/             Screenshots and planning notes
+docs/             Screenshots, widget previews and planning notes
 ```
 
 ## Limits and what is next
 
 We would rather you hear these from us.
 
-- The cloud features (live lab, Key Hunt rooms, System Design Lab) need Google sign-in. Without it, the lab is simulated on the device.
-- We tested the app in the browser at phone size and ran the live Linux lab and Key Hunt against AWS. It has not been tried on a physical phone yet, and the widget previews are renderings, not device captures.
-- Lab capacity is capped on purpose to protect cost. For a bigger rollout, the limits in the template are the first thing to raise.
+- **Cloud features need Google sign-in.** The live Linux lab, Key Hunt rooms, System Design Lab and cloud progress sync run on AWS.
+- **Capacity is capped on purpose** to protect cost: a few labs at once, and the design bench is a single machine. For a bigger rollout, the limits in the template are the first thing to raise.
+- **Two System Design scenarios are live** (Results Day and Tatkal Booking). Five more are written and are being switched on.
+- **Not yet tested on a physical phone.** We tested at phone size in a browser and ran the live Linux lab, Key Hunt and System Design Lab against AWS. Widget images are renderings, not device captures.
+- **The screens above show a sample student.** Real accounts start at zero.
+- **English only for now.**
 
-**Next:** weekly leagues and a teacher view for classes.
+**Next:** the remaining System Design scenarios, weekly leagues and a leaderboard by college, a teacher view for classes, and more cloud labs.
 
 ## Team
 
