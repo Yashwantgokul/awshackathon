@@ -26,7 +26,7 @@ import type {
   LaunchStageId,
   VerifyResult,
 } from '@/types/lab';
-import type { DesignDecisions, DesignRunState, DesignRunTicket, DesignScenario } from '@/types/design';
+import type { DesignDecisions, DesignScenario, LiveState, LiveTicket, TrafficLevel } from '@/types/design';
 import type { HuntCommandResult, HuntLevel, HuntSession } from '@/types/hunt';
 import type { Lesson, Quiz } from '@/types/lesson';
 import type { RcaCase, RcaResult, RcaRival, RcaSubmission } from '@/types/rca';
@@ -92,13 +92,26 @@ export interface HuntService {
   closeLevel(sessionId: string): Promise<void>;
 }
 
-/** System Design Lab. Runs real infrastructure, so it has no simulated results. */
+/**
+ * System Design Lab. Each student's system really runs (servers, database, cache, load balancer)
+ * at a live URL while a simulated crowd uses it, so it has no simulated results.
+ */
 export interface DesignLabService {
   readonly available: boolean;
   listScenarios(): Promise<DesignScenario[]>;
-  startRun(scenarioId: string, decisions: DesignDecisions, studentKey: string): Promise<DesignRunTicket>;
-  getRun(ticket: DesignRunTicket): Promise<DesignRunState>;
-  cancelRun(ticket: DesignRunTicket): Promise<void>;
+  /** Starts the student's live system, or resumes the one already running. */
+  start(scenarioId: string, studentKey: string, decisions?: DesignDecisions): Promise<LiveTicket>;
+  state(ticket: LiveTicket): Promise<LiveState>;
+  /** Redeploys the running system with new choices. */
+  apply(ticket: LiveTicket, decisions: DesignDecisions): Promise<LiveState>;
+  traffic(ticket: LiveTicket, level: TrafficLevel): Promise<LiveState>;
+  /** Runs the graded peak-traffic check. */
+  check(ticket: LiveTicket): Promise<LiveState>;
+  stop(ticket: LiveTicket): Promise<void>;
+  /** The full address of the live site, to open or share. */
+  liveUrl(state: LiveState): string;
+  /** How often to refresh the live view. */
+  readonly pollMs: number;
 }
 
 /** Competitive RCA rounds. Grading belongs on the server once the backend exists. */

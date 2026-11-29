@@ -3,7 +3,8 @@
  *
  * - Every request needs the per-session token (x-session-token).
  * - Commands run as the unprivileged `student` user in a real bash shell.
- * - /terminal-socket gives a full interactive terminal (a PTY) over a websocket.
+ * - /terminal-socket gives a full interactive terminal (a PTY) over a websocket. The shell
+ *   runs in tmux, so it is still there after a dropped connection.
  * - /desktop/start launches the XFCE desktop; /desktop-socket relays its VNC stream.
  * - The process exits on its own after MAX_MINUTES or IDLE_MINUTES, which stops
  *   the Fargate task, so a forgotten session can't keep billing.
@@ -262,7 +263,9 @@ server.on('upgrade', (req, socket, head) => {
 });
 
 function terminal(ws) {
-  const shell = pty.spawn('/bin/bash', ['-l'], { name: 'xterm-256color', cols: 80, rows: 24, cwd: HOME, env: STUDENT_ENV, ...STUDENT });
+  // Joins the lab's one tmux session, creating it the first time. A student who reconnects gets
+  // back the same folder, variables and running programs. (-u keeps Tamil and other UTF-8 text.)
+  const shell = pty.spawn('/usr/bin/tmux', ['-u', 'new-session', '-A', '-s', 'lab', '/bin/bash', '-l'], { name: 'xterm-256color', cols: 80, rows: 24, cwd: HOME, env: STUDENT_ENV, ...STUDENT });
   shell.onData((data) => ws.readyState === 1 && ws.send(data));
   shell.onExit(() => ws.close());
   ws.on('message', (data, isBinary) => {
@@ -278,6 +281,7 @@ function terminal(ws) {
     }
     shell.write(text);
   });
+  // Ends only this connection's tmux client. The session keeps running until the lab stops.
   ws.on('close', () => shell.kill());
   ws.on('error', () => shell.kill());
 }

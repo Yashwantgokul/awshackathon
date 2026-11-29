@@ -18,7 +18,7 @@ const order: LaunchStageId[] = ['preparing', 'configuring', 'connecting', 'ready
 
 /** Provisioning sequence for the active lab service (Docker, cloud or simulated), with error and retry states. */
 export default function LaunchingScreen() {
-  const { lessonId } = useLocalSearchParams<{ lessonId?: string }>();
+  const { lessonId, mode } = useLocalSearchParams<{ lessonId?: string; mode?: string }>();
   const { state, actions } = useAppStore();
   const [stage, setStage] = useState<LaunchStageId>('preparing');
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +60,7 @@ export default function LaunchingScreen() {
           actions.setLabCwd(workspace.cwd);
         }
         actions.startLab(lessonId ?? null);
-        timer = setTimeout(() => router.replace('/lab/workspace'), 700);
+        timer = setTimeout(() => router.replace({ pathname: '/lab/workspace', params: { mode: mode ?? 'cli' } }), 700);
       })
       .catch((e: Error) => {
         if (current) setError(e.message);
@@ -70,7 +70,7 @@ export default function LaunchingScreen() {
       handle.cancel();
       if (timer) clearTimeout(timer);
     };
-  }, [actions, lessonId, studentKey]);
+  }, [actions, lessonId, mode, studentKey]);
 
   useEffect(() => launch(), [launch, attempt]);
 

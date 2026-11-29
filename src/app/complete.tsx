@@ -17,6 +17,7 @@ import { progressService } from '@/services';
 import { findLessonContext } from '@/services/mock/courseService';
 import { useAppStore, useProgress } from '@/state/app-store';
 import { colors, radii, space } from '@/theme/tokens';
+import { certificateFor } from '@/utils/certificate';
 
 const headlines: Record<string, string> = {
   'mfc-2-1': 'You created your first folder.',
@@ -59,6 +60,9 @@ export default function CompleteScreen() {
   const unlocked = achievements.filter((a) => reward.newAchievements.includes(a.id));
   const chapter = reward.moduleBadge ? ctx?.course.modules.find((m) => m.id === reward.moduleBadge) : undefined;
   const finishedCourse = reward.courseBadge && ctx?.course.id === reward.courseBadge ? ctx.course : undefined;
+  // Null after a failed quiz, so no certificate is offered.
+  const certificate = certificateFor('lesson', reward.lessonId, state);
+  const courseCertificate = finishedCourse ? certificateFor('course', finishedCourse.id, state) : null;
   const fade = { opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] };
 
   // Level bar grows from where the student was to where they are now.
@@ -147,6 +151,17 @@ export default function CompleteScreen() {
               <Txt variant="h3" style={{ marginLeft: 'auto' }}>
                 {reward.score}%
               </Txt>
+            </Animated.View>
+          )}
+
+          {(certificate || courseCertificate) && (
+            <Animated.View style={[styles.certificates, fade]}>
+              {certificate && (
+                <Button label="Get your certificate" icon="file" variant="light" onPress={() => router.push({ pathname: '/certificate', params: { lesson: certificate.id } })} />
+              )}
+              {courseCertificate && (
+                <Button label="Get your course certificate" icon="file" variant="accent" onPress={() => router.push({ pathname: '/certificate', params: { course: courseCertificate.id } })} />
+              )}
             </Animated.View>
           )}
 
@@ -265,6 +280,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     backgroundColor: colors.white,
   },
+  certificates: { alignSelf: 'stretch', gap: 8 },
   level: { alignSelf: 'stretch', backgroundColor: colors.charcoal, borderRadius: radii.xl, padding: space.lg, gap: 10 },
   levelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   track: { height: 10, borderRadius: 5, backgroundColor: colors.slate, overflow: 'hidden' },

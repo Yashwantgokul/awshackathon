@@ -1,29 +1,32 @@
 import { designScenarios } from '@/data/design-scenarios';
 import type { DesignLabService } from '@/services/contracts';
-import type { DesignRunState, DesignRunTicket } from '@/types/design';
+import type { LiveState, LiveTicket } from '@/types/design';
 
 import { LAB_API_URL, labRequest } from './client';
 
 const NOT_CONNECTED = 'The System Design Lab needs the Lab API. Start it with: npm run lab';
+const path = (ticket: LiveTicket, action = '') => `/v1/design/live/${ticket.id}${action}`;
 
-/** Deploys designs through the Lab API. Without it, no results are invented. */
+/** Runs each student's live system on this machine's Docker, through the Lab API. */
 export const dockerDesignService: DesignLabService = {
   available: !!LAB_API_URL,
+  pollMs: 1000,
   listScenarios: async () => designScenarios,
 
-  async startRun(scenarioId, decisions, studentKey) {
+  async start(scenarioId, studentKey, decisions) {
     if (!LAB_API_URL) throw new Error(NOT_CONNECTED);
-    return labRequest<DesignRunTicket>('/v1/design/runs', {
-      method: 'POST',
-      body: { scenarioId, decisions, studentKey },
-    });
+    const ticket = await labRequest<LiveTicket>('/v1/design/live', { method: 'POST', body: { scenarioId, studentKey, decisions } });
+    return { id: ticket.id, token: ticket.token };
   },
 
-  getRun(ticket) {
-    return labRequest<DesignRunState>(`/v1/design/runs/${ticket.id}`, { token: ticket.token, timeoutMs: 8000 });
+  state: (ticket) => labRequest<LiveState>(path(ticket), { token: ticket.token, timeoutMs: 8000 }),
+  apply: (ticket, decisions) => labRequest<LiveState>(path(ticket, '/design'), { method: 'POST', token: ticket.token, body: { decisions } }),
+  traffic: (ticket, level) => labRequest<LiveState>(path(ticket, '/traffic'), { method: 'POST', token: ticket.token, body: { level } }),
+  check: (ticket) => labRequest<LiveState>(path(ticket, '/check'), { method: 'POST', token: ticket.token, body: {} }),
+
+  async stop(ticket) {
+    await labRequest(path(ticket), { method: 'DELETE', token: ticket.token }).catch(() => {});
   },
 
-  async cancelRun(ticket) {
-    await labRequest(`/v1/design/runs/${ticket.id}`, { method: 'DELETE', token: ticket.token }).catch(() => {});
-  },
+  liveUrl: (state) => `${LAB_API_URL ?? ''}${state.url}`,
 };

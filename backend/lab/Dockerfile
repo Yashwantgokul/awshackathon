@@ -9,7 +9,7 @@ RUN apt-get update \
  && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
  && apt-get install -y --no-install-recommends \
     nodejs build-essential python3 python3-pip python3-venv git wget nano vim less tree htop jq \
-    zip unzip net-tools iputils-ping dnsutils openssh-client sqlite3 procps file lsof \
+    zip unzip net-tools iputils-ping dnsutils openssh-client sqlite3 procps file lsof tmux \
     dbus-x11 elementary-xfce-icon-theme fonts-dejavu-core greybird-gtk-theme libgtk-3-bin \
     mousepad ristretto thunar tigervnc-standalone-server x11-xserver-utils xfce4-panel \
     xfce4-session xfce4-settings xfce4-taskmanager xfce4-terminal xfdesktop4 xfwm4 \
@@ -27,8 +27,9 @@ RUN userdel -r ubuntu 2>/dev/null || true \
 COPY unlock.sh /usr/local/bin/unlock
 COPY desktop/start-desktop.sh /usr/local/bin/start-desktop
 COPY desktop/xfce/ /etc/xdg/uptime/
-# Git on Windows may check these out with CRLF, which bash and xfconf cannot read.
-RUN sed -i 's/\r$//' /usr/local/bin/start-desktop /usr/local/bin/unlock /etc/xdg/uptime/*.xml && chmod 755 /usr/local/bin/start-desktop /usr/local/bin/unlock
+COPY tmux.conf /etc/tmux.conf
+# Git on Windows may check these out with CRLF, which bash, tmux and xfconf cannot read.
+RUN sed -i 's/\r$//' /usr/local/bin/start-desktop /usr/local/bin/unlock /etc/tmux.conf /etc/xdg/uptime/*.xml && chmod 755 /usr/local/bin/start-desktop /usr/local/bin/unlock
 
 WORKDIR /app
 COPY package.json .

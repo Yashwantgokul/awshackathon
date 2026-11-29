@@ -93,6 +93,12 @@ export const curriculumBriefs: Record<string, Brief> = {
     points: ['echo hi > note.txt replaces note.txt.', 'echo more >> note.txt appends.', 'ls > files.txt saves a listing.'],
     tip: 'One > overwrites. Use >> when you want to keep what is already there.',
   },
+  'lx-6-3': {
+    ask: 'Can we recap pipes before the quiz?',
+    body: 'You can join commands together and choose where their output goes. The quiz checks both.',
+    points: ['| sends one command’s output into the next.', '> replaces a file, >> adds to the end.', 'wc -l counts lines.'],
+    tip: 'Read a pipe from left to right, one step at a time.',
+  },
   'lx-7-1': {
     ask: 'Why does it say "Permission denied"?',
     body: 'Every file has an owner and rules for who can read, write or run it. Linux checks them every time.',
@@ -151,6 +157,12 @@ export const curriculumBriefs: Record<string, Brief> = {
     points: ['git merge feature brings it into main.', 'Conflicts show <<<<<<< and >>>>>>> markers.', 'Pick the right lines, delete the markers, commit.'],
     tip: 'Conflicts are normal. They are a question from Git, not an error.',
   },
+  'git-3-3': {
+    ask: 'Can we recap Git before the quiz?',
+    body: 'Git saves your project as a series of snapshots. You pick the changes, commit them, then share them.',
+    points: ['git add picks changes, git commit saves them.', 'git push uploads your commits, git pull brings new ones down.', 'A conflict means two branches changed the same lines.'],
+    tip: 'Run git status whenever you are unsure.',
+  },
   'git-4-1': {
     ask: 'How do I put my code on GitHub?',
     body: 'GitHub hosts a copy of your repo online, called a remote. push uploads your commits; pull downloads others’.',
@@ -177,6 +189,12 @@ export const curriculumBriefs: Record<string, Brief> = {
     body: 'Every computer online has an IP address. DNS is the phone book that turns names into IPs. Ports pick which program answers.',
     points: ['DNS turns google.com into an IP.', 'Port 80 is HTTP, 443 is HTTPS.', 'Port 22 is SSH.'],
     tip: 'IP address = building. Port = flat number inside it.',
+  },
+  'srv-1-3': {
+    ask: 'What do numbers like 200 and 404 mean?',
+    body: 'HTTP is how browsers and servers talk. Every reply carries a status code that says how the request went.',
+    points: ['200 means it worked.', '404 means the page was not found. 403 means you are not allowed.', '500 means the server itself failed.'],
+    tip: '2xx worked, 3xx moved, 4xx check the request, 5xx check the server.',
   },
   'srv-2-1': {
     ask: 'How do I control a server that is far away?',
@@ -242,6 +260,12 @@ export const curriculumBriefs: Record<string, Brief> = {
     points: ['No server to manage.', 'Scales to zero when idle.', 'Great for APIs and small jobs.'],
     tip: 'This app’s backend is designed to run on Lambda.',
   },
+  'aws-3-3': {
+    ask: 'Can we recap the cloud before the quiz?',
+    body: 'AWS has a separate service for each kind of job. Picking the right one is a big part of the skill.',
+    points: ['S3 stores files and can host a static website.', 'IAM decides who can do what.', 'Lambda runs code only when called, so you pay per use.'],
+    tip: 'Least privilege: give only the access that is needed.',
+  },
 
   // Stage 5 · On-call
   'oc-1-1': {
@@ -273,6 +297,12 @@ export const curriculumBriefs: Record<string, Brief> = {
     body: 'Two classic killers: a full disk (often from huge log files) and running out of memory, when Linux kills the biggest program.',
     points: ['df -h shows disk space.', 'free -h shows memory.', 'Rotate or clean old logs.'],
     tip: 'Set alerts at 80% disk, not 100%.',
+  },
+  'oc-2-4': {
+    ask: 'The pager is ringing. What should I remember?',
+    body: 'Many outages are one of a few classics. Stay calm, find what changed, then read the signals.',
+    points: ['502: the app behind the load balancer is not answering.', 'One slow query: look for a missing index.', 'df -h shows disk space, free -h shows memory.'],
+    tip: 'Most outages come right after a change, often a deploy.',
   },
 
   // Stage 6 · System design

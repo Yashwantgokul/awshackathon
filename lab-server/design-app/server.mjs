@@ -1,146 +1,108 @@
 /**
- * The service under test. Its code is fixed: only the infrastructure around it
- * changes with a student's decisions, so measured differences come from the design.
+ * The System Design Lab's live app. One image runs every part of a student's system, chosen by ROLE:
+ *
+ *   api     the scenario's web app: its page at / and its JSON API under /api
+ *   worker  background jobs, for designs that use a queue
+ *   setup   one-shot: loads the scenario's data the first time, then applies database-side
+ *           design choices (indexes, rules, pre-loaded caches)
+ *   crowd   the simulated people using the system, and the live measurements
+ *   other   extra parts a scenario needs, such as a slow bank or file storage
+ *
+ * The app's code is fixed. Students change the design around it (servers, caches, indexes,
+ * queues, limits), so every difference they see comes from their design choices.
  */
-import { randomBytes } from 'node:crypto';
 import http from 'node:http';
 
-import Redis from 'ioredis';
-import pg from 'pg';
+import { startCrowd } from './lib/crowd.mjs';
+import { createContext, redisClient } from './lib/stores.mjs';
+import { ClientGone, HttpError, sendHtml, sendJson } from './lib/web.mjs';
+import { scenarios } from './scenarios/index.mjs';
 
-const { SCENARIO, ROLE = 'api', MODE = 'sync', DB_HOST = 'db', REPLICA_HOST, REDIS_HOST } = process.env;
-const PORT = 3000;
-const PAYMENT_MS = 100;
-const WORKER_CONCURRENCY = 4;
-const CACHE_SECONDS = 30;
-const QUEUE = 'orders';
-
-const database = (host) =>
-  new pg.Pool({ host, user: 'postgres', database: 'postgres', max: 5, statement_timeout: 4000, connectionTimeoutMillis: 3000 });
-
-const primary = database(DB_HOST);
-const reader = REPLICA_HOST ? database(REPLICA_HOST) : primary;
-primary.on('error', () => {});
-if (reader !== primary) reader.on('error', () => {});
-
-const redisOptions = { host: REDIS_HOST, maxRetriesPerRequest: 1, enableOfflineQueue: true };
-const redis = REDIS_HOST ? new Redis(redisOptions) : null;
-redis?.on('error', () => {});
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function reply(res, status, body) {
-  res.writeHead(status, { 'content-type': 'application/json' });
-  res.end(JSON.stringify(body));
+const { SCENARIO, ROLE = 'api' } = process.env;
+const scenario = scenarios[SCENARIO];
+if (!scenario) {
+  console.error(`Unknown scenario: ${SCENARIO}`);
+  process.exit(1);
 }
 
-async function cached(key, load) {
-  if (!redis) return load();
-  const hit = await redis.get(key).catch(() => null);
-  if (hit) return JSON.parse(hit);
-  const value = await load();
-  if (value !== null) void redis.set(key, JSON.stringify(value), 'EX', CACHE_SECONDS).catch(() => {});
-  return value;
-}
-
-async function resolveLink(res, code) {
-  const link = await cached(`link:${code}`, async () => {
-    const { rows } = await reader.query('SELECT url FROM links WHERE short_code = $1 LIMIT 1', [code]);
-    return rows[0]?.url ?? null;
-  });
-  return link ? reply(res, 200, { url: link }) : reply(res, 404, { error: 'not found' });
-}
-
-async function createLink(res) {
-  const code = `n${randomBytes(6).toString('hex')}`;
-  await primary.query('INSERT INTO links (short_code, url) VALUES ($1, $2)', [code, 'https://example.com/new']);
-  return reply(res, 201, { code });
-}
-
-async function readFeed(res, user) {
-  const id = Number(user);
-  const posts = await cached(`feed:${id}`, async () => {
-    const authors = Array.from({ length: 10 }, (_, i) => ((id * 7 + i * 13) % 1000) + 1);
-    const { rows } = await reader.query(
-      'SELECT id, author_id, title FROM posts WHERE author_id = ANY($1) ORDER BY created_at DESC LIMIT 20',
-      [authors],
-    );
-    return rows;
-  });
-  return reply(res, 200, { count: posts.length });
-}
-
-async function createPost(res) {
-  const author = Math.floor(Math.random() * 1000) + 1;
-  await primary.query('INSERT INTO posts (author_id, title, created_at) VALUES ($1, $2, now())', [author, 'New post']);
-  return reply(res, 201, { ok: true });
-}
-
-async function placeOrder(res) {
-  if (MODE === 'queue') {
-    const { rows } = await primary.query("INSERT INTO orders (status) VALUES ('pending') RETURNING id");
-    await redis.lpush(QUEUE, rows[0].id);
-    return reply(res, 202, { id: rows[0].id, status: 'pending' });
-  }
-  // The slow payment call happens while the request and its database connection wait.
-  const client = await primary.connect();
-  try {
-    await client.query('BEGIN');
-    const { rows } = await client.query("INSERT INTO orders (status) VALUES ('pending') RETURNING id");
-    await sleep(PAYMENT_MS);
-    await client.query("UPDATE orders SET status = 'paid' WHERE id = $1", [rows[0].id]);
-    await client.query('COMMIT');
-    return reply(res, 201, { id: rows[0].id, status: 'paid' });
-  } catch (error) {
-    await client.query('ROLLBACK').catch(() => {});
-    throw error;
-  } finally {
-    client.release();
-  }
-}
-
-async function route(req, res) {
-  const { pathname } = new URL(req.url, 'http://app.local');
-  if (pathname === '/health') {
-    await primary.query('SELECT 1');
-    return reply(res, 200, { ok: true });
-  }
-  if (req.method === 'GET' && SCENARIO === 'url-shortener' && pathname.startsWith('/r/')) {
-    return resolveLink(res, pathname.slice(3));
-  }
-  if (req.method === 'POST' && SCENARIO === 'url-shortener' && pathname === '/shorten') return createLink(res);
-  if (req.method === 'GET' && SCENARIO === 'news-feed' && /^\/feed\/\d+$/.test(pathname)) {
-    return readFeed(res, pathname.slice(6));
-  }
-  if (req.method === 'POST' && SCENARIO === 'news-feed' && pathname === '/posts') return createPost(res);
-  if (req.method === 'POST' && SCENARIO === 'order-queue' && pathname === '/orders') return placeOrder(res);
-  return reply(res, 404, { error: 'not found' });
-}
-
-async function workerLoop() {
-  const blocking = new Redis(redisOptions);
-  blocking.on('error', () => {});
-  for (;;) {
-    try {
-      const item = await blocking.brpop(QUEUE, 1);
-      if (!item) continue;
-      await sleep(PAYMENT_MS);
-      await primary.query("UPDATE orders SET status = 'paid' WHERE id = $1", [item[1]]);
-    } catch {
-      await sleep(200);
-    }
-  }
-}
-
-if (ROLE === 'worker') {
-  for (let i = 0; i < WORKER_CONCURRENCY; i += 1) void workerLoop();
-} else {
-  http
-    .createServer((req, res) => {
-      req.resume();
-      req.on('end', () => {
-        route(req, res).catch(() => reply(res, 503, { error: 'unavailable' }));
+function serve(handler, port = 3000) {
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url ?? '/', 'http://app.local');
+    handler(req, res, url)
+      .then((handled) => {
+        if (handled === false) {
+          req.resume();
+          sendJson(res, 404, { error: 'Not found.' });
+        }
+      })
+      .catch((error) => {
+        req.resume();
+        if (error instanceof ClientGone) return res.destroy();
+        if (error instanceof HttpError) return sendJson(res, error.status, { error: error.message });
+        // An overloaded database or cache shows up here as a timeout: report it like a real busy server.
+        sendJson(res, 503, { error: 'The server is busy. Please try again.' });
       });
-    })
-    .listen(PORT, '0.0.0.0');
+  });
+  // Longer than the load balancer's idle time, so it never reuses a connection we already closed.
+  server.keepAliveTimeout = 75_000;
+  server.headersTimeout = 76_000;
+  server.listen(port, '0.0.0.0');
+  return server;
+}
+
+async function runApi() {
+  const ctx = createContext();
+  const handle = scenario.api(ctx);
+  serve(async (req, res, url) => {
+    // Says the process is up. It does not wait on the database, so a busy database never hides a running server.
+    if (req.method === 'GET' && url.pathname === '/health') return sendJson(res, 200, { ok: true });
+    if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
+      req.resume();
+      return sendHtml(res, typeof scenario.page === 'function' ? scenario.page(ctx) : scenario.page);
+    }
+    return handle(req, res, url);
+  });
+}
+
+/** Seeds once, then applies the design's database-side choices. Exits 0 when the database matches. */
+async function runSetup() {
+  // Building an index on a busy database can take a while. Setup waits as long as it needs.
+  process.env.DB_STATEMENT_MS = '0';
+  const ctx = createContext();
+  const log = (text) => console.log(`__STEP__ ${text}`);
+  await ctx.db.query('CREATE TABLE IF NOT EXISTS lab_state (key text PRIMARY KEY, value text NOT NULL)');
+  const { rows } = await ctx.db.query("SELECT value FROM lab_state WHERE key = 'seeded'");
+  if (!rows.length) {
+    await scenario.seed(ctx.db, ctx);
+    await ctx.db.query("INSERT INTO lab_state (key, value) VALUES ('seeded', 'yes')");
+  }
+  const previous = Object.fromEntries(
+    (await ctx.db.query("SELECT key, value FROM lab_state WHERE key <> 'seeded'")).rows.map((r) => [r.key, r.value]),
+  );
+  const redis = redisClient({ enableOfflineQueue: true, maxRetriesPerRequest: 3 });
+  if (scenario.migrate) await scenario.migrate(ctx.db, ctx.env, { redis, previous, log });
+  const keys = scenario.settings ?? [];
+  for (const key of keys) {
+    await ctx.db.query(
+      'INSERT INTO lab_state (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value',
+      [key, ctx.env[key] ?? ''],
+    );
+  }
+  await redis?.quit().catch(() => {});
+  process.exit(0);
+}
+
+const role = ROLE.toLowerCase();
+if (role === 'api') await runApi();
+else if (role === 'setup') {
+  await runSetup().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+} else if (role === 'crowd') startCrowd(scenario);
+else if (role === 'worker' && scenario.worker) scenario.worker(createContext());
+else if (scenario.roles?.[role]) await scenario.roles[role]({ serve, env: process.env });
+else {
+  console.error(`Scenario ${SCENARIO} has no role ${ROLE}`);
+  process.exit(1);
 }
