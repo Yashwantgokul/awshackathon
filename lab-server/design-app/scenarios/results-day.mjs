@@ -14,19 +14,25 @@ import { ClientGone, clientGone, createGate, readJson, readToken, sendJson, sign
 
 const STUDENTS = 100000;
 const PASSWORD = 'Results@2026';
-const SALT = 'kaveri-results-2026';
+const SALT = 'uptime-results-2026';
 // Each sign-in costs real CPU, as it does on any site that stores passwords safely. The work is
 // calibrated once per system to about 18 ms of CPU, so the lesson behaves the same on any machine.
 const HASH_CPU_MS = 18;
 const CACHE_SECONDS = 900;
 const derive = promisify(pbkdf2);
+// Each request builds the student's marksheet (with the university seal) before it waits for the
+// database, and holds it until it can answer. A few hundred waiting requests fill a 128 MB server.
+const MARKSHEET_KB = Number(process.env.MARKSHEET_KB ?? 120);
+const prepareMarksheet = () => Buffer.alloc(MARKSHEET_KB * 1024, 0x2a);
+// With "turn extra requests away", a server takes on at most this many requests at once.
+const SHED_QUEUE = 40;
 
 const SUBJECTS = [
-  ['KS401', 'Design and Analysis of Algorithms'],
-  ['KS402', 'Operating Systems'],
-  ['KS403', 'Database Management Systems'],
-  ['KS404', 'Computer Networks'],
-  ['KS405', 'Environmental Science'],
+  ['UU401', 'Design and Analysis of Algorithms'],
+  ['UU402', 'Operating Systems'],
+  ['UU403', 'Database Management Systems'],
+  ['UU404', 'Computer Networks'],
+  ['UU405', 'Environmental Science'],
 ];
 
 export const regOf = (i) => `2026${String(i).padStart(6, '0')}`;
@@ -116,10 +122,15 @@ async function migrate(db, env, { redis, previous, log }) {
 function api(ctx) {
   const { env, db, reader, redis, secret } = ctx;
   const mode = env.RESULTS ?? 'db';
-  // Two password checks at a time per server; checks for visitors who already left are skipped.
-  const hashing = createGate(2);
-  // As many result lookups as the server has database connections; lookups for visitors who left are skipped.
-  const reading = createGate(Number(env.DB_POOL ?? 5));
+  // "accept": the line has no limit and nothing is dropped, so under a crowd every waiting request
+  // (and its marksheet) piles up in memory until the server runs out and crashes.
+  // "shed": a short line; anyone beyond it, or waiting too long, is told "busy, try again" at once.
+  const shed = env.OVERLOAD === 'shed';
+  const line = shed ? { maxWaitMs: 6000, maxQueue: SHED_QUEUE } : { maxWaitMs: Infinity, dropAbandoned: false };
+  // Two password checks at a time per server.
+  const hashing = createGate(2, line);
+  // As many result lookups as the server has database connections.
+  const reading = createGate(Number(env.DB_POOL ?? 5), line);
   let iterations = null;
   const passwordWork = async () => {
     if (!iterations) {
@@ -142,11 +153,27 @@ function api(ctx) {
     return rows;
   }
 
+  // With "turn extra requests away", a server works on at most SHED_QUEUE requests at once and
+  // answers the rest "busy" straight away, so its memory stays small whatever the crowd does.
+  let working = 0;
+
   return async (req, res, url) => {
+    if (shed && (url.pathname === '/api/login' || url.pathname === '/api/result')) {
+      if (working >= SHED_QUEUE) {
+        req.resume();
+        return sendJson(res, 503, { error: 'So many students are checking results right now. Please try again in a moment.' });
+      }
+      working += 1;
+      res.once('close', () => {
+        working -= 1;
+      });
+    }
     if (req.method === 'GET' && url.pathname === '/api/config') {
       return sendJson(res, 200, { login: env.LOGIN === 'dob' ? 'dob' : 'password', students: STUDENTS });
     }
     if (req.method === 'POST' && url.pathname === '/api/login') {
+      // The marksheet is prepared as soon as a student asks, and held until they get an answer.
+      const sheet = prepareMarksheet();
       const body = await readJson(req, 4096);
       const reg = String(body.reg ?? '').trim();
       if (!/^2026\d{6}$/.test(reg)) return sendJson(res, 400, { error: 'Enter a 10-digit register number.' });
@@ -160,18 +187,19 @@ function api(ctx) {
         const stored = rows[0] ? Buffer.from(rows[0].pw_hash, 'hex') : null;
         if (!stored || !timingSafeEqual(given, stored)) return sendJson(res, 401, { error: 'Wrong register number or password.' });
       }
-      return sendJson(res, 200, { token: signToken(secret, reg, 1800) });
+      return sendJson(res, 200, { token: signToken(secret, reg, 1800), sheetKb: sheet.length >> 10 });
     }
     if (req.method === 'GET' && url.pathname === '/api/result') {
+      const sheet = prepareMarksheet();
       const reg = readToken(secret, req.headers.authorization);
       if (!reg) return sendJson(res, 401, { error: 'Please sign in again.' });
-      if (clientGone(req)) throw new ClientGone();
+      if (shed && clientGone(req)) throw new ClientGone();
       const [subjects, who] = await Promise.all([
         reading(req, () => result(reg)),
         db.query('SELECT name, dept FROM students WHERE reg_no = $1', [reg]).then((r) => r.rows[0]),
       ]);
       if (!subjects || !who) return sendJson(res, 404, { error: 'No result found.' });
-      return sendJson(res, 200, { reg, name: who.name, dept: who.dept, subjects, servedBy: env.HOSTNAME_LABEL ?? null });
+      return sendJson(res, 200, { reg, name: who.name, dept: who.dept, subjects, servedBy: env.HOSTNAME_LABEL ?? null, sheetKb: sheet.length >> 10 });
     }
     return false;
   };
@@ -200,7 +228,7 @@ const page = /* html */ `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kaveri State University · Results</title>
+<title>Uptime University · Results</title>
 <style>
   :root { --ink:#14213d; --muted:#5b6475; --line:#e3e6ee; --brand:#7a1f2b; --gold:#c99a2e; --ok:#1d7a46; --bad:#b3261e; }
   * { box-sizing: border-box; }
@@ -238,7 +266,7 @@ const page = /* html */ `<!doctype html>
 <body>
 <header>
   <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff" opacity=".15"/><path d="M20 7l11 5v2H9v-2zM11 16h3v11h-3zm7 0h4v11h-4zm8 0h3v11h-3zM8 29h24v3H8z" fill="#fff"/></svg>
-  <div><b>Kaveri State University</b><small>Office of the Controller of Examinations</small></div>
+  <div><b>Uptime University</b><small>Office of the Controller of Examinations</small></div>
 </header>
 <div class="notice">📢 Nov/Dec 2026 semester results are published. Enter your details to view them.</div>
 <main>
@@ -306,10 +334,13 @@ const page = /* html */ `<!doctype html>
     timer = setInterval(() => status('wait', 'Waiting for the server… ' + ((performance.now() - started) / 1000).toFixed(1) + ' s'), 100);
     try {
       const creds = mode === 'dob' ? { reg: $('reg').value.trim(), dob: $('secret').value } : { reg: $('reg').value.trim(), password: $('secret').value };
+      const failure = (r) => new Error(r.data.error || (r.status === 500
+        ? '500 Internal Server Error. The results site has crashed. Please try again later.'
+        : 'The server is busy (' + r.status + '). Please refresh and try again.'));
       const login = await call('POST', 'api/login', creds);
-      if (login.status !== 200) throw new Error(login.data.error || ('The server is busy (' + login.status + '). Please refresh and try again.'));
+      if (login.status !== 200) throw failure(login);
       const r = await call('GET', 'api/result', null, login.data.token);
-      if (r.status !== 200) throw new Error(r.data.error || ('The server is busy (' + r.status + '). Please refresh and try again.'));
+      if (r.status !== 200) throw failure(r);
       clearInterval(timer);
       const secs = (performance.now() - started) / 1000;
       status('', '');

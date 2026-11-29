@@ -84,11 +84,17 @@ function local(port, method, path, body, timeoutMs = 4000) {
   });
 }
 
+// What the load balancer shows when no app server is alive to answer: the page everyone has seen
+// on a results day.
+const CRASH_PAGE = '<html><head><title>500 Internal Server Error</title></head><body><center><h1>500 Internal Server Error</h1></center><hr><center>nginx</center></body></html>';
+
 function nginxConfig(session, plan, appAliases) {
   const p = plan.proxy;
-  const upstream = appAliases.map((a) => `server ${a}:3000 max_fails=0;`).join(' ');
+  // "resolve" finds a server again by name after it crashes and restarts.
+  const upstream = appAliases.map((a) => `server ${a}:3000 resolve max_fails=0;`).join(' ');
   const routes = p.routes ?? [];
-  const passTo = (target) => `proxy_pass http://${target}; proxy_http_version 1.1; proxy_set_header Connection ""; proxy_connect_timeout 3s; proxy_read_timeout 30s; proxy_send_timeout 30s;`;
+  const passTo = (target) =>
+    `proxy_pass http://${target}; proxy_http_version 1.1; proxy_set_header Connection ""; proxy_connect_timeout 3s; proxy_read_timeout 30s; proxy_send_timeout 30s; error_page 502 504 = @crashed;`;
   const roomSize = Math.max(6, plan.apps * 10);
   const line = `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv=refresh content=3><title>Please wait</title><body style="font-family:system-ui;padding:32px;text-align:center"><h2>You are in the waiting room</h2><p>Lots of people are using this site right now. Please keep this page open. It will let you in automatically.</p></body>`;
   return `pid /tmp/nginx.pid;
@@ -107,7 +113,8 @@ http {
   limit_req_zone $device zone=perdevice:4m rate=${p.rateLimitPerSecond}r/s;
   limit_req_status 429;` : ''}
   ${p.waitingRoom ? 'limit_conn_zone $server_port zone=room:1m;\n  limit_conn_status 503;' : ''}
-  upstream app { ${upstream} keepalive 64; }
+  resolver 127.0.0.11 valid=2s ipv6=off;
+  upstream app { zone app 64k; ${upstream} keepalive 64; }
   server {
     listen 8080;
     location = /health { access_log off; return 200 'ok'; }
@@ -119,6 +126,7 @@ http {
       ${passTo('app')}
     }
     ${p.waitingRoom ? `location @line { add_header X-Waiting-Room 1 always; add_header Cache-Control no-store always; default_type text/html; return 503 '${line}'; }` : ''}
+    location @crashed { add_header X-Crashed 1 always; add_header Cache-Control no-store always; default_type text/html; return 500 '${CRASH_PAGE}'; }
   }
 }`;
 }
@@ -170,8 +178,10 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
 
   const envArgs = (env) => Object.entries(env).flatMap(([k, v]) => ['-e', `${k}=${v}`]);
 
-  async function runInternal(s, alias, limits, image, extra, command = []) {
-    await must(['run', '-d', '--rm', ...common(s, alias, limits), '--network', s.network, '--network-alias', alias, ...extra, image, ...command]);
+  /** `restart`: like a real orchestrator, Docker restarts it after a crash, waiting longer each time. */
+  async function runInternal(s, alias, limits, image, extra, command = [], { restart = false } = {}) {
+    const lifecycle = restart ? ['--restart', 'on-failure'] : ['--rm'];
+    await must(['run', '-d', ...lifecycle, ...common(s, alias, limits), '--network', s.network, '--network-alias', alias, ...extra, image, ...command]);
     s.containers.add(nameOf(s, alias));
   }
 
@@ -191,6 +201,8 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
   async function remove(s, alias) {
     const name = nameOf(s, alias);
     s.containers.delete(name);
+    // Stopped on purpose, so its exit is not a crash.
+    s.removing.add(name);
     await docker(['rm', '-f', name]).catch(() => {});
   }
 
@@ -262,7 +274,7 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
     const aliases = Array.from({ length: plan.apps }, (_, i) => `app-g${gen}-${i + 1}`);
     await Promise.all(
       aliases.map((alias, i) =>
-        runInternal(s, alias, LIMITS.app, LIVE_IMAGES.app, ['--tmpfs', '/tmp:rw,size=4m', ...envArgs(appEnv(s, plan, 'api', `server ${i + 1}`))]),
+        runInternal(s, alias, LIMITS.app, LIVE_IMAGES.app, ['--tmpfs', '/tmp:rw,size=4m', ...envArgs(appEnv(s, plan, 'api', `server ${i + 1}`))], [], { restart: true }),
       ),
     );
     await Promise.all(aliases.map((alias) => waitFor(s, appHealthy(s, alias), 'App server', 60000)));
@@ -349,15 +361,88 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
     child.stderr.on('data', () => {});
   }
 
+  // ---- Crashes, from Docker's own events: a server dying, being killed for memory, restarting.
+  const APP_MEMORY_MB = Number.parseInt(LIMITS.app.memory, 10);
+  const ordinal = (n) => {
+    const tail = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th');
+    return `${n}${tail}`;
+  };
+
+  function watchEvents(s) {
+    const child = spawn('docker', ['events', '--filter', `label=educloud.live.session=${s.id}`, '--filter', 'type=container', '--format', '{{json .}}']);
+    s.eventsProc = child;
+    let buffer = '';
+    child.stdout.on('data', (chunk) => {
+      buffer += chunk.toString('utf8');
+      const lines = buffer.split('\n');
+      buffer = lines.pop() ?? '';
+      for (const raw of lines) {
+        try {
+          const e = JSON.parse(raw.trim());
+          onContainerEvent(s, e.Action ?? e.status, e.Actor?.Attributes ?? {});
+        } catch {
+          // Not an event line.
+        }
+      }
+    });
+    child.on('error', () => {});
+    child.stderr.on('data', () => {});
+  }
+
+  function onContainerEvent(s, action, attrs) {
+    const name = attrs.name;
+    if (!name || s.ended || s.removing.has(name)) return;
+    const prefix = nameOf(s, '');
+    const index = name.startsWith(prefix) ? s.apps.indexOf(name.slice(prefix.length)) : -1;
+    // Only the app servers that are serving traffic now.
+    if (index < 0) return;
+    const label = `Server ${index + 1}`;
+    const info = s.crash.get(name) ?? { crashes: 0, state: 'running', oom: false, toldAt: 0, toldRestart: false };
+    s.crash.set(name, info);
+    if (action === 'oom') {
+      info.oom = true;
+    } else if (action === 'die') {
+      const code = Number(attrs.exitCode);
+      const why = info.oom || code === 137 ? `it ran out of memory (${APP_MEMORY_MB} MB)` : code === 134 ? 'it ran out of JavaScript memory' : `it stopped with exit code ${code}`;
+      info.oom = false;
+      info.crashes += 1;
+      info.state = 'crashed';
+      const now = Date.now();
+      info.lastAt = now;
+      if (info.crashes === 1) {
+        info.toldAt = now;
+        event(s, 'bad', `${label} crashed: ${why}. It was holding every waiting request in memory.`);
+      } else if (now - info.toldAt > 10_000) {
+        info.toldAt = now;
+        event(s, 'bad', `${label} crashed again (${ordinal(info.crashes)} time). Docker waits longer before each restart.`);
+      }
+    } else if (action === 'start' && info.state === 'crashed') {
+      info.state = 'running';
+      if (!info.toldRestart) {
+        info.toldRestart = true;
+        event(s, 'info', `${label} restarted. Everyone who kept refreshing hits it at once.`);
+      }
+      // Docker's stats stream does not follow a restarted container, so start it again.
+      clearTimeout(s.statsTimer);
+      s.statsTimer = setTimeout(() => watchStats(s), 1000);
+    }
+  }
+
   function components(s) {
     const list = [];
-    const add = (alias, kind, label, limits, state = 'running') => {
+    const add = (alias, kind, label, limits, state = 'running', extra = {}) => {
       const stats = s.cpu.get(nameOf(s, alias));
       const share = stats?.cpuPct == null ? null : Math.min(100, Math.round(stats.cpuPct / Number(limits.cpus)));
-      list.push({ id: alias, kind, label, cpuPct: share, memMb: stats?.memMb ?? null, state });
+      list.push({ id: alias, kind, label, cpuPct: state === 'crashed' ? null : share, memMb: state === 'crashed' ? null : (stats?.memMb ?? null), state, ...extra });
     };
     if (s.ports.proxy) add('proxy', 'proxy', 'Load balancer', LIMITS.proxy);
-    s.apps.forEach((alias, i) => add(alias, 'app', `Server ${i + 1}`, LIMITS.app));
+    s.apps.forEach((alias, i) => {
+      const crash = s.crash.get(nameOf(s, alias));
+      add(alias, 'app', `Server ${i + 1}`, LIMITS.app, crash?.state === 'crashed' ? 'crashed' : 'running', {
+        restarts: crash?.crashes ?? 0,
+        memLimitMb: APP_MEMORY_MB,
+      });
+    });
     s.retiring.forEach((alias) => add(alias, 'app', 'Old server', LIMITS.app, 'stopping'));
     s.workers.forEach((alias, i) => add(alias, 'worker', `Worker ${i + 1}`, LIMITS.worker));
     for (const role of s.has.extras) add(role, 'extra', EXTRA_LABELS[role] ?? role, LIMITS.extra);
@@ -369,27 +454,50 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
   // ---- Plain-language events from what is happening right now.
   function watchStory(s) {
     const flags = s.flags;
-    const component = (id) => components(s).find((c) => c.id === id);
+    const stats = s.stats;
+    const all = components(s);
+    // While servers are crashing (or just restarted), low CPU means "dead" or "fresh", not
+    // "keeping up": hold back the good news.
+    const crashing = all.some((c) => c.state === 'crashed') || !!flags.down || [...s.crash.values()].some((c) => Date.now() - (c.lastAt ?? 0) < 30_000);
+    const component = (id) => all.find((c) => c.id === id);
     const hot = (c) => (c?.cpuPct ?? 0) >= 90;
     const db = component('db');
     if (hot(db) && !flags.dbHot) {
       flags.dbHot = true;
       event(s, 'bad', `The database is at its limit (${db.cpuPct}% CPU). Everything that needs it is waiting.`);
-    } else if (flags.dbHot && (db?.cpuPct ?? 0) < 60) {
+    } else if (flags.dbHot && !crashing && (db?.cpuPct ?? 0) < 60) {
       flags.dbHot = false;
       event(s, 'good', 'The database has room to breathe again.');
     }
-    const apps = components(s).filter((c) => c.kind === 'app' && c.state === 'running');
+    const apps = all.filter((c) => c.kind === 'app' && c.state === 'running');
     const allHot = apps.length > 0 && apps.every(hot);
     if (allHot && !flags.appsHot) {
       flags.appsHot = true;
       event(s, 'bad', apps.length === 1 ? 'Your only server is at 100% CPU.' : `All ${apps.length} servers are at their CPU limit.`);
-    } else if (flags.appsHot && apps.every((c) => (c.cpuPct ?? 0) < 60)) {
+    } else if (flags.appsHot && !crashing && apps.every((c) => (c.cpuPct ?? 0) < 60)) {
       flags.appsHot = false;
       event(s, 'good', 'Your servers are keeping up.');
     }
-    const stats = s.stats;
     if (!stats) return;
+    const lastThree = stats.series.slice(-3);
+    const down = lastThree.length === 3 && lastThree.filter((p) => p.crashed > 0 && p.crashed >= p.ok).length >= 2;
+    if (down && !flags.down) {
+      flags.down = true;
+      event(s, 'bad', 'Your site is down. Everyone who opens it gets "500 Internal Server Error".');
+    } else if (flags.down && stats.series.length >= 15 && stats.series.slice(-15).every((p) => !p.crashed)) {
+      // Only once it has stayed up, not in the short gap between two crashes.
+      flags.down = false;
+      event(s, 'good', 'Your site is back up and has stayed up for 15 seconds.');
+    }
+    const lockWaits = stats.db?.lockWaits ?? 0;
+    flags.lockQuiet = lockWaits === 0 ? (flags.lockQuiet ?? 0) + 1 : 0;
+    if (lockWaits >= 3 && !flags.locks) {
+      flags.locks = true;
+      event(s, 'bad', `${lockWaits} requests are stuck waiting for a row another request has locked. They can only go one at a time.`);
+    } else if (flags.locks && flags.lockQuiet >= 8) {
+      flags.locks = false;
+      event(s, 'good', 'Nobody is waiting on a lock now.');
+    }
     const { good, slow, failed } = stats.recent;
     const total = good + slow + failed;
     const people = s.scenario.people.many;
@@ -420,10 +528,15 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
       flags.queueing = false;
     }
     for (const metric of s.scenario.truth) {
+      // Downtime has its own "site is down" story above.
+      if (!metric.mustBeZero || metric.id === 'downSeconds') continue;
       const value = stats.truth?.[metric.id];
-      if (metric.mustBeZero && value > 0 && !(flags[`truth:${metric.id}`] >= value)) {
-        if (!flags[`truth:${metric.id}`]) event(s, 'bad', `${metric.label}: ${value}. This is a correctness bug, not just slowness.`);
-        flags[`truth:${metric.id}`] = value;
+      const key = `truth:${metric.id}`;
+      // Counts can start again from zero (a fresh day, a fresh check); warn again if they climb.
+      if (value === 0) flags[key] = 0;
+      else if (value > 0 && !flags[key]) {
+        flags[key] = value;
+        event(s, 'bad', `${metric.label}: ${value}. This is a correctness bug, not just slowness.`);
       }
     }
   }
@@ -433,6 +546,12 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
     const res = await local(s.ports.crowd, 'GET', '/stats', undefined, 3000);
     if (res?.status === 200 && res.json) {
       s.stats = res.json;
+      for (const note of s.stats.notes?.events ?? []) {
+        if (note.seq > (s.noteSeen ?? 0)) {
+          s.noteSeen = note.seq;
+          event(s, note.kind, note.text);
+        }
+      }
       if (s.stats.check?.status === 'done' && s.stats.check.finishedAt !== s.gradedAt) {
         s.gradedAt = s.stats.check.finishedAt;
         s.lastCheck = grade(s, s.stats.check.result);
@@ -450,7 +569,13 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
       reasons.push(`${result.goodPct}% of ${scenario.people.many} ${scenario.outcomes.good}. The goal is ${scenario.goal.goodPct}%.`);
     }
     for (const metric of scenario.truth) {
-      if (metric.mustBeZero && (result.truth?.[metric.id] ?? 0) > 0) reasons.push(`${metric.label}: ${result.truth[metric.id]}. It must be zero.`);
+      const value = result.truth?.[metric.id] ?? 0;
+      if (!metric.mustBeZero || value <= 0) continue;
+      reasons.push(
+        metric.id === 'downSeconds'
+          ? `The site was down for ${value} ${value === 1 ? 'second' : 'seconds'} with "500 Internal Server Error". It must stay up.`
+          : `${metric.label}: ${value}. It must be zero.`,
+      );
     }
     if (cost > scenario.budgetPerHour) reasons.push(`It costs ₹${cost}/hour. The budget is ₹${scenario.budgetPerHour}/hour.`);
     return { ...result, at: Date.now(), scenarioId: scenario.id, decisions: { ...s.decisions }, costPerHour: cost, passed: reasons.length === 0, reasons };
@@ -469,6 +594,7 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
     s.networks.push(s.network);
     await must(['network', 'create', '--label', LABEL, s.edge]);
     s.networks.push(s.edge);
+    watchEvents(s);
     step(1);
     await startDatabase(s);
     s.has.db = true;
@@ -526,10 +652,13 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
         void Promise.all(old.map((alias) => remove(s, alias))).then(() => {
           s.retiring = s.retiring.filter((a) => !old.includes(a));
           watchStats(s);
+          // Only the new design is running now.
+          if (!s.ended && s.ports.crowd) void local(s.ports.crowd, 'POST', '/deployed', {});
         });
       }, 4000);
     } else if (JSON.stringify(plan.proxy) !== JSON.stringify(before.proxy)) {
       await writeProxyConfig(s, plan, s.apps);
+      void local(s.ports.crowd, 'POST', '/deployed', {});
     }
 
     if (envChanged || plan.workers !== before.workers) {
@@ -556,7 +685,9 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
     s.status = s.status === 'failed' ? 'failed' : 'ended';
     if (reason) s.endReason = reason;
     clearInterval(s.timer);
+    clearTimeout(s.statsTimer);
     s.statsProc?.kill();
+    s.eventsProc?.kill();
     const names = await docker(['ps', '-aq', '--filter', `label=educloud.live.session=${s.id}`]).catch(() => null);
     const ids = names?.stdout.split(/\s+/).filter(Boolean) ?? [];
     await Promise.all(ids.map((id) => docker(['rm', '-f', id]).catch(() => {})));
@@ -652,6 +783,8 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
         edge: `educloud-live-${id}-edge`,
         networks: [],
         containers: new Set(),
+        removing: new Set(),
+        crash: new Map(),
         has: { db: false, cache: false, extras: new Set() },
         apps: [],
         retiring: [],

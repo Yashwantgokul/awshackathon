@@ -62,6 +62,8 @@ export interface DesignScenario {
   /** Scenario-specific counts taken from the real database, such as seats sold twice. */
   truth: TruthMetric[];
   bootSteps: string[];
+  /** What to try on the live site, shown above it. */
+  siteHint?: string;
   lesson: string;
 }
 
@@ -105,6 +107,8 @@ export interface LivePoint {
   queued: number;
   limited: number;
   refreshes: number;
+  /** Answers that were the load balancer's 500 page because no server was alive. */
+  crashed: number;
   p50: number | null;
   p95: number | null;
 }
@@ -115,7 +119,11 @@ export interface LiveComponent {
   label: string;
   cpuPct: number | null;
   memMb: number | null;
-  state: 'starting' | 'running' | 'stopping';
+  /** Memory the container may use before it is killed. */
+  memLimitMb?: number;
+  /** How many times it has crashed since it was deployed. */
+  restarts?: number;
+  state: 'starting' | 'running' | 'stopping' | 'crashed';
 }
 
 export interface LiveEvent {

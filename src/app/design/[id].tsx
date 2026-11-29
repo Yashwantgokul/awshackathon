@@ -12,7 +12,7 @@ import { Toast, useToast } from '@/components/common/toast';
 import { Txt } from '@/components/common/txt';
 import { DecisionPicker } from '@/components/design/decision-picker';
 import { LiveFrame } from '@/components/design/live-frame';
-import { BootSteps, CheckPanel, EventFeed, LiveLink, LivePulse, LiveSystem, TrafficControl } from '@/components/design/live-panels';
+import { BootSteps, CheckPanel, EventFeed, LiveLink, LivePulse, LiveSystem, TrafficControl, TruthStrip } from '@/components/design/live-panels';
 import { designCost, isDecisionActive, liveScenario } from '@/data/design-scenarios';
 import { designLabService } from '@/services';
 import { useAppStore } from '@/state/app-store';
@@ -258,7 +258,7 @@ function LiveLab({ scenario }: { scenario: DesignScenario }) {
 
         {problem && <Problem text={problem} />}
 
-        <Section title="Your live site" note={`A real site on your servers. Use it yourself while the crowd does. Try "Fill in a sample student".`}>
+        <Section title="Your live site" note={`A real site on your servers. ${scenario.siteHint ?? 'Use it yourself while the crowd does.'}`}>
           <LiveLink url={url} />
           <View style={styles.frame}>
             <LiveFrame url={url} reloadKey={frameKey} />
@@ -282,6 +282,7 @@ function LiveLab({ scenario }: { scenario: DesignScenario }) {
 
         <Section title="Right now">
           <LivePulse scenario={scenario} state={live} />
+          <TruthStrip scenario={scenario} truth={live.truth} />
         </Section>
 
         <Section title="Your system" note="Every number is measured from the real containers.">

@@ -38,6 +38,7 @@ export function lastSeconds(series: LivePoint[], seconds = 5) {
     refreshesPerSec: Math.round(sum('refreshes') / n),
     queuedPerSec: Math.round(sum('queued') / n),
     limitedPerSec: Math.round(sum('limited') / n),
+    crashedPerSec: Math.round(sum('crashed') / n),
     errorsPerSec: Math.round((sum('errors') + sum('timeouts')) / n),
     p95: p95s.length ? Math.max(...p95s) : null,
   };

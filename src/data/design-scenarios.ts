@@ -26,19 +26,22 @@ export const designScenarios: DesignScenario[] = [
   {
     id: 'results-day',
     title: 'Results Day',
-    org: 'Kaveri State University',
-    tagline: 'Indexes, caching and waiting rooms',
-    moment: 'At 10 AM the results page hangs, and every refresh makes it worse.',
+    org: 'Uptime University',
+    tagline: 'Crashes, indexes, caching and waiting rooms',
+    moment: 'At 10 AM the results site crashes with "500 Internal Server Error", and every refresh makes it worse.',
     brief:
-      'Semester results go live at 10:00 AM for 1,00,000 students. The portal signs each student in, then finds their marks among 5,00,000 rows.',
-    role: 'You are the engineer on duty. Keep the portal up when the whole university presses refresh at once.',
+      'Semester results go live at 10:00 AM for 1,00,000 students. The portal signs each student in, prepares their marksheet, then finds their marks among 5,00,000 rows. Each server has 128 MB of memory.',
+    role: 'You are the engineer on duty. When the whole university presses refresh at once, first keep the site up, then make it fast.',
     difficulty: 'Starter',
     status: 'live',
     xp: 150,
     coins: 40,
     people: { one: 'student', many: 'students' },
     outcomes: { good: 'saw their result within 5 s', slow: 'saw it, but waited longer', failed: 'gave up or got an error' },
-    goal: { goodPct: 90, text: 'At 10:00 AM, at least 90 of every 100 students see their result within 5 seconds, within budget.' },
+    goal: {
+      goodPct: 90,
+      text: 'At 10:00 AM the site never goes down, and at least 90 of every 100 students see their result within 5 seconds, within budget.',
+    },
     traffic: levels(
       { label: 'Calm', clock: '9:50 AM', perSecond: 3, detail: 'A few early students' },
       { label: 'Busy', clock: '9:59 AM', perSecond: 15, detail: 'Everyone is getting ready' },
@@ -47,6 +50,15 @@ export const designScenarios: DesignScenario[] = [
     budgetPerHour: 9,
     baseCostPerHour: PRICE.loadBalancer + PRICE.database,
     decisions: [
+      {
+        id: 'overload',
+        title: 'When more people arrive than a server can handle',
+        help: 'Every waiting request holds its marksheet in memory (about 120 KB). Keep a few hundred waiting and a 128 MB server runs out of memory and crashes.',
+        options: [
+          { id: 'accept', label: 'Keep everyone waiting', detail: 'No limit on the line', costPerHour: 0 },
+          { id: 'shed', label: 'Turn extra requests away', detail: 'Say "busy, try again" when 40 are waiting', costPerHour: 0 },
+        ],
+      },
       {
         id: 'index',
         title: "Finding a student's marks",
@@ -86,50 +98,56 @@ export const designScenarios: DesignScenario[] = [
         ],
       },
     ],
-    truth: [],
+    truth: [{ id: 'downSeconds', label: 'Seconds the site was down', mustBeZero: true }],
     bootSteps: BOOT('Loading 1,00,000 students and 5,00,000 marks'),
-    lesson: 'Fix the slowest step first, then add capacity. A cache only helps if the same answer is read again, unless you load it before the rush.',
+    siteHint: 'Use it yourself while the crowd does. Try "Fill in a sample student", and press Reload when it crashes.',
+    lesson:
+      'A server that never says no will crash. Limit the line so it stays up, then fix the slowest step so the line never builds. A cache only helps if the same answer is read again, unless you load it before the rush.',
   },
   {
     id: 'tatkal',
     title: 'Tatkal Booking',
-    org: 'Kaveri Rail',
+    org: 'Uptime Railway',
     tagline: 'Transactions and locking',
-    moment: 'Two passengers get a confirmed ticket for the same seat.',
-    brief: 'Tatkal booking for the Kaveri Express opens at 10:00 AM. There are 144 seats, and thousands try to book them in the first minute.',
-    role: 'You own the booking service. Every seat must be sold exactly once, even when hundreds of people tap Book at the same moment.',
+    moment: 'Two passengers get a confirmed ticket for the same berth.',
+    brief:
+      "Tatkal for tomorrow's trains from Uptime Nagar to Malai Junction opens at 10:00 AM. Four trains have 1,152 sleeper berths between them. Each booking waits a moment while the passenger's bank takes the fare.",
+    role: 'You own the booking service. Every berth must be sold exactly once, even when hundreds of people tap Book at the same moment.',
     difficulty: 'Intermediate',
-    status: 'soon',
+    status: 'live',
     xp: 200,
     coins: 50,
     people: { one: 'passenger', many: 'passengers' },
     outcomes: { good: 'got a clear answer within 5 s', slow: 'got an answer after a wait', failed: 'got an error or gave up' },
-    goal: { goodPct: 90, text: 'No seat is ever sold twice, and 90 of every 100 passengers get a clear answer within 5 seconds.' },
+    goal: {
+      goodPct: 90,
+      text: 'No berth is ever sold twice, and 90 of every 100 passengers get a ticket or a clear "sold out" within 5 seconds, within budget.',
+    },
     traffic: levels(
-      { label: 'Calm', clock: '9:58 AM', perSecond: 3, detail: 'A few early bookings' },
-      { label: 'Busy', clock: '10:00 AM', perSecond: 12, detail: 'Tatkal just opened' },
-      { label: 'Rush', clock: '10:00:05 AM', perSecond: 40, detail: 'Everyone taps Book at once' },
+      { label: 'Quiet', clock: 'Tuesday', perSecond: 3, detail: 'An ordinary weekday' },
+      { label: 'Busy', clock: 'Long weekend', perSecond: 12, detail: 'Everyone is heading home' },
+      { label: 'Rush', clock: 'Diwali eve', perSecond: 40, detail: 'Everyone taps Book at 10:00:00' },
     ),
     budgetPerHour: 8,
     baseCostPerHour: PRICE.loadBalancer + PRICE.database,
     decisions: [
       {
         id: 'booking',
-        title: 'How a seat gets booked',
-        help: 'Between checking a seat is free and saving the booking, someone else can take it.',
+        title: 'How a berth gets booked',
+        help: 'Taking the fare from the bank takes a moment. In that gap, someone else can pick the same berth.',
         options: [
-          { id: 'check', label: 'Check, then book', detail: 'Two separate steps', costPerHour: 0 },
-          { id: 'lock', label: 'Lock the seat', detail: 'Hold the row until booked', costPerHour: 0 },
-          { id: 'unique', label: 'Database refuses duplicates', detail: 'A unique rule on seats', costPerHour: 0 },
+          { id: 'check', label: 'Check, then book', detail: 'Find a free berth, take payment, save', costPerHour: 0 },
+          { id: 'lock', label: 'Lock it while paying', detail: 'Row lock held until payment is done', costPerHour: 0 },
+          { id: 'unique', label: 'Unique rule per berth', detail: 'Claim it first. The database refuses a second claim', costPerHour: 0 },
         ],
       },
       {
         id: 'seats',
-        title: 'Which seat to offer',
-        help: 'If everyone reaches for the same seat, they queue behind each other.',
+        title: 'Which berth to offer',
+        help: 'If everyone reaches for the same berth, they get in each other’s way.',
         options: [
-          { id: 'first', label: 'First free seat', detail: 'Everyone wants seat 1', costPerHour: 0 },
-          { id: 'spread', label: 'Any free seat', detail: 'Spread people out', costPerHour: 0 },
+          { id: 'first', label: 'Lowest free berth', detail: 'S1-1, then S1-2, and so on', costPerHour: 0 },
+          { id: 'spread', label: 'Any free berth', detail: 'At random, skipping ones being booked', costPerHour: 0 },
         ],
       },
       servers('Booking servers'),
@@ -137,14 +155,16 @@ export const designScenarios: DesignScenario[] = [
     truth: [
       { id: 'doubleSold', label: 'Seats sold twice', mustBeZero: true },
       { id: 'confirmed', label: 'Tickets confirmed' },
+      { id: 'seatsLeft', label: 'Seats left' },
     ],
-    bootSteps: BOOT('Opening 144 Tatkal seats'),
-    lesson: 'Correctness first: let the database guarantee one booking per seat. Then reduce contention so people are not all fighting over one row.',
+    bootSteps: BOOT('Opening 1,152 Tatkal berths on 4 trains'),
+    siteHint: 'Pick a train and book a berth yourself. The coach chart fills as the crowd books, and berths sold twice turn red.',
+    lesson: 'Correctness first: let the database guarantee one booking per berth. Then keep the critical step short, so people are not all waiting on one row.',
   },
   {
     id: 'fee-payment',
     title: 'Fee Payment',
-    org: 'Kaveri State University',
+    org: 'Uptime University',
     tagline: 'Safe retries and timeouts',
     moment: 'The bank is slow, the student taps Pay twice, and the fee is charged twice.',
     brief: "It is the last day to pay the ₹48,500 semester fee. The bank's payment gateway gets slower as more students pay.",
@@ -194,7 +214,7 @@ export const designScenarios: DesignScenario[] = [
   {
     id: 'scholarship',
     title: 'Scholarship Last Date',
-    org: 'Kaveri Scholarship Portal',
+    org: 'Uptime Scholarship Portal',
     tagline: 'Uploads, queues and autosave',
     moment: 'At 11:50 PM the certificate upload fails, and the whole form is lost.',
     brief: 'Applications close at 11:59 PM. Each student fills a form and uploads an income certificate, which must be checked.',
@@ -350,7 +370,7 @@ export const designScenarios: DesignScenario[] = [
   {
     id: 'ration-shop',
     title: 'Village Ration Shop',
-    org: 'Kaveri District Fair Price Shops',
+    org: 'Uptime District Fair Price Shops',
     tagline: 'Offline-first and syncing',
     moment: 'The network drops, and families are turned away without their rice.',
     brief: 'Three village shops check each ration card with the district server before handing out rice. In the monsoon, the network keeps dropping.',
@@ -445,11 +465,20 @@ export function livePlan(scenario: DesignScenario, d: DesignDecisions): LivePlan
         cache: d.results !== 'db',
         replica: false,
         extras: [],
-        env: { INDEX: d.index === 'on' ? 'on' : 'off', RESULTS: d.results, LOGIN: d.login },
+        env: { INDEX: d.index === 'on' ? 'on' : 'off', RESULTS: d.results, LOGIN: d.login, OVERLOAD: d.overload },
         proxy: { waitingRoom: d.waiting === 'on' },
       };
     case 'tatkal':
-      return { apps, workers: 0, cache: false, replica: false, extras: [], env: { BOOKING: d.booking, SEATS: d.seats }, proxy: {} };
+      return {
+        apps,
+        workers: 0,
+        cache: false,
+        replica: false,
+        // The bank is outside the student's system: it takes the fare, and takes its time.
+        extras: ['bank'],
+        env: { BOOKING: d.booking, SEATS: d.seats, DB_POOL: '10' },
+        proxy: {},
+      };
     case 'fee-payment':
       return {
         apps,
