@@ -205,4 +205,9 @@ export interface DesignProgress {
   passed: Record<string, true>;
   /** Graded checks per scenario, newest first. */
   checks?: Record<string, LiveCheckResult[]>;
+  /**
+   * No longer used, but must stay: progress is synced between devices, and app builds from before
+   * the live lab crash when the System Design Lab opens without it.
+   */
+  runs?: Record<string, unknown[]>;
 }
