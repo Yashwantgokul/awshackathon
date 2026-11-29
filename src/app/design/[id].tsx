@@ -389,6 +389,7 @@ function LiveLab({ scenario }: { scenario: DesignScenario }) {
                 Deploy your changes first, so the check tests the design you chose.
               </Txt>
             )}
+            {live.check.status === 'done' && live.check.result?.passed && <PeakBanner scenario={scenario} />}
           </>
         )}
       </View>
@@ -462,6 +463,36 @@ function Story({ scenario }: { scenario: DesignScenario }) {
   );
 }
 
+/** After a passing check: the way to the shareable "Survived the peak" card. */
+function PeakBanner({ scenario }: { scenario: DesignScenario }) {
+  const peak = scenario.traffic.find((t) => t.id === 'peak');
+  return (
+    <View style={styles.peak}>
+      <View style={styles.storyTop}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Txt variant="kicker" color="#7FD1A3">
+            SURVIVED THE PEAK
+          </Txt>
+          <Txt variant="h3" color={colors.white}>
+            You kept it running at {peak?.clock ?? 'peak time'}.
+          </Txt>
+          <Txt variant="small" color="#D8D7DE">
+            Get a card with your real before-and-after numbers to share. Your system keeps running while you look.
+          </Txt>
+        </View>
+        <Byte size={72} pose="wave" mood="happy" />
+      </View>
+      <Button
+        label="Get my peak card"
+        icon="trophy"
+        variant="accent"
+        size="md"
+        onPress={() => router.push({ pathname: '/peak-card', params: { scenario: scenario.id } })}
+      />
+    </View>
+  );
+}
+
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: space.sm }}>
@@ -513,5 +544,6 @@ const styles = StyleSheet.create({
   stop: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, paddingVertical: 7, borderRadius: radii.pill, backgroundColor: colors.redSoft },
   frame: { height: 400, borderRadius: radii.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.hairline, backgroundColor: colors.white },
   reload: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 4 },
+  peak: { gap: 12, padding: space.lg, borderRadius: radii.xl, backgroundColor: colors.charcoal },
   deployBar: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radii.lg, backgroundColor: colors.yellowSoft },
 });

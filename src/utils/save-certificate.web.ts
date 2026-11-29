@@ -7,7 +7,8 @@ const FAILED = 'Could not create the picture. Please try again.';
 // Twice the size, so it stays sharp when printed.
 const SCALE = 2;
 
-export async function saveCertificate(svg: string, fileName: string): Promise<void> {
+/** `size` is the picture's size in pixels. It defaults to the A4 landscape certificate. */
+export async function saveCertificate(svg: string, fileName: string, size = CERTIFICATE_SIZE): Promise<void> {
   const source = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
   try {
     const picture = new window.Image();
@@ -17,8 +18,8 @@ export async function saveCertificate(svg: string, fileName: string): Promise<vo
       picture.src = source;
     });
     const canvas = document.createElement('canvas');
-    canvas.width = CERTIFICATE_SIZE.width * SCALE;
-    canvas.height = CERTIFICATE_SIZE.height * SCALE;
+    canvas.width = size.width * SCALE;
+    canvas.height = size.height * SCALE;
     const context = canvas.getContext('2d');
     if (!context) throw new Error(FAILED);
     context.drawImage(picture, 0, 0, canvas.width, canvas.height);
