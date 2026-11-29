@@ -105,6 +105,18 @@ export default function DesignLabScreen() {
                     Best check: {Math.round(best.goodPct)}% · {checks.length} {checks.length === 1 ? 'check' : 'checks'}
                   </Txt>
                 )}
+                {checks.some((c) => c.passed) && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`My peak card for ${scenario.title}`}
+                    onPress={() => router.push({ pathname: '/peak-card', params: { scenario: scenario.id } })}
+                    style={styles.cardLink}>
+                    <Icon name="trophy" size={14} color={colors.ink} />
+                    <Txt variant="label" style={{ fontSize: 12 }}>
+                      My peak card
+                    </Txt>
+                  </Pressable>
+                )}
               </View>
               <View style={[styles.go, passed && { backgroundColor: colors.green }, soon && { backgroundColor: colors.subtle }]}>
                 <Icon name={passed ? 'check' : soon ? 'lock' : 'play'} size={18} color={colors.white} strokeWidth={passed ? 3 : undefined} />
@@ -127,5 +139,6 @@ const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radii.lg, backgroundColor: colors.surface },
   tags: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   tag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  cardLink: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', marginTop: 2, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radii.pill, backgroundColor: colors.yellow },
   go: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.charcoal, alignItems: 'center', justifyContent: 'center' },
 });
