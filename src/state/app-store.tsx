@@ -98,6 +98,16 @@ export function toSnapshot(state: AppState): StateSnapshot {
   return out as unknown as StateSnapshot;
 }
 
+/** Older saves can repeat an activity id, which a list cannot draw. Repeats are given a new one. */
+function uniqueActivity(items: ActivityItem[]): ActivityItem[] {
+  const seen = new Set<string>();
+  return items.map((item, i) => {
+    const id = seen.has(item.id) ? `${item.id}-${i}` : item.id;
+    seen.add(id);
+    return id === item.id ? item : { ...item, id };
+  });
+}
+
 /** Copies only known keys whose type matches the defaults, so a bad or old save can't break the app. */
 function mergeSnapshot(base: AppState, raw: Record<string, unknown>): AppState {
   const next: Record<string, unknown> = { ...base };
@@ -109,6 +119,7 @@ function mergeSnapshot(base: AppState, raw: Record<string, unknown>): AppState {
       Array.isArray(fallback) === Array.isArray(value) && typeof fallback === typeof value;
     if (sameKind) next[key] = value;
   }
+  next.activity = uniqueActivity(next.activity as ActivityItem[]);
   return next as unknown as AppState;
 }
 
@@ -179,9 +190,10 @@ const initialState: AppState = {
 
 const SITE_DEPLOY_XP = 100;
 
-let activityId = 100;
+let activitySeq = 0;
+/** Ids must stay unique across launches: activity is saved, so a bare counter would repeat after a restart. */
 const activity = (kind: ActivityItem['kind'], title: string, detail: string): ActivityItem => ({
-  id: `act-${(activityId += 1)}`,
+  id: `act-${Date.now().toString(36)}-${(activitySeq += 1)}-${Math.random().toString(36).slice(2, 6)}`,
   kind,
   title,
   detail,
@@ -527,7 +539,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       .then((raw) => {
         if (!raw) return;
         const saved = JSON.parse(raw) as Partial<AppState>;
-        commit(rollDay({ ...initialState, ...saved, lab: idleLab(), lastReward: null }));
+        const activity = Array.isArray(saved.activity) ? uniqueActivity(saved.activity) : initialState.activity;
+        commit(rollDay({ ...initialState, ...saved, activity, lab: idleLab(), lastReward: null }));
       })
       .catch(() => {})
       .finally(() => setHydrated(true));
