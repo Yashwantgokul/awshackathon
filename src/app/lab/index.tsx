@@ -35,20 +35,22 @@ export default function LabIntroScreen() {
   const taskLesson = lessonId ?? state.lab.lessonId ?? undefined;
   const task = taskLesson ? labTasks[taskLesson] : undefined;
 
-  const start = () => {
-    if (running) router.push('/lab/workspace');
-    else router.push({ pathname: '/lab/launching', params: taskLesson ? { lessonId: taskLesson } : {} });
+  // The terminal sends only text, so it is offered first for students on a weak connection.
+  const start = (mode: 'cli' | 'gui') => {
+    if (running) router.push({ pathname: '/lab/workspace', params: { mode } });
+    else router.push({ pathname: '/lab/launching', params: { mode, ...(taskLesson ? { lessonId: taskLesson } : {}) } });
   };
 
   return (
     <Screen
       footer={
-        <Button
-          label={running ? 'Resume virtual lab' : 'Start virtual lab'}
-          icon="power"
-          variant="accent"
-          onPress={start}
-        />
+        <>
+          <Button label={running ? 'Resume in terminal' : 'Connect with terminal'} icon="terminal" variant="accent" onPress={() => start('cli')} />
+          <Button label={running ? 'Resume in desktop' : 'Connect with desktop'} icon="grid" variant="secondary" size="md" onPress={() => start('gui')} />
+          <Txt variant="small" color={colors.muted} align="center">
+            The terminal uses much less internet. Choose the desktop on a good connection.
+          </Txt>
+        </>
       }>
       <ScreenHeader fallback="/home" title="Virtual lab" right={<View style={{ width: 46 }} />} />
       <View style={styles.body}>
