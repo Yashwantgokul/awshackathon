@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Packs the System Design test bench (runner, sample app, scenarios) and uploads it for the bench machine.
+# Packs the System Design test bench (live engine, sample app, scenarios) and uploads it for the bench machine.
 # The machine downloads this bundle each time it starts.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,7 +15,7 @@ BUCKET="$(aws cloudformation describe-stacks --stack-name "$STACK" "${AWS_ARGS[@
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/lab-server" "$STAGE/src/data"
-cp lab-server/design-runner.mjs lab-server/alias-hooks.mjs lab-server/register.mjs "$STAGE/lab-server/"
+cp lab-server/design-live.mjs lab-server/alias-hooks.mjs lab-server/register.mjs "$STAGE/lab-server/"
 cp -r lab-server/design-app "$STAGE/lab-server/design-app"
 cp backend/design/design-server.mjs "$STAGE/lab-server/design-server.mjs"
 cp src/data/design-scenarios.ts "$STAGE/src/data/design-scenarios.ts"
