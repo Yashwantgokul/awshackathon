@@ -61,6 +61,35 @@ Routes the app needs:
 - The distribution turns every 403 and 404 into `index.html`. This will also hide the live site's own error pages.
 - Rebuild and push the gateway image.
 
+## Also to deploy: virtual lab
+
+These are separate from the System Design Lab, and quick.
+
+- **Terminal keeps its shell after a dropped connection** (tmux, in `backend/lab`): run `./push-lab-image.sh lab` from `backend/`. Lab sessions started after the push use the new image.
+  - Tested locally on amd64 only, not on AWS. Known cost: with tmux, long fast output cannot always be fully scrolled back.
+  - Check: in the terminal run `cd /tmp`, turn mobile data off and on (tap Reconnect if asked), then run `pwd`. It should still say `/tmp`.
+- **Terminal or desktop choice** (app only): run `backend/deploy-web.sh` once the branches are merged.
+
+## Also to deploy: profile cards
+
+New `CardFunction` in `template.yaml` with `backend/src/card.mjs`. Tested with stand-in AWS services only.
+
+- Run `backend/deploy.sh` (it also builds `src/card-bundle.mjs`), then `backend/deploy-web.sh`.
+- Check: `<ApiUrl>/card/000000000000000000000000.svg` should say "This card does not exist.", and `<ApiUrl>/me/card` without a login should return 401.
+- Then, signed in: open Profile, tap "Share my profile card", create the links, and paste both into a test README on GitHub.
+- `GET /card/{id}` is public on purpose, so GitHub can load the picture.
+
+## Also: lesson certificates (app only)
+
+No AWS changes. Two libraries were added (`expo-print`, `expo-sharing`), so run `npm install` after pulling and before `backend/deploy-web.sh`.
+
+## Also: two fixes (app only)
+
+`backend/deploy-web.sh` covers both. `main` does not have the first one fully, or the second at all.
+
+- The home screen error about two activity entries with the same key. `main` already makes new ids unique; this also repairs ids already saved.
+- The last quiz of five courses (`lx-6-3`, `git-3-3`, `srv-1-3`, `aws-3-3`, `oc-2-4`) showed "Lesson not found". Check: `<web address>/lesson/oc-2-4` opens.
+
 ## Done when
 
 - [ ] `GET /design/live/000000000000000000000000` without a login returns 401, not 404.
