@@ -48,7 +48,7 @@ export function Hero() {
         </motion.div>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.8 }}
           className="mt-6 flex flex-wrap items-center justify-center gap-x-5 [@media(max-height:780px)_and_(min-width:1024px)]:hidden gap-y-1 text-[0.85rem] text-muted">
-          {["Android, iPhone and web", "English and Tamil", "No laptop needed"].map((t) => (
+          {["Android, iPhone and web", "Real cloud labs", "No laptop needed"].map((t) => (
             <span key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-violet-deep" />{t}</span>
           ))}
         </motion.p>

@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EmptyState, LoadingBlocks } from '@/components/common/bits';
 import { ScreenHeader } from '@/components/common/header';
-import { ByteTip } from '@/components/companion/byte-tip';
 import { Icon } from '@/components/common/icon';
 import { ProgressBar } from '@/components/common/progress';
 import { Screen } from '@/components/common/screen';
@@ -37,10 +37,12 @@ export default function RcaArenaScreen() {
   const tier = rcaTierFor(rating);
   const records = Object.values(played);
   const wins = records.filter((r) => r.placement === 1).length;
+  const [rules, setRules] = useState(false);
+  const firstNew = cases?.find((c) => !played[c.id])?.id;
 
   return (
     <Screen>
-      <ScreenHeader fallback="/home" title="RCA Arena" right={<View style={{ width: 46 }} />} />
+      <ScreenHeader fallback="/labs" title="RCA Arena" right={<View style={{ width: 46 }} />} />
       <View style={styles.page}>
         <View style={styles.hero}>
           <RankCrest rank={tier.name} size={72} />
@@ -58,32 +60,47 @@ export default function RcaArenaScreen() {
           </View>
         </View>
 
-        <ByteTip tip={{ line: 'Read every clue before you guess. Proof is worth more than a lucky answer.', pose: 'point', mood: 'thinking' }} />
-
-        <View style={styles.rules}>
-          <Txt variant="h3">Prove it to win</Txt>
-          <Txt variant="small" color={colors.muted}>
-            Read the clues, pin the ones that prove your theory, then name the root cause and the fix. A correct guess without proof scores low.
-          </Txt>
-          <View style={styles.points}>
-            {scoring.map((s) => (
-              <View key={s.label} style={styles.point}>
-                <View style={[styles.pointDot, { backgroundColor: s.color }]} />
-                <Txt variant="title">{s.points}</Txt>
-                <Txt variant="small" color={colors.muted} style={{ fontSize: 11 }} numberOfLines={1}>
-                  {s.label}
+        <View style={styles.steps}>
+          {['Read the clues', 'Pin the proof', 'Name cause and fix'].map((step, i) => (
+            <View key={step} style={styles.step}>
+              <View style={styles.stepNum}>
+                <Txt variant="label" color={colors.white} style={{ fontSize: 12 }}>
+                  {i + 1}
                 </Txt>
               </View>
-            ))}
-          </View>
+              <Txt variant="small" align="center" style={{ fontSize: 11.5 }}>
+                {step}
+              </Txt>
+            </View>
+          ))}
         </View>
 
-        <View style={styles.notice}>
-          <Icon name="cpu" size={17} color={colors.violetDeep} />
-          <Txt variant="small" style={{ flex: 1 }}>
-            You are competing against practice bots for now. Your first attempt at each incident is ranked.
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: rules }} onPress={() => setRules((v) => !v)} style={styles.rulesHead}>
+          <Txt variant="label" style={{ flex: 1 }}>
+            How scoring works
           </Txt>
-        </View>
+          <View style={{ transform: [{ rotate: rules ? '180deg' : '0deg' }] }}>
+            <Icon name="chevronDown" size={16} color={colors.ink} strokeWidth={2.2} />
+          </View>
+        </Pressable>
+        {rules && (
+          <View style={styles.rules}>
+            <Txt variant="small" color={colors.muted}>
+              A correct guess without proof scores low. You play against practice bots, and your first try at each incident is ranked.
+            </Txt>
+            <View style={styles.points}>
+              {scoring.map((s) => (
+                <View key={s.label} style={styles.point}>
+                  <View style={[styles.pointDot, { backgroundColor: s.color }]} />
+                  <Txt variant="title">{s.points}</Txt>
+                  <Txt variant="small" color={colors.muted} style={{ fontSize: 11 }} numberOfLines={1}>
+                    {s.label}
+                  </Txt>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
 
         <Txt variant="h2">Incidents</Txt>
         {loading && !cases && <LoadingBlocks />}
@@ -112,6 +129,11 @@ export default function RcaArenaScreen() {
                   </Txt>
                 </View>
                 <Txt variant="title">{c.title}</Txt>
+                {c.id === firstNew && (
+                  <Txt variant="label" color={colors.violetDeep}>
+                    Start here
+                  </Txt>
+                )}
                 <Txt variant="small" color={colors.red} numberOfLines={1}>
                   {c.impact}
                 </Txt>
@@ -139,11 +161,14 @@ export default function RcaArenaScreen() {
 const styles = StyleSheet.create({
   page: { paddingHorizontal: space.gutter, paddingTop: space.md, gap: space.md },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: space.lg, borderRadius: radii.xl, backgroundColor: colors.charcoal },
+  steps: { flexDirection: 'row', gap: 6, padding: 10, borderRadius: radii.md, backgroundColor: colors.surface },
+  step: { flex: 1, alignItems: 'center', gap: 4 },
+  stepNum: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.charcoal, alignItems: 'center', justifyContent: 'center' },
+  rulesHead: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 14, borderRadius: radii.md, backgroundColor: colors.surface },
   rules: { padding: 14, gap: 8, borderRadius: radii.lg, backgroundColor: colors.surface },
   points: { flexDirection: 'row', gap: 6, marginTop: 4 },
   point: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 8, borderRadius: 12, backgroundColor: colors.white },
   pointDot: { width: 8, height: 8, borderRadius: 4 },
-  notice: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radii.md, backgroundColor: colors.lilacSoft },
   case: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radii.lg, backgroundColor: colors.surface },
   tags: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   tag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },

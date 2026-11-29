@@ -9,7 +9,6 @@ import { Row, RowGroup, ToggleRow } from '@/components/common/rows';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
 import { useAuth } from '@/auth/auth-provider';
-import { languages } from '@/i18n/strings';
 import { useAppStore } from '@/state/app-store';
 import { useCloudSync } from '@/state/cloud-sync';
 import { colors, radii, space } from '@/theme/tokens';
@@ -20,7 +19,6 @@ export default function SettingsScreen() {
   const { error: syncError } = useCloudSync();
   const s = state.settings;
   const [confirmReset, setConfirmReset] = useState(false);
-  const language = languages.find((l) => l.code === state.language);
 
   return (
     <Screen>
@@ -54,17 +52,6 @@ export default function SettingsScreen() {
               onPress={() => router.replace('/sign-in')}
             />
           )}
-        </RowGroup>
-
-        <RowGroup title="Language">
-          <Row
-            icon="translate"
-            label="App language"
-            value={language?.native}
-            bubble={colors.peach}
-            tint={colors.orangeDeep}
-            onPress={() => router.push({ pathname: '/onboarding/language', params: { from: 'settings' } })}
-          />
         </RowGroup>
 
         <RowGroup title="Notifications">

@@ -21,20 +21,13 @@ const copy = {
     rooms: 'The rooms',
     note: 'Every student gets different keys, so answers cannot be copied from a friend.',
   },
-  ta: {
-    title: 'குறிஞ்சி சாவி வேட்டை',
-    intro: 'நம் பழைய பள்ளி சர்வர் பூட்டப்பட்டுள்ளது. லினக்ஸ் கட்டளைகளால் ஒவ்வொரு சாவியையும் கண்டுபிடித்து குறிஞ்சியை எழுப்புங்கள்.',
-    cleared: 'அறைகள் முடிந்தன',
-    rooms: 'அறைகள்',
-    note: 'ஒவ்வொரு மாணவருக்கும் வெவ்வேறு சாவிகள் கிடைக்கும், எனவே நண்பரிடமிருந்து விடையை நகலெடுக்க முடியாது.',
-  },
 };
 
 /** The trail: story intro and rooms that unlock one after another. */
 export default function HuntTrailScreen() {
   const { state } = useAppStore();
   const { data: levels, loading, error, reload } = useResource(() => huntService.listLevels(), []);
-  const lang = state.language;
+  const lang = 'en' as const;
   const text = copy[lang];
   const cleared = state.hunt.cleared;
   const done = Object.keys(cleared).length;
@@ -43,7 +36,7 @@ export default function HuntTrailScreen() {
 
   return (
     <Screen>
-      <ScreenHeader fallback="/home" title={text.title} right={<View style={{ width: 46 }} />} />
+      <ScreenHeader fallback="/labs" title={text.title} right={<View style={{ width: 46 }} />} />
       <View style={styles.page}>
         <View style={styles.hero}>
           <Byte size={104} pose={done === total && total > 0 ? 'cheer' : 'wave'} mood={done === total && total > 0 ? 'excited' : 'happy'} />

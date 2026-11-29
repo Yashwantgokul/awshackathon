@@ -1,4 +1,5 @@
 import { curriculumBriefs, curriculumQuizMap, curriculumTasks } from './curriculum';
+import { linuxLessons } from './linux-lessons';
 import type { LabTask } from '@/types/lab';
 import type { LessonSection } from '@/types/lesson';
 
@@ -19,6 +20,19 @@ export const labTasks: Record<string, LabTask> = {
     hint: 'Commands are lowercase. Leave one space between mkdir and the folder name.',
     check: { kind: 'dirExists', path: `${HOME}/projects` },
   },
+  'lx-10-2': {
+    id: 'task-first-script',
+    title: 'Create your script file',
+    goal: 'Create a file named hello.sh in your home folder',
+    instructions: [
+      'Open Terminal.',
+      'Type  touch hello.sh  and press Run.',
+      'Type  ls  and look for hello.sh.',
+      'In the Linux computer lab you can also add the lines and run it with ./hello.sh',
+    ],
+    hint: 'Scripts usually end in .sh. Run  pwd  if you are not sure you are in your home folder.',
+    check: { kind: 'fileExists', path: `${HOME}/hello.sh` },
+  },
   'lx-2-1': {
     id: 'task-notes-file',
     title: 'Create an empty file',
@@ -36,31 +50,6 @@ export const labTasks: Record<string, LabTask> = {
 
 /** Short-form content for the supporting courses. */
 const briefs: Record<string, { body: string; points: string[]; tip: string }> = {
-  'lx-1-1': {
-    body: 'A shell is the program inside the terminal that reads your commands and runs them.',
-    points: ['You type a command.', 'The shell runs it.', 'The result appears below.'],
-    tip: 'The most common shell on Linux is called bash.',
-  },
-  'lx-1-2': {
-    body: 'Time to type real commands. You will check where you are, then make a folder.',
-    points: ['pwd shows your location.', 'mkdir makes a folder.', 'ls lists what is there.'],
-    tip: 'Use the help command any time to see what is available.',
-  },
-  'lx-1-3': {
-    body: 'The prompt tells you who you are, which computer you are on and which folder you are in.',
-    points: ['student is your user name.', 'uptime is the computer name.', '~ means your home folder.'],
-    tip: 'The $ sign means the computer is ready for your next command.',
-  },
-  'lx-2-1': {
-    body: 'touch creates a new, empty file. It is the quickest way to make a file from the terminal.',
-    points: ['touch notes.txt creates notes.txt.', 'Run ls to see it.', 'Running it again does no harm.'],
-    tip: 'File names cannot contain the / character.',
-  },
-  'lx-2-2': {
-    body: 'ls lists the contents of a folder. Folders and files appear side by side.',
-    points: ['ls lists the current folder.', 'ls Documents lists another folder.', 'Folders end with / in Uptime.'],
-    tip: 'If ls shows nothing, the folder is empty.',
-  },
   'wd-1-1': {
     body: 'Every website is built from HTML. Tags tell the browser what each piece of the page is.',
     points: ['<h1> makes the biggest heading.', '<p> makes a paragraph.', 'Most tags need a closing tag, like </p>.'],
@@ -84,6 +73,8 @@ const briefs: Record<string, { body: string; points: string[]; tip: string }> = 
 };
 
 export function getLessonSections(lessonId: string): LessonSection[] | null {
+  const linux = linuxLessons[lessonId];
+  if (linux) return linux;
   const lesson = curriculumBriefs[lessonId];
   if (lesson) {
     return [
@@ -121,4 +112,9 @@ export function getLessonSections(lessonId: string): LessonSection[] | null {
 export const lessonQuizzes: Record<string, string> = {
   ...curriculumQuizMap,
   'lx-2-2': 'quiz-linux-ls',
+  'lx-5-4': 'quiz-find',
+  'lx-7-3': 'quiz-permissions',
+  'lx-8-4': 'quiz-system',
+  'lx-9-4': 'quiz-network',
+  'lx-10-5': 'quiz-scripts',
 };

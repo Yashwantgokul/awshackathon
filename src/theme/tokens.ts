@@ -69,8 +69,8 @@ export const space = {
   gutter: 18,
 } as const;
 
-/** Height reserved under scroll content for the floating tab bar. */
-export const TAB_BAR_HEIGHT = 74;
+/** Height of the bottom tab bar, not counting the phone's bottom safe area. */
+export const TAB_BAR_HEIGHT = 64;
 
 export type Tone = 'violet' | 'orange' | 'charcoal' | 'yellow' | 'green' | 'lilac';
 

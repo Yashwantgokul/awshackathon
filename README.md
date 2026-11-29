@@ -63,7 +63,7 @@ A phone is not a computer, and most tech learning assumes one.
 
 | The student wants to | Uptime gives them |
 | --- | --- |
-| Start from zero | Short conversational lessons in English and Tamil, with Byte, our mascot |
+| Start from zero | Short conversational lessons with Byte, our mascot |
 | Practise Linux | A private Linux desktop and terminal in the cloud, with automatic task checks |
 | Learn to code | A phone code editor, plus DSA Quest with public and hidden tests |
 | Build a website | A Web Lab with live preview that publishes to a link and QR code |
@@ -310,7 +310,6 @@ Progress is saved on the device first, so the app works on a weak connection. Wh
 | **System design bench** | EC2 with Docker, Postgres, Redis and Nginx |
 | **Hosting** | S3 and CloudFront |
 | **Infrastructure as code** | AWS CloudFormation through AWS SAM |
-| **Languages in the app** | English and Tamil |
 
 ## Run it yourself
 
@@ -354,10 +353,9 @@ We would rather you hear these from us.
 - The cloud features (live lab, Key Hunt rooms, System Design Lab) need Google sign-in. Without it, the lab is simulated on the device.
 - We tested the app in the browser at phone size and ran the live Linux lab and Key Hunt against AWS. It has not been tried on a physical phone yet, and the widget previews are renderings, not device captures.
 - A new account starts with sample progress (a 5 day streak and 450 XP) so demos look lived in. It is demo data and easy to switch to zero.
-- The Tamil interface text needs review by a fluent speaker, and lesson content is in English for now.
 - Lab capacity is capped on purpose to protect cost. For a bigger rollout, the limits in the template are the first thing to raise.
 
-**Next:** full Tamil lesson content, then Hindi. Weekly leagues, and a teacher view for classes.
+**Next:** weekly leagues and a teacher view for classes.
 
 ## Team
 

@@ -30,10 +30,6 @@ const faqs = [
     q: 'Is the terminal safe to experiment with?',
     a: 'Yes. In this version the terminal is a practice simulation. Commands only change your practice workspace.',
   },
-  {
-    q: 'Can I learn in Tamil?',
-    a: 'Menus switch to Tamil today. Tamil lesson content is being prepared and will arrive in a later update.',
-  },
 ];
 
 export default function HelpScreen() {

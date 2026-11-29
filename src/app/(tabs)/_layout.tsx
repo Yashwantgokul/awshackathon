@@ -6,60 +6,50 @@ import { useSoftKeyboardVisible } from '@/components/code/coding-keys';
 import { Icon, type IconName } from '@/components/common/icon';
 import { Txt } from '@/components/common/txt';
 import { useT } from '@/i18n/strings';
-import { colors, space, TAB_BAR_HEIGHT } from '@/theme/tokens';
+import { colors, TAB_BAR_HEIGHT } from '@/theme/tokens';
 
-const TABS: { name: string; icon: IconName; label: 'tabHome' | 'tabLearn' | 'tabIde' | 'tabProgress' | 'tabProfile' }[] = [
+const TABS: { name: string; icon: IconName; label: 'tabHome' | 'tabLearn' | 'tabLabs' | 'tabProfile' }[] = [
   { name: 'home', icon: 'home', label: 'tabHome' },
   { name: 'learn', icon: 'book', label: 'tabLearn' },
-  { name: 'ide', icon: 'code', label: 'tabIde' },
-  { name: 'progress', icon: 'chart', label: 'tabProgress' },
+  { name: 'labs', icon: 'terminal', label: 'tabLabs' },
   { name: 'profile', icon: 'user', label: 'tabProfile' },
 ];
 
-/** The template's floating charcoal dock, extended with labels and four destinations. */
+/**
+ * Bottom navigation: four top-level places, always labelled, anchored to the screen edge so it
+ * never covers content. The active tab gets a tinted pill behind its icon and a bold label.
+ */
 function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const t = useT();
-  // The editor needs this space while the phone keyboard is open.
   const keyboard = useSoftKeyboardVisible();
   if (keyboard) return null;
   return (
-    <View
-      pointerEvents="box-none"
-      style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
-      <View style={styles.bar} accessibilityRole="tablist">
-        {state.routes.map((route, index) => {
-          const tab = TABS.find((t) => t.name === route.name);
-          if (!tab) return null;
-          const focused = state.index === index;
-          const label = t(tab.label);
-          return (
-            <Pressable
-              key={route.key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: focused }}
-              accessibilityLabel={label}
-              onPress={() => {
-                if (!focused) navigateToTab(route.key);
-              }}
-              style={[styles.item, focused && styles.itemActive]}>
-              <Icon
-                name={tab.icon}
-                size={21}
-                color={focused ? colors.lavender : colors.subtle}
-                strokeWidth={focused ? 2.2 : 1.9}
-              />
-              <Txt
-                variant="small"
-                numberOfLines={1}
-                color={focused ? colors.white : colors.subtle}
-                style={styles.label}>
-                {label}
-              </Txt>
-            </Pressable>
-          );
-        })}
-      </View>
+    <View style={[styles.bar, { height: TAB_BAR_HEIGHT + insets.bottom, paddingBottom: insets.bottom }]} accessibilityRole="tablist">
+      {state.routes.map((route, index) => {
+        const tab = TABS.find((t) => t.name === route.name);
+        if (!tab) return null;
+        const focused = state.index === index;
+        const label = t(tab.label);
+        return (
+          <Pressable
+            key={route.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: focused }}
+            accessibilityLabel={label}
+            onPress={() => {
+              if (!focused) navigateToTab(route.key);
+            }}
+            style={styles.item}>
+            <View style={[styles.pill, focused && styles.pillActive]}>
+              <Icon name={tab.icon} size={22} color={focused ? colors.violetDeep : colors.muted} strokeWidth={focused ? 2.3 : 1.9} />
+            </View>
+            <Txt variant="small" numberOfLines={1} color={focused ? colors.ink : colors.muted} style={[styles.label, focused && styles.labelActive]}>
+              {label}
+            </Txt>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -75,29 +65,19 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.gutter },
   bar: {
-    height: TAB_BAR_HEIGHT,
-    borderRadius: 40,
-    backgroundColor: colors.graphite,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
     flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 6,
-    gap: 2,
-    shadowColor: colors.night,
-    shadowOpacity: 0.18,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 10,
+    backgroundColor: colors.white,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairline,
   },
-  item: {
-    flex: 1,
-    height: 58,
-    borderRadius: 29,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 3,
-  },
-  itemActive: { backgroundColor: colors.night },
-  label: { fontSize: 10.5, lineHeight: 13, fontFamily: 'PlusJakartaSans_600SemiBold' },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 48 },
+  pill: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  pillActive: { backgroundColor: colors.lilacSoft },
+  label: { fontSize: 11.5, lineHeight: 14, fontFamily: 'PlusJakartaSans_600SemiBold' },
+  labelActive: { fontFamily: 'PlusJakartaSans_700Bold' },
 });

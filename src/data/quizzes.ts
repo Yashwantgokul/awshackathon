@@ -1,6 +1,7 @@
 import type { Quiz } from '@/types/lesson';
 
 import { curriculumQuizzes } from './curriculum';
+import { linuxQuizzes } from './linux-quizzes';
 
 export const quizzes: Quiz[] = [
   {
@@ -32,4 +33,5 @@ export const quizzes: Quiz[] = [
     ],
   },
   ...curriculumQuizzes,
+  ...linuxQuizzes,
 ];

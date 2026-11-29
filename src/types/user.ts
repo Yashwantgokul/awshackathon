@@ -2,7 +2,8 @@ import type { AvatarConfig } from '@/avatar/render';
 import type { AchievementArt } from '@/components/game/art';
 import type { Tone } from '@/theme/tokens';
 
-export type LanguageCode = 'en' | 'ta';
+/** The app is English only. */
+export type LanguageCode = 'en';
 
 export interface UserProfile {
   name: string;
