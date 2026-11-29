@@ -32,7 +32,9 @@ The picture streams through `docker exec`, so the container keeps `--network non
 
 ## System Design Lab
 
-Each run creates a private Docker network with no internet, then starts Postgres, an Nginx load balancer, app servers, and any Redis, replica or workers the student chose. k6 sends real traffic, and everything is deleted afterwards. Runs happen one at a time and use up to about 900 MB of memory. Latency and errors are measured on small practice containers, so compare designs with each other rather than treating them as production numbers. Costs are estimates from sample cloud prices.
+Each student gets a live system: private Docker networks with Postgres, an Nginx load balancer, app servers, and any Redis, workers or extra services the design needs. It is served at `/live/<id>/` while a simulated crowd uses it, and design changes are deployed to it while it runs. A system stops after 25 minutes, or after 2 minutes with nobody watching. Two can run at once by default (`LAB_LIVE_MAX`). Latency and errors are measured on small practice containers, so compare designs with each other rather than treating them as production numbers. Costs are estimates from sample cloud prices.
+
+The AWS test bench runs the same engine (`design-live.mjs`) through `backend/design/design-server.mjs`.
 
 ## Student websites
 

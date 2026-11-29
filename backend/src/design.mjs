@@ -1,13 +1,19 @@
 /**
- * System Design Lab API. Real runs happen on the test bench machine (EC2), which is only
- * on while someone is using it:
+ * System Design Lab API. Each student's live system runs on the test bench machine (EC2), which
+ * is only on while someone is using it:
  *
- *   POST   /design/runs        submit a design; wakes the bench if it is stopped
- *   GET    /design/runs/{id}   progress and result
- *   DELETE /design/runs/{id}   cancel
+ *   POST   /design/live               start a system; wakes the bench if it is stopped
+ *   GET    /design/live/{id}          live state and measurements
+ *   POST   /design/live/{id}/design   deploy new choices
+ *   POST   /design/live/{id}/traffic  set the crowd
+ *   POST   /design/live/{id}/check    run the graded peak-traffic check
+ *   DELETE /design/live/{id}          stop and delete everything
  *
- * A run belongs to the signed-in student who submitted it. While the bench is waking up, the
- * run waits in "provisioning" and is forwarded to the bench as soon as it answers.
+ * A system belongs to the signed-in student who started it. While the bench is waking up, the
+ * system shows as "starting" and is created on the bench as soon as it answers.
+ *
+ * The bench's session token and the live site's key stay on the server: the token here, the key
+ * in a record only the gateway reads when it serves /live/<id>/.
  */
 import { DescribeInstancesCommand, EC2Client, StartInstancesCommand } from '@aws-sdk/client-ec2';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
@@ -18,11 +24,18 @@ import { randomBytes } from 'node:crypto';
 const ec2 = new EC2Client({});
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const secrets = new SecretsManagerClient({});
-const { TABLE_NAME, DESIGN_INSTANCE_ID, DESIGN_SECRET_ARN } = process.env;
+const { TABLE_NAME, DESIGN_INSTANCE_ID, DESIGN_SECRET_ARN, WEB_HOST } = process.env;
 const PORT = 8787;
+const SESSION_MS = 25 * 60_000;
+// A first boot installs Docker and builds the images, which takes a few minutes.
+const WAKE_LIMIT_MS = 10 * 60_000;
+const ID = /^[a-f0-9]{24}$/;
+const ENDED = 'This live system has ended. Start it again.';
 
 const json = (statusCode, body) => ({ statusCode, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-const keyFor = (id) => ({ pk: `DESIGN#${id}`, sk: 'RUN' });
+const keyFor = (id) => ({ pk: `DESIGN#${id}`, sk: 'LIVE' });
+const routeKey = (upstreamId) => ({ pk: `LIVE#${upstreamId}`, sk: 'ROUTE' });
+const remove = (Key) => db.send(new DeleteCommand({ TableName: TABLE_NAME, Key }));
 
 let cachedToken = null;
 async function accessToken() {
@@ -46,10 +59,14 @@ async function bench(ip, method, path, body, authorization, timeoutMs = 4000) {
   return { status: res.status, data: await res.json().catch(() => ({})) };
 }
 
-/** The bench's address once it is up and answering; starts it if it is stopped. */
-async function readyBench() {
+async function machine() {
   const { Reservations } = await ec2.send(new DescribeInstancesCommand({ InstanceIds: [DESIGN_INSTANCE_ID] }));
-  const instance = Reservations?.[0]?.Instances?.[0];
+  return Reservations?.[0]?.Instances?.[0] ?? null;
+}
+
+/** The bench's addresses once it is up and answering; starts it if it is stopped. */
+async function readyBench() {
+  const instance = await machine();
   if (!instance) return null;
   const state = instance.State?.Name;
   if (state === 'stopped') {
@@ -58,76 +75,168 @@ async function readyBench() {
   }
   if (state !== 'running' || !instance.PublicIpAddress) return null;
   const health = await bench(instance.PublicIpAddress, 'GET', '/health', undefined, undefined, 2500);
-  return health?.status === 200 ? instance.PublicIpAddress : null;
+  return health?.status === 200 ? { publicIp: instance.PublicIpAddress, privateIp: instance.PrivateIpAddress } : null;
 }
 
-async function save(record, patch) {
-  Object.assign(record, patch);
-  await db.send(new PutCommand({ TableName: TABLE_NAME, Item: record }));
+/** Saves a record that must still exist. False if the student stopped the system meanwhile. */
+async function update(record) {
+  try {
+    await db.send(new PutCommand({ TableName: TABLE_NAME, Item: record, ConditionExpression: 'attribute_exists(pk)' }));
+    return true;
+  } catch (error) {
+    if (error.name === 'ConditionalCheckFailedException') return false;
+    throw error;
+  }
 }
 
-const waiting = (id) => ({ id, status: 'running', stage: 'provisioning', queuePosition: 0 });
+/** A state for the moments when the bench has nothing to report: waking up, failed or ended. */
+function placeholder(record, id, status, error) {
+  return {
+    id,
+    scenarioId: record.scenarioId,
+    status,
+    url: '',
+    steps: [
+      { id: 'wake', label: 'Waking the test machine', state: 'active' },
+      { id: 'build', label: 'Starting your servers and data', state: 'pending' },
+    ],
+    decisions: null,
+    pending: null,
+    level: 'calm',
+    expiresAt: record.createdAt + SESSION_MS,
+    error,
+    traffic: { perSecond: 0, inflight: 0 },
+    series: [],
+    recent: { good: 0, slow: 0, failed: 0 },
+    db: null,
+    cache: null,
+    truth: null,
+    components: [],
+    events: [],
+    check: { status: 'idle' },
+  };
+}
 
-async function submit(userId, body) {
-  if (typeof body.scenarioId !== 'string' || typeof body.decisions !== 'object' || body.decisions === null) {
+/** What the app sees: our id, and the live site's full public address. */
+const view = (data, id) => ({ ...data, id, url: `https://${WEB_HOST}${data.url}` });
+
+/**
+ * Creates the student's system on the bench. Returns { waiting } while the machine is not ready,
+ * { refused } when it will not run this design, and {} once the system exists.
+ */
+async function connect(record, id) {
+  const ready = await readyBench();
+  if (!ready) return { waiting: true };
+  const sent = await bench(
+    ready.publicIp,
+    'POST',
+    '/v1/design/live',
+    { scenarioId: record.scenarioId, studentKey: record.owner, decisions: record.decisions },
+    undefined,
+    15000,
+  );
+  if (!sent) return { waiting: true };
+  if (sent.status !== 201) {
+    if (sent.data.error === 'images_missing' || sent.data.error === 'docker_down') return { waiting: true };
+    return { refused: { status: sent.status, message: sent.data.message ?? 'The test bench could not run this design.' } };
+  }
+  const { id: upstreamId, token, proxyKey } = sent.data;
+  await db.send(
+    new PutCommand({
+      TableName: TABLE_NAME,
+      Item: {
+        ...routeKey(upstreamId),
+        privateIp: ready.privateIp,
+        proxyKey,
+        // A little past the system's own limit; the bench ends the session itself.
+        expiresAt: Date.now() + SESSION_MS + 5 * 60_000,
+        ttl: record.ttl,
+      },
+    }),
+  );
+  Object.assign(record, { upstreamId, upstreamToken: token, publicIp: ready.publicIp });
+  if (!(await update(record))) {
+    await bench(ready.publicIp, 'DELETE', `/v1/design/live/${upstreamId}`, undefined, token, 6000);
+    await remove(routeKey(upstreamId));
+    return { refused: { status: 404, message: ENDED } };
+  }
+  return {};
+}
+
+async function start(userId, body) {
+  const { scenarioId, decisions } = body;
+  if (typeof scenarioId !== 'string' || scenarioId.length > 64 || (decisions !== undefined && (typeof decisions !== 'object' || decisions === null))) {
     return json(400, { message: 'That design is not valid.' });
   }
   const id = randomBytes(12).toString('hex');
   const record = {
     ...keyFor(id),
     owner: userId,
-    scenarioId: body.scenarioId,
-    decisions: body.decisions,
+    scenarioId,
+    decisions,
+    createdAt: Date.now(),
     ttl: Math.floor(Date.now() / 1000) + 3 * 3600,
   };
+  // DynamoDB cannot store "undefined".
+  if (decisions === undefined) delete record.decisions;
   await db.send(new PutCommand({ TableName: TABLE_NAME, Item: record }));
-  // Wake the machine now, so it is warming while the student waits.
-  await readyBench().catch(() => null);
-  return json(200, { id, token: '' });
+  // Wakes the machine now, so it is warming while the student waits.
+  const { refused } = await connect(record, id);
+  if (refused) {
+    await remove(keyFor(id));
+    return json(refused.status, { message: refused.message });
+  }
+  return json(201, { id });
 }
 
-async function state(userId, id) {
-  const record = await get(id, userId);
-  if (!record) return json(404, { message: 'This run is no longer available.' });
-
+async function state(record, id) {
+  if (record.failure) return json(200, placeholder(record, id, 'failed', record.failure));
   if (!record.upstreamId) {
-    const ip = await readyBench();
-    if (!ip) return json(200, waiting(id));
-    const sent = await bench(ip, 'POST', '/v1/design/runs', { scenarioId: record.scenarioId, decisions: record.decisions, studentKey: userId }, undefined, 15000);
-    if (!sent) return json(200, waiting(id));
-    if (sent.status !== 202) {
-      // The bench refused the design: busy, over quota, or not ready yet.
-      const retry = sent.data.error === 'images_missing' || sent.data.error === 'docker_down';
-      if (retry) return json(200, waiting(id));
-      await save(record, { failure: sent.data.message ?? 'The test bench could not run this design.' });
-      return json(200, { id, status: 'failed', stage: 'queued', queuePosition: 0, error: record.failure });
+    const { waiting, refused } = await connect(record, id);
+    const slow = waiting && Date.now() - record.createdAt > WAKE_LIMIT_MS;
+    if (refused || slow) {
+      record.failure = refused?.message ?? 'The test machine did not start. Try again in a few minutes.';
+      await update(record);
+      return json(200, placeholder(record, id, 'failed', record.failure));
     }
-    await save(record, { upstreamId: sent.data.id, upstreamToken: sent.data.token });
+    if (waiting) return json(200, placeholder(record, id, 'starting'));
   }
-  if (record.failure) return json(200, { id, status: 'failed', stage: 'queued', queuePosition: 0, error: record.failure });
-
-  const ip = await readyBench();
-  const upstream = ip ? await bench(ip, 'GET', `/v1/design/runs/${record.upstreamId}`, undefined, record.upstreamToken, 6000) : null;
-  if (!upstream) return json(200, { id, status: 'running', stage: 'deploying', queuePosition: 0 });
-  if (upstream.status === 404) return json(200, { id, status: 'failed', stage: 'queued', queuePosition: 0, error: 'This run is no longer available.' });
-  return json(200, { ...upstream.data, id });
+  return forward(record, id, 'GET', '');
 }
 
-async function cancel(userId, id) {
-  const record = await get(id, userId);
-  if (!record) return json(200, { ok: true });
+/** Sends one request about an existing system to the bench. */
+async function forward(record, id, method, action, body) {
+  if (!record.upstreamId) return json(409, { message: 'Your system is still starting.' });
+  const sent = await bench(record.publicIp, method, `/v1/design/live/${record.upstreamId}${action}`, body, record.upstreamToken, 15000);
+  const gone = sent ? sent.status === 404 : (await machine())?.State?.Name !== 'running';
+  if (gone) return method === 'GET' ? json(200, placeholder(record, id, 'ended')) : json(404, { message: ENDED });
+  if (!sent) return json(503, { message: 'Could not reach your live system. Try again.' });
+  if (sent.status !== 200) return json(sent.status, { message: sent.data.message ?? 'The test bench had a problem. Try again.' });
+  return json(200, view(sent.data, id));
+}
+
+async function stop(record, id) {
   if (record.upstreamId) {
-    const ip = await readyBench();
-    if (ip) await bench(ip, 'DELETE', `/v1/design/runs/${record.upstreamId}`, undefined, record.upstreamToken, 6000);
+    await bench(record.publicIp, 'DELETE', `/v1/design/live/${record.upstreamId}`, undefined, record.upstreamToken, 8000);
+    await remove(routeKey(record.upstreamId));
   }
-  await db.send(new DeleteCommand({ TableName: TABLE_NAME, Key: keyFor(id) }));
+  await remove(keyFor(id));
   return json(200, { ok: true });
 }
 
 async function get(id, userId) {
-  if (!/^[a-f0-9]{24}$/.test(id ?? '')) return null;
+  if (!ID.test(id)) return null;
   const { Item } = await db.send(new GetCommand({ TableName: TABLE_NAME, Key: keyFor(id) }));
   return Item && Item.owner === userId ? Item : null;
+}
+
+function parse(text) {
+  try {
+    const value = text ? JSON.parse(text) : {};
+    return typeof value === 'object' && value !== null && !Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
 }
 
 export const handler = async (event) => {
@@ -135,10 +244,19 @@ export const handler = async (event) => {
   if (!userId) return json(401, { message: 'Unauthorized' });
   const method = event.requestContext.http.method;
   const id = event.pathParameters?.id;
+  // The part after the id: "/design", "/traffic", "/check" or nothing.
+  const action = id ? (event.rawPath.split(`/design/live/${id}`)[1] ?? '') : '';
   try {
-    if (method === 'POST' && !id) return await submit(userId, event.body ? JSON.parse(event.body) : {});
-    if (method === 'GET' && id) return await state(userId, id);
-    if (method === 'DELETE' && id) return await cancel(userId, id);
+    const body = method === 'POST' ? parse(event.body) : {};
+    if (!body) return json(400, { message: 'That request is not valid.' });
+    if (!id) return method === 'POST' ? await start(userId, body) : json(404, { message: 'Not found' });
+
+    const record = await get(id, userId);
+    // Stopping something that is already gone has done its job.
+    if (!record) return method === 'DELETE' ? json(200, { ok: true }) : json(404, { message: ENDED });
+    if (method === 'GET' && !action) return await state(record, id);
+    if (method === 'DELETE' && !action) return await stop(record, id);
+    if (method === 'POST' && ['/design', '/traffic', '/check'].includes(action)) return await forward(record, id, 'POST', action, body);
     return json(404, { message: 'Not found' });
   } catch (error) {
     console.error(error);

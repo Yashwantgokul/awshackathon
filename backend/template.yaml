@@ -208,6 +208,21 @@ Resources:
         SigningBehavior: always
         SigningProtocol: sigv4
 
+  WebRewriteFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub ${AWS::StackName}-web-rewrite
+      AutoPublish: true
+      FunctionConfig:
+        Comment: App routes have no file extension, so they load index.html
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var r = event.request;
+          if (r.uri.split('/').pop().indexOf('.') === -1) r.uri = '/index.html';
+          return r;
+        }
+
   WebDistribution:
     Type: AWS::CloudFront::Distribution
     Properties:
@@ -250,6 +265,13 @@ Resources:
             AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
             CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
             OriginRequestPolicyId: 216adef6-5c7f-47e4-b989-5492eafa07d3
+          # A student's live system from the System Design Lab, reached through the gateway.
+          - PathPattern: /live/*
+            TargetOriginId: gateway
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: 216adef6-5c7f-47e4-b989-5492eafa07d3
         DefaultCacheBehavior:
           TargetOriginId: web
           ViewerProtocolPolicy: redirect-to-https
@@ -259,16 +281,12 @@ Resources:
           # Managed policies: CachingOptimized and SecurityHeadersPolicy.
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
           ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
-        # Single-page app: unknown paths such as /home or /auth load index.html and the router takes over.
-        CustomErrorResponses:
-          - ErrorCode: 403
-            ResponseCode: 200
-            ResponsePagePath: /index.html
-            ErrorCachingMinTTL: 0
-          - ErrorCode: 404
-            ResponseCode: 200
-            ResponsePagePath: /index.html
-            ErrorCachingMinTTL: 0
+          # Single-page app: paths such as /home or /auth load index.html and the router takes over.
+          # Done here rather than with error pages, which would also replace the error answers of
+          # the gateway's routes (a live site's "404" or "500" page).
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt WebRewriteFunction.FunctionARN
 
   WebBucketPolicy:
     Type: AWS::S3::BucketPolicy
@@ -691,7 +709,7 @@ Resources:
           Properties: {ApiId: !Ref Api, Path: '/judge/{id}/complexity', Method: POST}
 
   # ------------------------------------------------- System Design test bench
-  # One Docker machine that deploys a student's design as real containers and load-tests it.
+  # One Docker machine that runs students' designs as live systems made of real containers.
   # It starts on demand and stops itself after 20 idle minutes.
   DesignBundleBucket:
     Type: AWS::S3::Bucket
@@ -754,7 +772,9 @@ Resources:
           CidrIp: 0.0.0.0/0
           Description: Called by the API (no fixed address); needs the access token.
 
-  DesignInstance:
+  # UserData runs only on a machine's first boot. After changing it, rename this resource so the
+  # stack creates a fresh machine.
+  DesignLiveInstance:
     Type: AWS::EC2::Instance
     Properties:
       ImageId: !Ref DesignAmiId
@@ -788,8 +808,9 @@ Resources:
           until aws s3 cp s3://${DesignBundleBucket}/design-bundle.tgz /tmp/design-bundle.tgz --region ${AWS::Region}; do sleep 15; done
           rm -rf /opt/uptime-design/*
           tar -xzf /tmp/design-bundle.tgz -C /opt/uptime-design
-          docker image inspect educloud-design-app:1 >/dev/null 2>&1 || docker build -t educloud-design-app:1 /opt/uptime-design/lab-server/design-app
-          for i in postgres:16-alpine redis:7-alpine nginx:1.27-alpine grafana/k6:1.0.0; do
+          # Rebuilt on every start, so a new bundle takes effect. Unchanged layers come from Docker's cache.
+          docker build -t educloud-design-app:2 /opt/uptime-design/lab-server/design-app
+          for i in postgres:16-alpine redis:7-alpine nginx:1.27-alpine; do
             docker image inspect $i >/dev/null 2>&1 || docker pull $i
           done
           printf 'DESIGN_ACCESS_TOKEN=%s\n' "$(aws secretsmanager get-secret-value --secret-id ${DesignAccessSecret} --region ${AWS::Region} --query SecretString --output text)" > /etc/uptime-design.env
@@ -825,8 +846,9 @@ Resources:
       Timeout: 25
       Environment:
         Variables:
-          DESIGN_INSTANCE_ID: !Ref DesignInstance
+          DESIGN_INSTANCE_ID: !Ref DesignLiveInstance
           DESIGN_SECRET_ARN: !Ref DesignAccessSecret
+          WEB_HOST: !GetAtt WebDistribution.DomainName
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref AppTable
@@ -837,22 +859,31 @@ Resources:
               Resource: '*'
             - Effect: Allow
               Action: [ec2:StartInstances]
-              Resource: !Sub arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/${DesignInstance}
+              Resource: !Sub arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/${DesignLiveInstance}
             - Effect: Allow
               Action: [secretsmanager:GetSecretValue]
               Resource: !Ref DesignAccessSecret
       Events:
-        Submit:
+        Start:
           Type: HttpApi
-          Properties: {ApiId: !Ref Api, Path: /design/runs, Method: POST}
+          Properties: {ApiId: !Ref Api, Path: /design/live, Method: POST}
         State:
           Type: HttpApi
-          Properties: {ApiId: !Ref Api, Path: '/design/runs/{id}', Method: GET}
-        Cancel:
+          Properties: {ApiId: !Ref Api, Path: '/design/live/{id}', Method: GET}
+        Stop:
           Type: HttpApi
-          Properties: {ApiId: !Ref Api, Path: '/design/runs/{id}', Method: DELETE}
+          Properties: {ApiId: !Ref Api, Path: '/design/live/{id}', Method: DELETE}
+        Apply:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/design/live/{id}/design', Method: POST}
+        Traffic:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/design/live/{id}/traffic', Method: POST}
+        Check:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/design/live/{id}/check', Method: POST}
 
-  # ------------------------------------------------- Gateway (live terminal and desktop)
+  # ------------------------------------------------- Gateway (live terminal, desktop and sites)
   GatewayRepository:
     Type: AWS::ECR::Repository
     Properties:

@@ -73,7 +73,7 @@ A phone is not a computer, and most tech learning assumes one.
 
 ## What makes it different
 
-- **Real, not simulated.** The Linux machine is a real container. The design lab runs Postgres, Redis, Nginx and app servers and measures p95 latency and cost with k6. Students see real consequences of their choices.
+- **Real, not simulated.** The Linux machine is a real container. The design lab runs a live site on Postgres, Redis, Nginx and app servers, which students break and fix while a simulated crowd uses it. Students see real consequences of their choices.
 - **Built for a phone.** Command chips, a keys bar, big tap targets and a layout that works one handed, on a weak connection.
 - **Safe and cheap by design.** Lab sessions are capped, student code runs with no internet, and the expensive test bench only runs while someone uses it.
 - **Learning that sticks.** Every module ends with doing the thing on a real system, checked by code, and the game loop gives a reason to come back tomorrow.
@@ -192,7 +192,7 @@ flowchart LR
         labTask["Linux lab<br/>ECS Fargate"]
         runner["Code runner<br/>Lambda, no internet"]
         sitesS3[("S3<br/>student sites")]
-        bench["Design bench<br/>EC2 + k6"]
+        bench["Design bench<br/>EC2 + Docker"]
     end
 
     gateway["Terminal and desktop<br/>gateway on Fargate"]
@@ -307,7 +307,7 @@ Progress is saved on the device first, so the app works on a weak connection. Wh
 | **Database** | Amazon DynamoDB (on demand) |
 | **Virtual Linux lab** | Docker, Debian with XFCE, noVNC, ECS on Fargate, Application Load Balancer |
 | **Safe code execution** | Isolated Lambda in a VPC with no internet route (JavaScript, Python, C, C++, Java) |
-| **System design bench** | EC2 with Docker, Postgres, Redis, Nginx and k6 |
+| **System design bench** | EC2 with Docker, Postgres, Redis and Nginx |
 | **Hosting** | S3 and CloudFront |
 | **Infrastructure as code** | AWS CloudFormation through AWS SAM |
 | **Languages in the app** | English and Tamil |

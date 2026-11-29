@@ -1,15 +1,17 @@
 /**
  * The System Design test bench's API. Runs on one on-demand EC2 machine (stopped when idle).
- * It reuses the lab's design runner, which deploys a student's design as real containers
- * (Postgres, Redis, Nginx, app servers), load-tests them with k6 and tears everything down.
+ * It reuses the lab's live engine, which runs each student's design as real containers
+ * (Postgres, Redis, Nginx, app servers) with a simulated crowd, and redeploys it as they change it.
  *
- * Only the Uptime API calls this, with a shared access token. It takes validated choices, never code.
+ *   /v1/design/live...  only the Uptime API calls this, with a shared access token. It takes
+ *                       validated choices, never code.
+ *   /live/<id>/...      the student's live site. The gateway calls this with that session's own key.
  */
 import { spawn } from 'node:child_process';
 import { timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 
-import { createDesignRunner } from './design-runner.mjs';
+import { createLiveLab, createLiveRoutes } from './design-live.mjs';
 
 const TOKEN = process.env.DESIGN_ACCESS_TOKEN ?? '';
 const PORT = Number(process.env.PORT ?? 8787);
@@ -104,28 +106,30 @@ const allowed = (req) => {
   return given.length === tokenBuf.length && timingSafeEqual(given, tokenBuf);
 };
 
-const design = createDesignRunner({ docker, HttpError });
+const live = createLiveLab({ docker, HttpError, requireKey: true });
+const liveRoutes = createLiveRoutes(live, {
+  readJson,
+  send,
+  HttpError,
+  preflight: async () => {
+    const engine = await docker(['version', '--format', '{{.Server.Version}}'], { timeoutMs: 8000 });
+    if (engine.code !== 0) throw new HttpError(503, 'docker_down', 'The test bench is starting. Try again in a moment.');
+    const missing = await live.missingImages();
+    if (missing.length) throw new HttpError(503, 'images_missing', 'The test bench is still being set up. Try again in a few minutes.');
+  },
+});
 let lastActivity = Date.now();
 
 const server = createServer(async (req, res) => {
   try {
+    const { pathname, search } = new URL(req.url ?? '/', 'http://x');
+    // Before the token check: a student's browser has no access token. The session key guards it.
+    if (live.serve(req, res, pathname, search)) return undefined;
     if (!allowed(req)) return send(res, 401, { error: 'access_denied', message: 'Access denied.' });
     lastActivity = Date.now();
-    const { pathname } = new URL(req.url ?? '/', 'http://x');
 
     if (req.method === 'GET' && pathname === '/health') return send(res, 200, { ok: true });
-    if (req.method === 'POST' && pathname === '/v1/design/runs') {
-      const engine = await docker(['version', '--format', '{{.Server.Version}}'], { timeoutMs: 8000 });
-      if (engine.code !== 0) throw new HttpError(503, 'docker_down', 'The test bench is starting. Try again in a moment.');
-      const missing = await design.missingImages();
-      if (missing.length) throw new HttpError(503, 'images_missing', 'The test bench is still being set up. Try again in a few minutes.');
-      return send(res, 202, design.submit(await readJson(req)));
-    }
-    const match = pathname.match(/^\/v1\/design\/runs\/([a-f0-9]{24})$/);
-    if (match) {
-      if (req.method === 'GET') return send(res, 200, design.state(req.headers.authorization, match[1]));
-      if (req.method === 'DELETE') return send(res, 200, design.cancel(req.headers.authorization, match[1]));
-    }
+    if (await liveRoutes(req, res, pathname)) return undefined;
     return send(res, 404, { error: 'not_found', message: 'Not found.' });
   } catch (error) {
     if (error instanceof HttpError) return send(res, error.status, { error: error.code, message: error.message });
@@ -135,13 +139,16 @@ const server = createServer(async (req, res) => {
 });
 
 // The machine stops itself when nobody has used it for a while, so it only bills while in use.
-setInterval(async () => {
+// A live system ends on its own once nobody is watching it.
+setInterval(() => {
+  if (live.active()) {
+    lastActivity = Date.now();
+    return;
+  }
   if (Date.now() - lastActivity < IDLE_MS) return;
-  const running = await docker(['ps', '-q', '--filter', 'label=educloud.design=1']).catch(() => null);
-  if (running && running.stdout.trim()) return;
   console.log('Idle, shutting the machine down');
   spawn('shutdown', ['-h', 'now'], { stdio: 'ignore', detached: true }).unref();
 }, 60_000).unref();
 
-await design.cleanup().catch(() => {});
+await live.cleanup().catch(() => {});
 server.listen(PORT, () => console.log(`Design bench listening on ${PORT}`));
