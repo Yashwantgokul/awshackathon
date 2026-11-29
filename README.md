@@ -6,10 +6,8 @@
 
 <img src="docs/byte.png" alt="Byte, the Uptime mascot, waving" width="120">
 
-# Learn real systems by running them.
+# Learn system design by running and breaking real systems.
 ### On the phone you already own.
-
-A real Linux computer, a live system you can break and fix, and a game that makes you come back tomorrow. Built on AWS for college students across India.
 
 ![Expo](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)
 ![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=white)
@@ -19,7 +17,11 @@ A real Linux computer, a live system you can break and fix, and a game that make
 
 **Built by Team Stack Wars**
 
-<!-- Add the live web app address and the demo video link here before submitting. -->
+### [▶ Open the live app](https://d3vphkmxw5h4ug.cloudfront.net)
+
+<sub>Runs in any browser, on the same AWS stack as the Android app. Sign in with Google.</sub>
+
+<!-- Add the demo video link here before submitting. -->
 
 <img src="docs/hero.png" alt="Uptime screens: Me, Labs, Home, DSA Quest map and Learn" width="900">
 
@@ -28,6 +30,8 @@ A real Linux computer, a live system you can break and fix, and a game that make
 ---
 
 ## The 30 second pitch
+
+**Learn system design by running and breaking a real system, from your phone.**
 
 Placements ask for system design, Linux and debugging. Those skills are learned by **running** real systems, but most students only own a phone and have never touched a server.
 
@@ -142,7 +146,7 @@ Four native widgets keep the habit in sight. They are built with `expo-widgets` 
 
 ## Judges: a 3 minute path
 
-1. **Sign in with Google.** Meet Byte, fill in your name and college, and take the app guide.
+1. **[Open the live app](https://d3vphkmxw5h4ug.cloudfront.net) and sign in with Google.** Meet Byte, fill in your name and college, and take the app guide.
 2. **Learn.** Open *Linux Terminal*, read one lesson and answer the quick check.
 3. **Linux lab.** Tap *Start virtual lab* on a lab lesson, or Labs then *Linux computer*, and run a command on a real machine.
 4. **System Design Lab.** Labs, then System Design Lab, then *Results Day*. Start the live system, raise the crowd, watch it crash, change the design and deploy.
@@ -314,6 +318,7 @@ Progress is saved on the device first, so the app works on a weak connection. Wh
 
 | You have | Do this |
 | --- | --- |
+| Any browser | [Open the live app](https://d3vphkmxw5h4ug.cloudfront.net) and sign in with Google |
 | An Android phone | [Download the APK](https://expo.dev/accounts/itzprodhosh/projects/learning-app/builds/42f3f8ed-117f-4fee-a83b-5e70f9b4a3e7), open it and allow installs from unknown sources |
 | An iPhone | Install **Expo Go**, run `npx expo start` on a computer, scan the QR code |
 | A computer | `npm install`, then `npx expo start`, and press `w` |
@@ -351,12 +356,12 @@ We would rather you hear these from us.
 
 - **Cloud features need Google sign-in.** The live Linux lab, Key Hunt rooms, System Design Lab and cloud progress sync run on AWS.
 - **Capacity is capped on purpose** to protect cost: a few labs at once, and the design bench is a single machine. For a bigger rollout, the limits in the template are the first thing to raise.
-- **Two System Design scenarios are live** (Results Day and Tatkal Booking). Five more are written and are being switched on.
-- **Not yet tested on a physical phone.** We tested at phone size in a browser and ran the live Linux lab, Key Hunt and System Design Lab against AWS. Widget images are renderings, not device captures.
+- **Two System Design scenarios are live** (Results Day and Tatkal Booking). Five more are in progress and will switch on as each one is finished and tested on AWS.
+- **Testing with real college students is under way.** Our own checks ran at phone size in a browser and against AWS for the Linux lab, Key Hunt and System Design Lab. Widget images are renderings, not device captures.
 - **The screens above show a sample student.** Real accounts start at zero.
 - **English only for now.**
 
-**Next:** the remaining System Design scenarios, weekly leagues and a leaderboard by college, a teacher view for classes, and more cloud labs.
+**Next:** what we learn from student testing, the remaining System Design scenarios, weekly leagues and a leaderboard by college, a teacher view for classes, and more cloud labs.
 
 ## Team
 
