@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: "Uptime",
   authors: [{ name: site.team }],
-  keywords: ["learn Linux on phone", "Linux terminal app", "learn Git", "AWS for students", "coding on phone", "system design lab", "Tamil coding app", "Uptime"],
+  keywords: ["learn Linux on phone", "Linux terminal app", "AWS for students", "coding on phone", "system design lab", "Tamil coding app", "Uptime"],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",

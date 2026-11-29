@@ -27,7 +27,7 @@ export function Hero() {
         <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }}
           className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-paper py-1.5 pl-1.5 pr-3.5 text-[0.8rem] font-medium text-muted ring-1 ring-ink/[0.07] sm:text-[0.85rem]">
           <span className="rounded-full bg-lilac-soft px-2.5 py-0.5 text-[0.75rem] font-semibold text-violet-deep">New</span>
-          Real Linux, Git and AWS labs on your phone
+          Real Linux and system design labs on your phone
         </motion.p>
         <SplitHeading as="h1" immediate delay={0.1} text="Learn computers by using one." accent={["using", "one."]}
           className="display mx-auto mt-6 max-w-[15ch] text-[clamp(2.6rem,min(6vw,8vh),5rem)]" />

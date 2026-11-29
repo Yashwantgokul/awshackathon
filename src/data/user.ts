@@ -18,18 +18,18 @@ export const mockProgress = {
   xp: 450,
   coins: 120,
   streak: 5,
-  completedLessons: ['mfc-1-1', 'mfc-1-2', 'mfc-1-3', 'lx-1-1', 'git-1-1'],
+  completedLessons: ['lx-1-1', 'lx-1-2', 'lx-1-3', 'lx-2-1', 'lx-2-2'],
   unlockedAchievements: ['first-step', 'five-day-streak'],
   /** Minutes learned over the last seven days; the last entry is today (not started yet). */
   weeklyMinutes: [0, 18, 9, 26, 14, 22, 0],
-  quizScores: { 'mfc-1-3': 67 } as Record<string, number>,
+  quizScores: { 'lx-2-2': 67 } as Record<string, number>,
 };
 
 export const mockActivity: ActivityItem[] = [
   {
     id: 'a1',
     kind: 'quiz',
-    title: 'Getting familiar with files',
+    title: 'Listing with ls',
     detail: 'Quiz · 2 of 3 correct',
     at: now - 3 * 60 * 60 * 1000,
   },
@@ -43,14 +43,14 @@ export const mockActivity: ActivityItem[] = [
   {
     id: 'a3',
     kind: 'lesson',
-    title: 'Understanding the desktop',
+    title: 'Reading the prompt',
     detail: 'Lesson completed · +30 XP',
     at: now - DAY,
   },
   {
     id: 'a4',
     kind: 'lesson',
-    title: 'Spotting scams',
+    title: 'What is a shell?',
     detail: 'Lesson completed · +30 XP',
     at: now - 2 * DAY,
   },

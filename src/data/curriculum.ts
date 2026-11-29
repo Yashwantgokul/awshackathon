@@ -113,71 +113,7 @@ export const curriculumBriefs: Record<string, Brief> = {
     secret: 'Work out what chmod 755 means, digit by digit.',
   },
 
-  // Stage 2 · Git & GitHub
-  'git-1-1': {
-    ask: 'Why not just save files as final_v2_REAL.docx?',
-    body: 'Git keeps every version of your project for you, with a note about what changed and why. No more final_final.',
-    points: ['Go back to any earlier version.', 'See who changed what, and when.', 'Try ideas without breaking the main copy.'],
-    tip: 'Almost every software company in the world uses Git.',
-  },
-  'git-1-2': {
-    ask: 'What is a commit?',
-    body: 'A repo is a project Git is watching. A commit is a saved snapshot of it, with a message describing the change.',
-    points: ['repo = the project plus its history.', 'commit = one snapshot.', 'history = all the commits in order.'],
-    tip: 'Good commit messages say why, not just what.',
-  },
-  'git-2-1': {
-    ask: 'How do I start tracking a project?',
-    body: 'git init turns a folder into a repo. git status tells you what changed since the last commit.',
-    points: ['git init starts a repo.', 'git status shows new and changed files.', 'Run status often. It never changes anything.'],
-    tip: 'git status is the git version of pwd: use it whenever you are unsure.',
-  },
-  'git-2-2': {
-    ask: 'How do I save a snapshot?',
-    body: 'First git add picks the changes to include. Then git commit saves them with a message.',
-    points: ['git add notes.txt stages one file.', 'git add . stages everything.', 'git commit -m "Add notes" saves it.'],
-    tip: 'Small, frequent commits are easier to undo than huge ones.',
-    secret: 'Make three commits, each with a clear message.',
-  },
-  'git-2-3': {
-    ask: 'I broke my file. Can I go back?',
-    body: 'git log lists your commits. git diff shows what changed. git restore brings a file back to its last saved state.',
-    points: ['git log --oneline shows short history.', 'git diff shows line-by-line changes.', 'git restore file undoes unsaved edits.'],
-    tip: 'Commit before experimenting. Then you can always get back.',
-  },
-  'git-3-1': {
-    ask: 'What is a branch?',
-    body: 'A branch is a parallel copy of your project where you can try something new without touching the main version.',
-    points: ['git branch feature makes one.', 'git switch feature moves onto it.', 'main stays safe while you work.'],
-    tip: 'Name branches after what they do: fix-login, add-dark-mode.',
-  },
-  'git-3-2': {
-    ask: 'What happens when two people change the same line?',
-    body: 'Merging joins branches. If both changed the same line, Git cannot guess, so it marks a conflict for you to fix.',
-    points: ['git merge feature brings it into main.', 'Conflicts show <<<<<<< and >>>>>>> markers.', 'Pick the right lines, delete the markers, commit.'],
-    tip: 'Conflicts are normal. They are a question from Git, not an error.',
-  },
-  'git-3-3': {
-    ask: 'Can we recap Git before the quiz?',
-    body: 'Git saves your project as a series of snapshots. You pick the changes, commit them, then share them.',
-    points: ['git add picks changes, git commit saves them.', 'git push uploads your commits, git pull brings new ones down.', 'A conflict means two branches changed the same lines.'],
-    tip: 'Run git status whenever you are unsure.',
-  },
-  'git-4-1': {
-    ask: 'How do I put my code on GitHub?',
-    body: 'GitHub hosts a copy of your repo online, called a remote. push uploads your commits; pull downloads others’.',
-    points: ['git remote add origin <url> links it.', 'git push sends your commits up.', 'git pull brings new commits down.'],
-    tip: 'Pull before you start work so you begin with the latest version.',
-  },
-  'git-4-2': {
-    ask: 'How do teams agree on changes?',
-    body: 'A pull request asks to merge your branch. Teammates review it, comment and approve before it joins main.',
-    points: ['One branch per change.', 'Open a pull request on GitHub.', 'Reviews catch bugs and share knowledge.'],
-    tip: 'Your GitHub profile is a portfolio. Recruiters really do look at it.',
-    secret: 'Create a profile README on your own GitHub account.',
-  },
-
-  // Stage 3 · Servers & the web
+  // Stage 2 · Servers & the web
   'srv-1-1': {
     ask: 'What actually happens when I open a website?',
     body: 'Your browser (the client) asks another computer (the server) for a page. The server sends it back. That is the web.',
@@ -216,58 +152,7 @@ export const curriculumBriefs: Record<string, Brief> = {
     tip: 'Read the log before guessing. It usually tells you the answer.',
   },
 
-  // Stage 4 · Cloud on AWS
-  'aws-1-1': {
-    ask: 'What is "the cloud", honestly?',
-    body: 'The cloud is other people’s computers that you rent by the minute. AWS has millions of them in data centres around the world.',
-    points: ['No hardware to buy.', 'Pay only for what you use.', 'Scale from one server to thousands.'],
-    tip: 'AWS is the biggest cloud provider. Netflix and Swiggy run on clouds like it.',
-  },
-  'aws-1-2': {
-    ask: 'Where are these computers?',
-    body: 'AWS groups data centres into regions, like Mumbai (ap-south-1). Pick the one closest to your users.',
-    points: ['Closer region = faster site.', 'The free tier lets you learn for free.', 'Always set a billing alarm.'],
-    tip: 'Delete what you are not using. Idle servers still cost money.',
-  },
-  'aws-2-1': {
-    ask: 'Where do I store files in the cloud?',
-    body: 'S3 stores files, called objects, inside buckets. It can even host a whole website with no server at all.',
-    points: ['A bucket is a top-level folder.', 'Objects can be any file.', 'S3 can serve a static website.'],
-    tip: 'Keep buckets private unless you really mean to share them.',
-    secret: 'Plan how you would host your Stage 3 page on S3.',
-  },
-  'aws-2-2': {
-    ask: 'Can I get my own Linux server?',
-    body: 'EC2 gives you a virtual server in minutes. You SSH in and use the same commands you already know.',
-    points: ['Choose an image, like Ubuntu.', 'Choose a size, like t3.micro.', 'Security groups decide which ports are open.'],
-    tip: 'Only open the ports you need: 22 for SSH, 80 and 443 for the web.',
-  },
-  'aws-2-3': {
-    ask: 'Who is allowed to touch my cloud?',
-    body: 'IAM controls who can do what. Give people and programs only the permissions they need, and nothing more.',
-    points: ['Users are people, roles are for programs.', 'Policies list what is allowed.', 'Least privilege: start with nothing.'],
-    tip: 'Never share your root account. Turn on MFA on day one.',
-  },
-  'aws-3-1': {
-    ask: 'Which database should I pick?',
-    body: 'RDS runs classic SQL databases with tables and joins. DynamoDB is a key-value store that scales almost without limits.',
-    points: ['RDS: structured data, complex queries.', 'DynamoDB: huge scale, simple lookups.', 'Both are managed, so AWS handles backups.'],
-    tip: 'Choose by how you will read the data, not by what is trendy.',
-  },
-  'aws-3-2': {
-    ask: 'Can I run code without a server?',
-    body: 'Lambda runs your function only when it is called. API Gateway gives it a web address. You pay per request.',
-    points: ['No server to manage.', 'Scales to zero when idle.', 'Great for APIs and small jobs.'],
-    tip: 'This app’s backend is designed to run on Lambda.',
-  },
-  'aws-3-3': {
-    ask: 'Can we recap the cloud before the quiz?',
-    body: 'AWS has a separate service for each kind of job. Picking the right one is a big part of the skill.',
-    points: ['S3 stores files and can host a static website.', 'IAM decides who can do what.', 'Lambda runs code only when called, so you pay per use.'],
-    tip: 'Least privilege: give only the access that is needed.',
-  },
-
-  // Stage 5 · On-call
+  // Stage 3 · On-call
   'oc-1-1': {
     ask: 'How do I know something is broken?',
     body: 'Logs tell you what happened. Metrics show numbers over time, like latency. Alerts wake you up when a number crosses a line.',
@@ -305,7 +190,7 @@ export const curriculumBriefs: Record<string, Brief> = {
     tip: 'Most outages come right after a change, often a deploy.',
   },
 
-  // Stage 6 · System design
+  // Stage 4 · System design
   'sd-1-1': {
     ask: 'What makes a system "good"?',
     body: 'Three numbers: latency (how fast one request is), throughput (how many per second) and cost. Design is trading them off.',
@@ -366,9 +251,7 @@ export const curriculumTasks: Record<string, LabTask> = {
 
 export const curriculumQuizMap: Record<string, string> = {
   'lx-6-3': 'quiz-pipes',
-  'git-3-3': 'quiz-git',
   'srv-1-3': 'quiz-http',
-  'aws-3-3': 'quiz-aws',
   'oc-2-4': 'quiz-incidents',
 };
 
@@ -384,17 +267,6 @@ export const curriculumQuizzes: Quiz[] = [
     ],
   },
   {
-    id: 'quiz-git',
-    title: 'Git check',
-    lessonId: 'git-3-3',
-    questions: [
-      { id: 'q1', prompt: 'Which command saves a snapshot?', options: ['git status', 'git commit', 'git log', 'git init'], answer: 1, explanation: 'commit records the staged changes as a snapshot.' },
-      { id: 'q2', prompt: 'What must you do before committing a new file?', options: ['git push', 'git add', 'git merge', 'Nothing'], answer: 1, explanation: 'git add stages the file so the commit includes it.' },
-      { id: 'q3', prompt: 'A merge conflict means…', options: ['Git crashed', 'Both branches changed the same lines', 'Your repo is deleted', 'You need a new branch'], answer: 1, explanation: 'Git needs you to choose which lines to keep.' },
-      { id: 'q4', prompt: 'Which command uploads your commits to GitHub?', options: ['git pull', 'git push', 'git clone', 'git add'], answer: 1, explanation: 'push sends commits to the remote.' },
-    ],
-  },
-  {
     id: 'quiz-http',
     title: 'HTTP and the web',
     lessonId: 'srv-1-3',
@@ -403,17 +275,6 @@ export const curriculumQuizzes: Quiz[] = [
       { id: 'q2', prompt: 'Which status means success?', options: ['200', '301', '500', '403'], answer: 0, explanation: '2xx codes mean it worked.' },
       { id: 'q3', prompt: 'What does DNS do?', options: ['Encrypts traffic', 'Turns names into IP addresses', 'Stores files', 'Blocks hackers'], answer: 1, explanation: 'DNS is the internet’s phone book.' },
       { id: 'q4', prompt: 'Which port does HTTPS use?', options: ['22', '80', '443', '3306'], answer: 2, explanation: '443 is HTTPS, 80 is plain HTTP, 22 is SSH.' },
-    ],
-  },
-  {
-    id: 'quiz-aws',
-    title: 'Cloud check',
-    lessonId: 'aws-3-3',
-    questions: [
-      { id: 'q1', prompt: 'Where would you host a static website with no server?', options: ['EC2', 'S3', 'IAM', 'RDS'], answer: 1, explanation: 'S3 can serve static files directly.' },
-      { id: 'q2', prompt: 'Which service controls permissions?', options: ['IAM', 'Lambda', 'S3', 'DynamoDB'], answer: 0, explanation: 'IAM decides who can do what.' },
-      { id: 'q3', prompt: 'What is "least privilege"?', options: ['Give everyone admin', 'Give only the access needed', 'Use the cheapest region', 'Delete old users'], answer: 1, explanation: 'Start with nothing and add only what is needed.' },
-      { id: 'q4', prompt: 'You pay for Lambda…', options: ['Per month, always', 'Per request and run time', 'Per user', 'Never'], answer: 1, explanation: 'Lambda is pay-per-use and costs nothing when idle.' },
     ],
   },
   {

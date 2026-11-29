@@ -84,8 +84,7 @@ export default function WorkspaceScreen() {
     else router.replace('/home');
   };
 
-  const suggestions = task?.check.kind === 'fileExists' ? ['pwd', 'ls', 'cd MyFirstLab', 'touch hello.txt', 'help'] : ['help', 'pwd', 'ls', 'mkdir projects', 'cd ..'];
-  if (lab.lessonId === 'lx-2-1') suggestions.splice(3, 1, 'touch notes.txt');
+  const suggestions = task?.check.kind === 'fileExists' ? ['pwd', 'ls', 'cd ~', 'touch notes.txt', 'help'] : ['help', 'pwd', 'ls', 'mkdir projects', 'cd ..'];
 
   const desktopApps: { icon: IconName; label: string; go: View_; tint: string }[] = [
     { icon: 'folder', label: 'Files', go: 'files', tint: colors.yellow },

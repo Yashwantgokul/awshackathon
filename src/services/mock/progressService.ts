@@ -96,11 +96,11 @@ export function earnedAchievements(input: AchievementInput): string[] {
   if (input.sitePublished) earned.push('first-website');
   if (input.streak >= 30) earned.push('thirty-day-streak');
   earned.push(...input.dsaBadges);
-  const filesModule = courses[0].modules.find((m) => m.id === 'mfc-2');
+  const filesModule = courses.flatMap((c) => c.modules).find((m) => m.id === 'lx-4');
   if (filesModule?.lessons.every((l) => input.completed.has(l.id))) earned.push('file-master');
   const linuxDone = [...input.completed].some((id) => {
     const ctx = findLessonContext(id);
-    return ctx?.course.category === 'linux' || ctx?.module.id === 'mfc-4';
+    return ctx?.course.category === 'linux';
   });
   if (linuxDone) earned.push('linux-beginner');
   if (input.perfectQuiz) earned.push('quiz-whiz');

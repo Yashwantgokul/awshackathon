@@ -22,7 +22,7 @@ import { useAppStore, useProgress } from '@/state/app-store';
 import { colors, space } from '@/theme/tokens';
 import { greetingKey } from '@/utils/format';
 
-const CHALLENGE_LESSON = 'mfc-2-1';
+const CHALLENGE_LESSON = 'lx-1-2';
 
 export default function HomeScreen() {
   const t = useT();
@@ -113,8 +113,8 @@ export default function HomeScreen() {
 
         <DailyChallenge
           heading={t('dailyChallenge')}
-          title="Create your first folder"
-          body="Open the virtual lab and make a folder named MyFirstLab."
+          title="Run your first command"
+          body="Open the virtual lab and make a folder named projects with mkdir."
           reward={50}
           done={completed.has(CHALLENGE_LESSON)}
           onPress={() => openLesson(CHALLENGE_LESSON)}

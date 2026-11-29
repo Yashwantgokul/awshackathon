@@ -2984,65 +2984,6 @@ var avatarPresets = [
 // src/data/courses.ts
 var courses = [
   {
-    id: "my-first-computer",
-    badge: { name: "Computer Champ", art: "trophy" },
-    title: "My First Computer",
-    kicker: "START HERE",
-    description: "Learn the fundamentals of using a computer through simple, practical exercises.",
-    category: "fundamentals",
-    difficulty: "Beginner",
-    tone: "violet",
-    art: "computer",
-    outcomes: [
-      "Know what an operating system does",
-      "Create, rename and organise folders",
-      "Write and save your first document",
-      "Run your first Linux commands"
-    ],
-    modules: [
-      {
-        id: "mfc-1",
-        badge: { name: "Computer Whisperer", art: "screen" },
-        title: "Understanding Computers",
-        lessons: [
-          { id: "mfc-1-1", title: "What is an operating system?", minutes: 6, kind: "read" },
-          { id: "mfc-1-2", title: "Understanding the desktop", minutes: 7, kind: "read" },
-          { id: "mfc-1-3", title: "Getting familiar with files", minutes: 8, kind: "quiz" }
-        ]
-      },
-      {
-        id: "mfc-2",
-        badge: { name: "Folder Keeper", art: "cabinet" },
-        title: "Files and Folders",
-        lessons: [
-          { id: "mfc-2-1", title: "Creating your first folder", minutes: 10, kind: "lab" },
-          { id: "mfc-2-2", title: "Renaming files", minutes: 7, kind: "quiz" },
-          { id: "mfc-2-3", title: "Moving and organising files", minutes: 9, kind: "read" }
-        ]
-      },
-      {
-        id: "mfc-3",
-        badge: { name: "Wordsmith", art: "page" },
-        title: "Working with Documents",
-        lessons: [
-          { id: "mfc-3-1", title: "Creating documents", minutes: 8, kind: "read" },
-          { id: "mfc-3-2", title: "Editing text", minutes: 8, kind: "read" },
-          { id: "mfc-3-3", title: "Saving your work", minutes: 6, kind: "read" }
-        ]
-      },
-      {
-        id: "mfc-4",
-        badge: { name: "Shell Starter", art: "capsule" },
-        title: "Linux Fundamentals",
-        lessons: [
-          { id: "mfc-4-1", title: "Understanding the terminal", minutes: 8, kind: "read" },
-          { id: "mfc-4-2", title: "Basic Linux commands", minutes: 12, kind: "lab" },
-          { id: "mfc-4-3", title: "Navigating directories", minutes: 10, kind: "read" }
-        ]
-      }
-    ]
-  },
-  {
     id: "linux-basics",
     badge: { name: "Terminal Titan", art: "terminal" },
     title: "Linux Terminal",
@@ -3131,67 +3072,10 @@ var courses = [
     ]
   },
   {
-    id: "git-github",
-    badge: { name: "Version Voyager", art: "stack" },
-    title: "Git & GitHub",
-    kicker: "STAGE 2",
-    description: "Save every version of your work, undo mistakes and build with a team.",
-    category: "git",
-    difficulty: "Beginner",
-    tone: "orange",
-    art: "folders",
-    outcomes: [
-      "Track a project with commits",
-      "Travel back in history to undo mistakes",
-      "Work on branches and merge them",
-      "Fix a merge conflict without panicking"
-    ],
-    modules: [
-      {
-        id: "git-1",
-        badge: { name: "Snapshot Taker", art: "capsule" },
-        title: "Why version control",
-        lessons: [
-          { id: "git-1-1", title: "Undo for whole projects", minutes: 6, kind: "read" },
-          { id: "git-1-2", title: "Repos, commits and history", minutes: 7, kind: "read" }
-        ]
-      },
-      {
-        id: "git-2",
-        badge: { name: "First Commit", art: "page" },
-        title: "Your first repo",
-        lessons: [
-          { id: "git-2-1", title: "git init and git status", minutes: 7, kind: "read" },
-          { id: "git-2-2", title: "add and commit", minutes: 8, kind: "read" },
-          { id: "git-2-3", title: "Time travel with log and restore", minutes: 8, kind: "read" }
-        ]
-      },
-      {
-        id: "git-3",
-        badge: { name: "Branch Walker", art: "chip" },
-        title: "Branches and merges",
-        lessons: [
-          { id: "git-3-1", title: "Branches are parallel worlds", minutes: 7, kind: "read" },
-          { id: "git-3-2", title: "Merging and conflicts", minutes: 9, kind: "read" },
-          { id: "git-3-3", title: "Git quiz", minutes: 6, kind: "quiz" }
-        ]
-      },
-      {
-        id: "git-4",
-        badge: { name: "Open Sourcerer", art: "bubble" },
-        title: "GitHub and teamwork",
-        lessons: [
-          { id: "git-4-1", title: "Remotes, push and pull", minutes: 8, kind: "read" },
-          { id: "git-4-2", title: "Pull requests and reviews", minutes: 8, kind: "read" }
-        ]
-      }
-    ]
-  },
-  {
     id: "servers",
     badge: { name: "Server Starter", art: "mug" },
     title: "Servers & the Web",
-    kicker: "STAGE 3",
+    kicker: "STAGE 2",
     description: "What really happens when you open a website, and how to run one yourself.",
     category: "servers",
     difficulty: "Intermediate",
@@ -3226,58 +3110,10 @@ var courses = [
     ]
   },
   {
-    id: "aws-cloud",
-    badge: { name: "Cloud Captain", art: "globe" },
-    title: "Cloud on AWS",
-    kicker: "STAGE 4 \xB7 AWS",
-    description: "Rent the world\u2019s computers by the minute. Host sites, launch servers, store data.",
-    category: "cloud",
-    difficulty: "Intermediate",
-    tone: "yellow",
-    art: "globe",
-    outcomes: [
-      "Explain regions, pay-as-you-go and the free tier",
-      "Host a static website on S3",
-      "Launch an EC2 server and lock it down",
-      "Build an API with Lambda"
-    ],
-    modules: [
-      {
-        id: "aws-1",
-        badge: { name: "Sky Walker", art: "bubble" },
-        title: "What is the cloud?",
-        lessons: [
-          { id: "aws-1-1", title: "Someone else\u2019s computer", minutes: 6, kind: "read" },
-          { id: "aws-1-2", title: "Regions and the free tier", minutes: 7, kind: "read" }
-        ]
-      },
-      {
-        id: "aws-2",
-        badge: { name: "Bucket Boss", art: "cabinet" },
-        title: "Storage and servers",
-        lessons: [
-          { id: "aws-2-1", title: "S3: files in the cloud", minutes: 8, kind: "read" },
-          { id: "aws-2-2", title: "EC2: a server in minutes", minutes: 9, kind: "read" },
-          { id: "aws-2-3", title: "IAM: who can do what", minutes: 8, kind: "read" }
-        ]
-      },
-      {
-        id: "aws-3",
-        badge: { name: "Serverless Sage", art: "bug" },
-        title: "Data and serverless",
-        lessons: [
-          { id: "aws-3-1", title: "RDS or DynamoDB?", minutes: 8, kind: "read" },
-          { id: "aws-3-2", title: "Lambda and API Gateway", minutes: 9, kind: "read" },
-          { id: "aws-3-3", title: "Cloud quiz", minutes: 6, kind: "quiz" }
-        ]
-      }
-    ]
-  },
-  {
     id: "on-call",
     badge: { name: "On-Call Hero", art: "keys" },
     title: "On-Call: Keep It Running",
-    kicker: "STAGE 5 \xB7 INCIDENTS",
+    kicker: "STAGE 3 \xB7 INCIDENTS",
     description: "The site is down at 2 AM. Read the signals, find the root cause, fix it fast.",
     category: "ops",
     difficulty: "Intermediate",
@@ -3315,9 +3151,9 @@ var courses = [
     id: "system-design",
     badge: { name: "Architect", art: "trophy" },
     title: "System Design",
-    kicker: "STAGE 6 \xB7 PRO",
+    kicker: "STAGE 4 \xB7 PRO",
     description: "Design systems for millions of users. Caches, queues, replicas and the trade-offs between them.",
-    category: "cloud",
+    category: "design",
     difficulty: "Advanced",
     tone: "violet",
     art: "docs",
@@ -3407,9 +3243,7 @@ var curriculumTasks = {
 };
 var curriculumQuizMap = {
   "lx-6-3": "quiz-pipes",
-  "git-3-3": "quiz-git",
   "srv-1-3": "quiz-http",
-  "aws-3-3": "quiz-aws",
   "oc-2-4": "quiz-incidents"
 };
 var curriculumQuizzes = [
@@ -3424,17 +3258,6 @@ var curriculumQuizzes = [
     ]
   },
   {
-    id: "quiz-git",
-    title: "Git check",
-    lessonId: "git-3-3",
-    questions: [
-      { id: "q1", prompt: "Which command saves a snapshot?", options: ["git status", "git commit", "git log", "git init"], answer: 1, explanation: "commit records the staged changes as a snapshot." },
-      { id: "q2", prompt: "What must you do before committing a new file?", options: ["git push", "git add", "git merge", "Nothing"], answer: 1, explanation: "git add stages the file so the commit includes it." },
-      { id: "q3", prompt: "A merge conflict means\u2026", options: ["Git crashed", "Both branches changed the same lines", "Your repo is deleted", "You need a new branch"], answer: 1, explanation: "Git needs you to choose which lines to keep." },
-      { id: "q4", prompt: "Which command uploads your commits to GitHub?", options: ["git pull", "git push", "git clone", "git add"], answer: 1, explanation: "push sends commits to the remote." }
-    ]
-  },
-  {
     id: "quiz-http",
     title: "HTTP and the web",
     lessonId: "srv-1-3",
@@ -3443,17 +3266,6 @@ var curriculumQuizzes = [
       { id: "q2", prompt: "Which status means success?", options: ["200", "301", "500", "403"], answer: 0, explanation: "2xx codes mean it worked." },
       { id: "q3", prompt: "What does DNS do?", options: ["Encrypts traffic", "Turns names into IP addresses", "Stores files", "Blocks hackers"], answer: 1, explanation: "DNS is the internet\u2019s phone book." },
       { id: "q4", prompt: "Which port does HTTPS use?", options: ["22", "80", "443", "3306"], answer: 2, explanation: "443 is HTTPS, 80 is plain HTTP, 22 is SSH." }
-    ]
-  },
-  {
-    id: "quiz-aws",
-    title: "Cloud check",
-    lessonId: "aws-3-3",
-    questions: [
-      { id: "q1", prompt: "Where would you host a static website with no server?", options: ["EC2", "S3", "IAM", "RDS"], answer: 1, explanation: "S3 can serve static files directly." },
-      { id: "q2", prompt: "Which service controls permissions?", options: ["IAM", "Lambda", "S3", "DynamoDB"], answer: 0, explanation: "IAM decides who can do what." },
-      { id: "q3", prompt: 'What is "least privilege"?', options: ["Give everyone admin", "Give only the access needed", "Use the cheapest region", "Delete old users"], answer: 1, explanation: "Start with nothing and add only what is needed." },
-      { id: "q4", prompt: "You pay for Lambda\u2026", options: ["Per month, always", "Per request and run time", "Per user", "Never"], answer: 1, explanation: "Lambda is pay-per-use and costs nothing when idle." }
     ]
   },
   {
@@ -3473,32 +3285,6 @@ var curriculumQuizzes = [
 var HOME2 = "/home/student";
 var labTasks = {
   ...curriculumTasks,
-  "mfc-2-1": {
-    id: "task-first-folder",
-    title: "Create your first folder",
-    goal: "Create a folder named MyFirstLab",
-    instructions: [
-      "Tap Files in the bottom toolbar of your virtual computer.",
-      "Tap New folder.",
-      "Type MyFirstLab exactly as shown, then tap Create.",
-      "Open the Task tab and tap Check my work."
-    ],
-    hint: "Folder names are case-sensitive. MyFirstLab is not the same as myfirstlab.",
-    check: { kind: "dirExists", path: `${HOME2}/MyFirstLab` }
-  },
-  "mfc-4-2": {
-    id: "task-hello-file",
-    title: "Make a file with a command",
-    goal: "Create hello.txt inside MyFirstLab",
-    instructions: [
-      "Open Terminal in your virtual computer.",
-      "Type  cd MyFirstLab  and press Run.",
-      "Type  touch hello.txt  and press Run.",
-      "Type  ls  to see your new file, then check your work."
-    ],
-    hint: "If MyFirstLab does not exist yet, create it first with  mkdir MyFirstLab",
-    check: { kind: "fileExists", path: `${HOME2}/MyFirstLab/hello.txt` }
-  },
   "lx-1-2": {
     id: "task-projects-dir",
     title: "Your first command",
@@ -3527,81 +3313,11 @@ var labTasks = {
 };
 var lessonQuizzes = {
   ...curriculumQuizMap,
-  "mfc-1-3": "quiz-files-basics",
-  "mfc-2-2": "quiz-folders",
   "lx-2-2": "quiz-linux-ls"
 };
 
 // src/data/quizzes.ts
 var quizzes = [
-  {
-    id: "quiz-folders",
-    title: "Files and folders check",
-    lessonId: "mfc-2-2",
-    questions: [
-      {
-        id: "q1",
-        prompt: "What is a folder used for?",
-        options: [
-          "Making the computer run faster",
-          "Organising files into groups",
-          "Connecting to the internet",
-          "Charging the battery"
-        ],
-        answer: 1,
-        explanation: "Folders group related files together, like bags that keep your belongings organised."
-      },
-      {
-        id: "q2",
-        prompt: "What does the mkdir command do?",
-        options: ["Deletes a folder", "Lists files", "Creates a new folder", "Shows the date"],
-        answer: 2,
-        explanation: 'mkdir stands for "make directory". Directory is another word for folder.'
-      },
-      {
-        id: "q3",
-        prompt: "Which component stores your files, even when the power is off?",
-        options: ["RAM (memory)", "The screen", "Storage (hard drive or SSD)", "The keyboard"],
-        answer: 2,
-        explanation: "Storage keeps files permanently. RAM only holds things while the computer is on."
-      },
-      {
-        id: "q4",
-        prompt: "You rename holiday.jpg. Which new name is best?",
-        options: ["holiday", "beach-trip-2025.jpg", "beach trip!!.txt", "IMG_1.jpg"],
-        answer: 1,
-        explanation: "It describes the photo, uses dashes instead of spaces, and keeps the .jpg ending."
-      }
-    ]
-  },
-  {
-    id: "quiz-files-basics",
-    title: "Files basics",
-    lessonId: "mfc-1-3",
-    questions: [
-      {
-        id: "q1",
-        prompt: "What does the ending .txt tell the computer?",
-        options: ["The file is a picture", "The file is plain text", "The file is a folder", "The file is hidden"],
-        answer: 1,
-        explanation: "The ending, or extension, describes the file type. .txt means plain text."
-      },
-      {
-        id: "q2",
-        prompt: "What is an operating system?",
-        options: ["A web browser", "The main program that runs the computer", "A type of keyboard", "A game"],
-        answer: 1,
-        explanation: "The OS manages apps, memory, files and hardware."
-      },
-      {
-        id: "q3",
-        prompt: "Why should you save your work?",
-        options: ["To move it from memory to storage", "To print it", "To delete it", "To make it bigger"],
-        answer: 0,
-        explanation: "Saving writes your work to storage, so it is kept after you close the app."
-      }
-    ]
-  },
   {
     id: "quiz-linux-ls",
     title: "Listing files",

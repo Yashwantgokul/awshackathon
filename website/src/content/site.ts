@@ -5,7 +5,7 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:4321",
   tagline: "Learn computers by using one.",
   description:
-    "Uptime puts a real Linux computer, a code editor and a cloud lab on the phone you already own. Short lessons with Byte, real commands, real checks, six stages from your first folder to system design.",
+    "Uptime puts a real Linux computer, a code editor and a cloud lab on the phone you already own. Short lessons with Byte, real commands, real checks, four stages from your first command to system design.",
   team: "Team Stack Wars",
   repo: "https://github.com/Yashwantgokul/awshackathon",
   /** Where the buttons go. Update once the web app and APK are hosted. */
@@ -26,8 +26,8 @@ export const nav = [
 
 export const commands = [
   "pwd", "ls -a", "cd ~/projects", "mkdir site", "grep error app.log", "cat note.txt | unlock",
-  "sort -n | tail -3", "chmod +x deploy.sh", "git init", "git commit -m \"first\"", "git merge feature",
-  "curl -I localhost", "ssh student@server", "tail -f /var/log/nginx/error.log", "aws s3 ls",
+  "sort -n | tail -3", "chmod +x deploy.sh",
+  "curl -I localhost", "ssh student@server", "tail -f /var/log/nginx/error.log",
 ];
 
 /** The sticky scrollytelling tour: one real screen per step. */
@@ -112,13 +112,6 @@ export type Stage = {
 
 export const stages: Stage[] = [
   {
-    n: "0", kicker: "Start here", title: "My First Computer",
-    blurb: "For someone who has never used a computer. What an operating system is, files and folders, documents, then the first Linux commands.",
-    level: "Beginner", lessons: 12, time: "1h 39m", badge: "Computer Champ", badgeArt: "screen",
-    modules: ["Understanding computers", "Files and folders", "Working with documents", "Linux fundamentals"],
-    screen: "s-course-basics", color: "#7F7BDE", ink: "#fff",
-  },
-  {
     n: "1", kicker: "Hands-on lab", title: "Linux Terminal",
     blurb: "Talk to a computer by typing. The commands engineers use every day, practised in a real container.",
     level: "Beginner", lessons: 20, time: "2h 33m", badge: "Terminal Titan", badgeArt: "terminal",
@@ -126,35 +119,21 @@ export const stages: Stage[] = [
     screen: "s-course-linux-basics", color: "#222226", ink: "#fff",
   },
   {
-    n: "2", kicker: "Version control", title: "Git & GitHub",
-    blurb: "Save every version of your work, undo mistakes, branch, merge, fix a conflict and open a pull request.",
-    level: "Beginner", lessons: 10, time: "1h 14m", badge: "Version Voyager", badgeArt: "stack",
-    modules: ["Why version control", "Your first repo", "Branches and merges", "GitHub and teamwork"],
-    screen: "s-course-git", color: "#F29A5C", ink: "#1E1E22",
-  },
-  {
-    n: "3", kicker: "The web", title: "Servers & the Web",
+    n: "2", kicker: "The web", title: "Servers & the Web",
     blurb: "What really happens when you open a website. IP, ports, DNS, SSH, serving a page and reading the logs when it breaks.",
     level: "Intermediate", lessons: 6, time: "46m", badge: "Server Starter", badgeArt: "mug",
     modules: ["How the web works", "Run your own server"],
     screen: "s-course-servers", color: "#C9C6F5", ink: "#1E1E22",
   },
   {
-    n: "4", kicker: "AWS", title: "Cloud on AWS",
-    blurb: "Rent the world's computers by the minute. S3, EC2, IAM, RDS or DynamoDB, Lambda and API Gateway.",
-    level: "Intermediate", lessons: 8, time: "1h 1m", badge: "Cloud Captain", badgeArt: "globe",
-    modules: ["What is the cloud?", "Storage and servers", "Data and serverless"],
-    screen: "s-course-aws", color: "#F7C94E", ink: "#1E1E22",
-  },
-  {
-    n: "5", kicker: "Incidents", title: "On-Call",
+    n: "3", kicker: "Incidents", title: "On-Call",
     blurb: "The site is down at 2 AM. Read logs, metrics and alerts, find the root cause and fix it. RCA Arena is the practice round.",
     level: "Intermediate", lessons: 6, time: "44m", badge: "On-Call Hero", badgeArt: "keys",
     modules: ["Reading the signals", "Classic incidents"],
     screen: "s-course-oncall", color: "#BFE3CF", ink: "#1E1E22",
   },
   {
-    n: "6", kicker: "Pro", title: "System Design",
+    n: "4", kicker: "Pro", title: "System Design",
     blurb: "Caches, queues, replicas and the trade-offs between them. Then deploy a design on real infrastructure and load-test it.",
     level: "Advanced", lessons: 4, time: "33m", badge: "Architect", badgeArt: "chip",
     modules: ["Thinking in systems"],
@@ -212,7 +191,7 @@ export const arenas: Arena[] = [
 
 export const faqs: [string, string][] = [
   ["Do I need a laptop?", "No. Uptime is built for the phone you already own. The Linux machine runs in the cloud and streams to the app, and command chips and a keys bar make typing on a small screen easy. It also runs in a browser on a laptop."],
-  ["I have never used a computer. Can I start?", "Yes. Stage 0, My First Computer, starts with what an operating system is and how files and folders work, before you type a single command."],
+  ["I have never used a terminal. Can I start?", "Yes. Stage 1, Linux Terminal, starts with what a shell is and your first command, with a checked task after each short lesson."],
   ["Is the Linux lab a real computer?", "Yes. When you sign in with Google, each lab is a private Linux container on AWS Fargate with a terminal, a file manager and a full desktop. Without an account the lab is simulated on your device, so every lesson still works."],
   ["Is my code safe to run?", "Student programs run in an isolated Lambda inside a VPC with no internet route and a role that can only write logs. It never sees the hidden tests."],
   ["Which languages does the app speak?", "The interface is in English and Tamil. Lessons are in English for now, with full Tamil lesson content next, then Hindi."],
