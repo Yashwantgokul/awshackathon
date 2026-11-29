@@ -84,13 +84,13 @@ All screens below show a sample student, **Asha Menon**. A real account starts a
 
 Signing in is one tap. Byte says hi, then asks a few questions (name, college, year) and shows a one minute guide to the whole app.
 
-<table><tr><td align="center"><img src="docs/screenshots/sign-in.png" width="190" alt="Sign in screen with Byte"><br><sub><b>Welcome</b></sub></td><td align="center"><img src="docs/screenshots/onboarding-profile.png" width="190" alt="Tell us about you"><br><sub><b>About you</b></sub></td><td align="center"><img src="docs/screenshots/guide.png" width="190" alt="App guide"><br><sub><b>App guide</b></sub></td><td align="center"><img src="docs/screenshots/home.png" width="190" alt="Home"><br><sub><b>Home</b></sub></td></tr></table>
+<table width="100%"><tr><td align="center" width="25%"><img src="docs/screenshots/sign-in.png" width="190" alt="Sign in screen with Byte"><br><sub><b>Welcome</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/onboarding-profile.png" width="190" alt="Tell us about you"><br><sub><b>About you</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/guide.png" width="190" alt="App guide"><br><sub><b>App guide</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/home.png" width="190" alt="Home"><br><sub><b>Home</b></sub></td></tr></table>
 
 ### Learn
 
 Every lesson is a short chat. Byte explains an idea, then a **quick check** appears. You answer it before you can continue, so the idea sticks. Modules end with a quiz and a badge.
 
-<table><tr><td align="center"><img src="docs/screenshots/learn.png" width="190" alt="Learn tab"><br><sub><b>Courses</b></sub></td><td align="center"><img src="docs/screenshots/course.png" width="190" alt="Linux Terminal course"><br><sub><b>Course map</b></sub></td><td align="center"><img src="docs/screenshots/lesson-idea.png" width="190" alt="Lesson idea"><br><sub><b>The idea</b></sub></td><td align="center"><img src="docs/screenshots/lesson-check.png" width="190" alt="Quick check"><br><sub><b>Quick check</b></sub></td></tr></table>
+<table width="100%"><tr><td align="center" width="25%"><img src="docs/screenshots/learn.png" width="190" alt="Learn tab"><br><sub><b>Courses</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/course.png" width="190" alt="Linux Terminal course"><br><sub><b>Course map</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/lesson-idea.png" width="190" alt="Lesson idea"><br><sub><b>The idea</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/lesson-check.png" width="190" alt="Quick check"><br><sub><b>Quick check</b></sub></td></tr></table>
 
 Five courses: **Linux Terminal** (40 lessons), **Servers and the Web** (11), **On-Call** (11), **System Design** (16) and **Build Your First Website** (12).
 
@@ -98,28 +98,28 @@ Five courses: **Linux Terminal** (40 lessons), **Servers and the Web** (11), **O
 
 The Labs tab holds every hands-on challenge as one big card. The System Design Lab is the headline.
 
-<table><tr><td align="center"><img src="docs/screenshots/labs.png" width="190" alt="Labs tab"><br><sub><b>Labs</b></sub></td><td align="center"><img src="docs/screenshots/design.png" width="190" alt="System Design Lab"><br><sub><b>System Design</b></sub></td><td align="center"><img src="docs/screenshots/design-start.png" width="190" alt="Results Day"><br><sub><b>Results Day</b></sub></td><td align="center"><img src="docs/screenshots/rca.png" width="190" alt="RCA Arena"><br><sub><b>RCA Arena</b></sub></td></tr></table>
+<table width="100%"><tr><td align="center" width="25%"><img src="docs/screenshots/labs.png" width="190" alt="Labs tab"><br><sub><b>Labs</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/design.png" width="190" alt="System Design Lab"><br><sub><b>System Design</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/design-start.png" width="190" alt="Results Day"><br><sub><b>Results Day</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/rca.png" width="190" alt="RCA Arena"><br><sub><b>RCA Arena</b></sub></td></tr></table>
 
-<table><tr><td align="center"><img src="docs/screenshots/dsa-map.png" width="190" alt="DSA Quest map"><br><sub><b>DSA Quest</b></sub></td><td align="center"><img src="docs/screenshots/dsa-problem.png" width="190" alt="DSA problem"><br><sub><b>Problem</b></sub></td><td align="center"><img src="docs/screenshots/hunt.png" width="190" alt="Kurinji Key Hunt"><br><sub><b>Key Hunt</b></sub></td><td align="center"><img src="docs/screenshots/ide.png" width="190" alt="Code editor"><br><sub><b>Code editor</b></sub></td></tr></table>
+<table width="100%"><tr><td align="center" width="25%"><img src="docs/screenshots/dsa-map.png" width="190" alt="DSA Quest map"><br><sub><b>DSA Quest</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/dsa-problem.png" width="190" alt="DSA problem"><br><sub><b>Problem</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/hunt.png" width="190" alt="Kurinji Key Hunt"><br><sub><b>Key Hunt</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/ide.png" width="190" alt="Code editor"><br><sub><b>Code editor</b></sub></td></tr></table>
 
 **On the real machines.** These two were captured from a real Linux container on AWS: the Key Hunt terminal with a key to find, and the full desktop streamed to the phone.
 
-<table><tr>
-<td align="center"><img src="docs/screenshots/hunt-terminal.png" width="190" alt="Key Hunt terminal on a real Linux container"><br><sub><b>Key Hunt terminal</b></sub></td>
-<td align="center"><img src="docs/screenshots/desktop-real.png" width="190" alt="Real Linux desktop streamed to a phone"><br><sub><b>Linux desktop</b></sub></td>
-<td align="center"><img src="docs/screenshots/web-editor.png" width="190" alt="Web Lab editor"><br><sub><b>Web Lab editor</b></sub></td>
-<td align="center"><img src="docs/screenshots/web-preview.png" width="190" alt="Web Lab live preview"><br><sub><b>Live preview</b></sub></td>
+<table width="100%"><tr>
+<td align="center" width="25%"><img src="docs/screenshots/hunt-terminal.png" width="190" alt="Key Hunt terminal on a real Linux container"><br><sub><b>Key Hunt terminal</b></sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/desktop-real.png" width="190" alt="Real Linux desktop streamed to a phone"><br><sub><b>Linux desktop</b></sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/web-editor.png" width="190" alt="Web Lab editor"><br><sub><b>Web Lab editor</b></sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/web-preview.png" width="190" alt="Web Lab live preview"><br><sub><b>Live preview</b></sub></td>
 </tr></table>
 
 ### Rewards that explain themselves
 
 The Me tab says what XP, coins, badges and streaks are for, and links each one to its screen.
 
-<table><tr><td align="center"><img src="docs/screenshots/me.png" width="190" alt="Me tab"><br><sub><b>Me</b></sub></td><td align="center"><img src="docs/screenshots/progress.png" width="190" alt="Progress and quests"><br><sub><b>Progress</b></sub></td><td align="center"><img src="docs/screenshots/shop.png" width="190" alt="Shop"><br><sub><b>Shop</b></sub></td><td align="center"><img src="docs/screenshots/achievements.png" width="190" alt="Achievements"><br><sub><b>Achievements</b></sub></td></tr></table>
+<table width="100%"><tr><td align="center" width="25%"><img src="docs/screenshots/me.png" width="190" alt="Me tab"><br><sub><b>Me</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/progress.png" width="190" alt="Progress and quests"><br><sub><b>Progress</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/shop.png" width="190" alt="Shop"><br><sub><b>Shop</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/achievements.png" width="190" alt="Achievements"><br><sub><b>Achievements</b></sub></td></tr></table>
 
 ### Share what you learned
 
-<table><tr><td align="center"><img src="docs/screenshots/certificate.png" width="190" alt="Lesson certificate"><br><sub><b>Certificate</b></sub></td><td align="center"><img src="docs/screenshots/profile-card.png" width="190" alt="Profile card"><br><sub><b>Profile card</b></sub></td><td align="center"><img src="docs/screenshots/settings.png" width="190" alt="Settings"><br><sub><b>Settings</b></sub></td><td align="center"><img src="docs/screenshots/privacy.png" width="190" alt="Privacy"><br><sub><b>Privacy</b></sub></td></tr></table>
+<table width="100%"><tr><td align="center" width="25%"><img src="docs/screenshots/certificate.png" width="190" alt="Lesson certificate"><br><sub><b>Certificate</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/profile-card.png" width="190" alt="Profile card"><br><sub><b>Profile card</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/settings.png" width="190" alt="Settings"><br><sub><b>Settings</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/privacy.png" width="190" alt="Privacy"><br><sub><b>Privacy</b></sub></td></tr></table>
 
 The **profile card** is a live image link for a GitHub README. It shows only name, avatar, rank and progress, never college, year, bio or email.
 
@@ -127,11 +127,11 @@ The **profile card** is a live image link for a GitHub README. It shows only nam
 
 Four native widgets keep the habit in sight. They are built with `expo-widgets` (SwiftUI on iOS, Jetpack Compose on Android) and refresh whenever progress changes.
 
-<table><tr>
-<td align="center"><img src="docs/widget-streak.png" width="150" alt="Streak widget"><br><sub><b>Streak</b></sub></td>
-<td align="center"><img src="docs/widget-profile.png" width="150" alt="Profile widget"><br><sub><b>Profile</b></sub></td>
-<td align="center"><img src="docs/widget-continue.png" width="230" alt="Continue learning widget"><br><sub><b>Continue</b></sub></td>
-<td align="center"><img src="docs/widget-heatmap.png" width="230" alt="Learning heatmap widget"><br><sub><b>Heatmap</b></sub></td>
+<table width="100%"><tr>
+<td align="center" width="25%"><img src="docs/widget-streak.png" width="150" alt="Streak widget"><br><sub><b>Streak</b></sub></td>
+<td align="center" width="25%"><img src="docs/widget-profile.png" width="150" alt="Profile widget"><br><sub><b>Profile</b></sub></td>
+<td align="center" width="25%"><img src="docs/widget-continue.png" width="230" alt="Continue learning widget"><br><sub><b>Continue</b></sub></td>
+<td align="center" width="25%"><img src="docs/widget-heatmap.png" width="230" alt="Learning heatmap widget"><br><sub><b>Heatmap</b></sub></td>
 </tr></table>
 
 <sub>Widget images are previews rendered from the same layouts. Widgets are native, so install the Android APK to see them. Expo Go does not show them.</sub>
