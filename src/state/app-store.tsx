@@ -123,6 +123,8 @@ function mergeSnapshot(base: AppState, raw: Record<string, unknown>): AppState {
     if (sameKind) next[key] = value;
   }
   next.activity = uniqueActivity(next.activity as ActivityItem[]);
+  // Fills in any part an older or newer save leaves out.
+  next.design = { ...base.design, ...(next.design as AppState['design']) };
   return next as unknown as AppState;
 }
 
@@ -209,7 +211,7 @@ const initialState: AppState = {
   inventory: { freeze: 1, boost: 0, frame: 0 },
   rca: { rating: RCA_START_RATING, played: {} },
   hunt: { studentKey: Math.random().toString(36).slice(2, 12), cleared: {} },
-  design: { passed: {}, checks: {} },
+  design: { passed: {}, checks: {}, runs: {} },
   publishedSites: [],
   dsaBadges: [],
   lab: idleLab(),
@@ -464,14 +466,14 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           if (existing.some((c) => c.at === result.at)) return s;
           const checks = { ...all, [result.scenarioId]: [result, ...existing].slice(0, 10) };
           const passed = s.design.passed ?? {};
-          if (!result.passed || passed[result.scenarioId]) return { ...s, design: { passed, checks } };
+          if (!result.passed || passed[result.scenarioId]) return { ...s, design: { ...s.design, passed, checks } };
           const weekly = [...s.weeklyMinutes];
           const firstToday = weekly[weekly.length - 1] === 0;
           const mins = 5;
           weekly[weekly.length - 1] += mins;
           const next: AppState = {
             ...s,
-            design: { checks, passed: { ...passed, [result.scenarioId]: true } },
+            design: { ...s.design, checks, passed: { ...passed, [result.scenarioId]: true } },
             xp: s.xp + reward.xp,
             coins: s.coins + reward.coins,
             streak: firstToday ? s.streak + 1 : s.streak,
@@ -578,7 +580,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         if (!raw) return;
         const saved = JSON.parse(raw) as Partial<AppState>;
         const activity = Array.isArray(saved.activity) ? uniqueActivity(saved.activity) : initialState.activity;
-        commit(rollDay({ ...initialState, ...saved, activity, lab: idleLab(), lastReward: null }));
+        const design = { ...initialState.design, ...saved.design };
+        commit(rollDay({ ...initialState, ...saved, activity, design, lab: idleLab(), lastReward: null }));
       })
       .catch(() => {})
       .finally(() => setHydrated(true));
