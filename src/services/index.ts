@@ -89,10 +89,17 @@ export const designLabService: DesignLabService = {
   get available() {
     return LAB_API_URL ? dockerDesignService.available : useCloudLab;
   },
+  get pollMs() {
+    return activeDesign().pollMs;
+  },
   listScenarios: () => activeDesign().listScenarios(),
-  startRun: (scenarioId, decisions, studentKey) => activeDesign().startRun(scenarioId, decisions, studentKey),
-  getRun: (ticket) => activeDesign().getRun(ticket),
-  cancelRun: (ticket) => activeDesign().cancelRun(ticket),
+  start: (scenarioId, studentKey, decisions) => activeDesign().start(scenarioId, studentKey, decisions),
+  state: (ticket) => activeDesign().state(ticket),
+  apply: (ticket, decisions) => activeDesign().apply(ticket, decisions),
+  traffic: (ticket, level) => activeDesign().traffic(ticket, level),
+  check: (ticket) => activeDesign().check(ticket),
+  stop: (ticket) => activeDesign().stop(ticket),
+  liveUrl: (state) => activeDesign().liveUrl(state),
 };
 // Signed-in students run code on the AWS sandbox; guests use the in-app practice runner.
 const activeRunner = (): CodeRunnerService => (useCloudLab ? cloudCodeRunner : mockCodeRunner);

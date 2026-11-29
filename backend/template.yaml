@@ -429,6 +429,41 @@ Resources:
           Type: HttpApi
           Properties: {ApiId: !Ref Api, Path: '/sites/{id}', Method: DELETE}
 
+  # ---------------------------------------------------------------- Profile cards
+  # Shareable cards for GitHub READMEs. The saved copy lives in the sites bucket (live/_cards/);
+  # the live one is drawn on each request, so that one route needs no sign-in.
+  CardFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: card.handler
+      MemorySize: 512
+      Environment:
+        Variables:
+          SITES_BUCKET: !Ref SitesBucket
+          SITES_HOST: !GetAtt SitesDistribution.DomainName
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AppTable
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: [s3:PutObject, s3:DeleteObject]
+              Resource: !Sub ${SitesBucket.Arn}/live/_cards/*
+      Events:
+        Mine:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /me/card, Method: GET}
+        Publish:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /me/card, Method: POST}
+        Remove:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /me/card, Method: DELETE}
+        Live:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/card/{id}', Method: GET, Auth: {Authorizer: NONE}}
+
   # ---------------------------------------------------------------- Virtual lab
   LabRepository:
     Type: AWS::ECR::Repository
