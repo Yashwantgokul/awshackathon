@@ -25,8 +25,11 @@ const agent = new http.Agent({ keepAlive: true, maxSockets: 700, maxFreeSockets:
 class GaveUp extends Error {}
 
 function newBucket(t) {
-  return { t, arrivals: 0, good: 0, slow: 0, failed: 0, requests: 0, ok: 0, errors: 0, timeouts: 0, queued: 0, limited: 0, refreshes: 0, durations: [] };
+  return { t, arrivals: 0, good: 0, slow: 0, failed: 0, requests: 0, ok: 0, errors: 0, timeouts: 0, queued: 0, limited: 0, refreshes: 0, crashed: 0, durations: [] };
 }
+
+/** A second counts as "site down" when most answers were the load balancer's crash page. */
+const wasDown = (b) => b.crashed > 0 && b.crashed >= b.ok;
 
 function percentile(sorted, p) {
   if (!sorted.length) return null;
@@ -102,6 +105,15 @@ export function startCrowd(scenario) {
     notes: {},
   };
   const checkWindow = { from: 0, to: 0, open: 0, tally: null };
+  let noteSeq = 0;
+
+  /** A plain-language note from the scenario (for example "a new travel day opened"), shown as an event. */
+  function say(kind, text) {
+    const list = (state.notes.events ??= []);
+    noteSeq += 1;
+    list.push({ seq: noteSeq, at: Date.now(), kind, text });
+    while (list.length > 10) list.shift();
+  }
 
   function bucket() {
     const t = Math.floor(Date.now() / 1000);
@@ -132,6 +144,8 @@ export function startCrowd(scenario) {
           const now = bucket();
           now.durations.push(res.ms);
           if (res.status < 400) now.ok += 1;
+          // No app server was alive to answer: the load balancer served its 500 page.
+          if (res.headers['x-crashed']) now.crashed += 1;
           return res;
         } catch (error) {
           const now = bucket();
@@ -295,19 +309,22 @@ export function startCrowd(scenario) {
     tick += 1;
     await sampleDb().catch(() => {});
     await sampleCache().catch(() => {});
-    if (spec.truth && tick % 2 === 0) {
-      state.truth = await spec.truth(monitorDb, state).catch(() => state.truth);
+    if (tick % 2 === 0) {
+      const scenarioTruth = spec.truth ? await spec.truth(monitorDb, state).catch(() => state.truth) : {};
+      // Seconds in the last minute when the site was down for everyone.
+      const downSeconds = state.buckets.slice(-61, -1).filter(wasDown).length;
+      state.truth = { ...scenarioTruth, downSeconds };
     }
   }, 1000).unref();
 
-  if (spec.background) spec.background({ state, rates, call, bucket, sleep, record });
+  if (spec.background) spec.background({ state, rates, call, bucket, sleep, record, db: monitorDb, say });
 
   // ---- The graded test: the scenario's peak traffic, measured on a fixed window.
   async function runCheck({ warmupSeconds = 6, seconds = 20 } = {}) {
     const previous = state.level;
     state.check = { status: 'running', phase: 'warmup', startedAt: Date.now(), seconds: warmupSeconds + seconds };
     setLevel('peak');
-    if (spec.beforeCheck) await spec.beforeCheck(monitorDb, state).catch(() => {});
+    if (spec.beforeCheck) await spec.beforeCheck(monitorDb, state, { say }).catch(() => {});
     await sleep(warmupSeconds * 1000);
     checkWindow.tally = { good: 0, slow: 0, failed: 0 };
     checkWindow.open = 0;
@@ -320,7 +337,10 @@ export function startCrowd(scenario) {
     while (checkWindow.open > 0 && Date.now() < waitUntil) await sleep(250);
     const tally = checkWindow.tally;
     checkWindow.tally = null;
-    const truth = spec.truth ? await spec.truth(monitorDb, state).catch(() => null) : null;
+    const from = Math.floor(checkWindow.from / 1000);
+    const to = Math.floor(checkWindow.to / 1000);
+    const downSeconds = state.buckets.filter((b) => b.t >= from && b.t < to && wasDown(b)).length;
+    const truth = { ...((spec.truth ? await spec.truth(monitorDb, state).catch(() => null) : null) ?? {}), downSeconds };
     const total = tally.good + tally.slow + tally.failed + Math.max(0, checkWindow.open);
     state.check = {
       status: 'done',
@@ -390,6 +410,11 @@ export function startCrowd(scenario) {
         if (req.method === 'GET' && pathname === '/health') return reply(200, { ok: true });
         if (req.method === 'GET' && pathname === '/stats') return reply(200, stats());
         if (req.method === 'POST' && pathname === '/level') return reply(setLevel(body.level) ? 200 : 400, { level: state.level });
+        // A new design has fully replaced the old one. Some scenarios start their counts again here.
+        if (req.method === 'POST' && pathname === '/deployed') {
+          if (spec.afterDeploy && state.check.status !== 'running') void spec.afterDeploy(monitorDb, state, { say }).catch(() => {});
+          return reply(200, { ok: true });
+        }
         if (req.method === 'POST' && pathname === '/check') {
           if (state.check.status === 'running') return reply(409, { error: 'A check is already running.' });
           void runCheck(body).catch((error) => {

@@ -96,20 +96,23 @@ export const clientGone = (req) => !req.socket || req.socket.destroyed;
 export class ClientGone extends Error {}
 
 /**
- * Runs at most `size` expensive jobs at once, like a real server's worker pool:
- * - jobs whose visitor has already left are dropped before they start, so no CPU is spent on
- *   answers nobody will read;
- * - jobs that wait in line longer than `maxWaitMs` are turned away with "503 Server busy",
- *   as overloaded servers do, instead of making everyone wait forever.
+ * Runs at most `size` expensive jobs at once, like a real server's worker pool. With the
+ * defaults it protects the server:
+ * - jobs whose visitor has already left are dropped before they start (`dropAbandoned`), so no
+ *   CPU is spent on answers nobody will read;
+ * - jobs that wait in line longer than `maxWaitMs` are turned away with "503 Server busy";
+ * - once `maxQueue` jobs are waiting, new ones are turned away at once.
+ * With `maxWaitMs: Infinity, dropAbandoned: false` and no `maxQueue`, the line grows without
+ * limit, as on a server with no overload protection.
  */
-export function createGate(size, { maxWaitMs = 6000 } = {}) {
+export function createGate(size, { maxWaitMs = 6000, maxQueue = Infinity, dropAbandoned = true } = {}) {
   let running = 0;
   const waiting = [];
   const next = () => {
     while (running < size && waiting.length) {
       const entry = waiting.shift();
       clearTimeout(entry.timer);
-      if (clientGone(entry.req)) {
+      if (dropAbandoned && clientGone(entry.req)) {
         entry.reject(new ClientGone());
         continue;
       }
@@ -125,13 +128,19 @@ export function createGate(size, { maxWaitMs = 6000 } = {}) {
   };
   return (req, job) =>
     new Promise((resolve, reject) => {
+      if (waiting.length >= maxQueue) {
+        reject(new HttpError(503, 'The server is busy. Please try again in a moment.'));
+        return;
+      }
       const entry = { req, job, resolve, reject, timer: null };
-      entry.timer = setTimeout(() => {
-        const at = waiting.indexOf(entry);
-        if (at < 0) return;
-        waiting.splice(at, 1);
-        reject(new HttpError(503, 'The server is busy. Please refresh and try again.'));
-      }, maxWaitMs);
+      if (Number.isFinite(maxWaitMs)) {
+        entry.timer = setTimeout(() => {
+          const at = waiting.indexOf(entry);
+          if (at < 0) return;
+          waiting.splice(at, 1);
+          reject(new HttpError(503, 'The server is busy. Please refresh and try again.'));
+        }, maxWaitMs);
+      }
       waiting.push(entry);
       next();
     });
