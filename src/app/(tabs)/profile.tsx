@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Avatar, SectionHeader } from '@/components/common/bits';
+import { Button } from '@/components/common/button';
 import { Icon } from '@/components/common/icon';
 import { ProgressBar } from '@/components/common/progress';
 import { Row, RowGroup } from '@/components/common/rows';
@@ -125,6 +126,8 @@ export default function ProfileScreen() {
           </Pressable>
         </View>
 
+        <Button label="Share my profile card" icon="externalLink" variant="secondary" size="md" onPress={() => router.push('/profile-card')} />
+
         {inProgress.length > 0 && (
           <View style={styles.section}>
             <SectionHeader title="Courses in progress" />
@@ -166,6 +169,7 @@ export default function ProfileScreen() {
 
         <RowGroup title="Account">
           <Row icon="user" label="Edit profile" detail="Name, photo, school" onPress={() => router.push('/profile-edit')} bubble={colors.lilacSoft} tint={colors.violetDeep} />
+          <Row icon="file" label="My certificates" detail="Download for lessons and courses" onPress={() => router.push('/certificates')} bubble={colors.yellowSoft} tint="#8A6A12" />
           <Row icon="globe" label="My Sites" detail="Links, QR codes, versions" onPress={() => router.push('/web-lab/sites')} bubble={colors.greenSoft} tint={colors.green} />
           <Row icon="translate" label="Language" value={language?.native} onPress={() => router.push({ pathname: '/onboarding/language', params: { from: 'settings' } })} bubble={colors.peach} tint={colors.orangeDeep} />
           <Row icon="bell" label="Notifications" value={state.settings.reminders ? 'On' : 'Off'} onPress={() => router.push('/settings')} bubble={colors.yellowSoft} tint="#8A6A12" />

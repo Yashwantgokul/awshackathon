@@ -35,4 +35,5 @@ await build({
 });
 
 await build({ ...common, entryPoints: [join(root, 'backend/judge/hunt-entry.mjs')], outfile: join(root, 'backend/src/hunt-bundle.mjs') });
-console.log('Judge and Key Hunt bundles built.');
+await build({ ...common, entryPoints: [join(root, 'backend/judge/card-entry.mjs')], outfile: join(root, 'backend/src/card-bundle.mjs') });
+console.log('Judge, Key Hunt and profile card bundles built.');
