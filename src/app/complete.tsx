@@ -20,8 +20,6 @@ import { colors, radii, space } from '@/theme/tokens';
 import { certificateFor } from '@/utils/certificate';
 
 const headlines: Record<string, string> = {
-  'mfc-2-1': 'You created your first folder.',
-  'mfc-4-2': 'You made a file using the terminal.',
   'lx-1-2': 'You ran your first Linux command.',
   'lx-2-1': 'You created a file with touch.',
   'lx-2-3': 'You built a real project folder.',

@@ -15,9 +15,9 @@ export function Path() {
         <div className="grid items-end gap-6 lg:grid-cols-[1.3fr_1fr]">
           <div>
             <Reveal><p className="eyebrow text-violet-deep">The learning path</p></Reveal>
-            <SplitHeading text="From your first folder to system design." accent={["design."]} className="display mt-5 text-[clamp(2.4rem,5vw,4.2rem)]" />
+            <SplitHeading text="From your first command to system design." accent={["design."]} className="display mt-5 text-[clamp(2.4rem,5vw,4.2rem)]" />
           </div>
-          <Reveal delay={0.1}><p className="text-[1.08rem] leading-relaxed text-muted lg:pb-3">Six stages and an on-ramp, the same courses you find in the Learn tab. Every module ends with doing the thing on a real system, and every stage has a golden badge.</p></Reveal>
+          <Reveal delay={0.1}><p className="text-[1.08rem] leading-relaxed text-muted lg:pb-3">Four stages, the same courses you find in the Learn tab. Every module ends with doing the thing on a real system, and every stage has a golden badge.</p></Reveal>
         </div>
 
         <div className="mt-14 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-10">

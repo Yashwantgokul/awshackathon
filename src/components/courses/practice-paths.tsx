@@ -84,7 +84,7 @@ export function usePracticePaths(): PracticePath[] {
       },
       {
         id: 'design-lab',
-        category: 'cloud',
+        category: 'design',
         kicker: 'REAL LOAD TESTS',
         title: 'System Design Lab',
         description: 'Deploy your design, load-test it and watch the real p95 latency and cost.',

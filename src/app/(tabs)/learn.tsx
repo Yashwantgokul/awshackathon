@@ -20,11 +20,9 @@ import { colors, fonts, space, TAB_BAR_HEIGHT } from '@/theme/tokens';
 import type { CategoryId, Course } from '@/types/course';
 
 const categoryLook: Record<CategoryId, { icon: IconName; bg: string; fg: string }> = {
-  fundamentals: { icon: 'monitor', bg: colors.lilacSoft, fg: colors.violetDeep },
   linux: { icon: 'terminal', bg: colors.surfaceAlt, fg: colors.ink },
-  git: { icon: 'folder', bg: colors.peach, fg: colors.orangeDeep },
   servers: { icon: 'layers', bg: colors.lilacSoft, fg: colors.violetDeep },
-  cloud: { icon: 'globe', bg: colors.yellowSoft, fg: '#8A6A12' },
+  design: { icon: 'globe', bg: colors.yellowSoft, fg: '#8A6A12' },
   ops: { icon: 'target', bg: colors.greenSoft, fg: colors.green },
   coding: { icon: 'code', bg: colors.lilacSoft, fg: colors.indigoInk },
   dsa: { icon: 'code', bg: colors.peach, fg: colors.orangeDeep },
@@ -33,7 +31,7 @@ const categoryLook: Record<CategoryId, { icon: IconName; bg: string; fg: string 
 /** Where each practice path sits in the list, so it follows the course it grows out of. */
 const PATH_AFTER: Record<string, string> = {
   'linux-basics': 'key-hunt',
-  'my-first-computer': 'dsa-quest',
+  'web-dev': 'dsa-quest',
   'on-call': 'rca-arena',
   'system-design': 'design-lab',
 };

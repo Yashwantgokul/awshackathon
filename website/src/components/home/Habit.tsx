@@ -72,8 +72,8 @@ export function Habit() {
           <Widget bg="bg-violet text-white" className="lg:col-span-5" delay={0.06}>
             <div className="flex h-full min-h-[230px] flex-col p-6">
               <div className="flex items-center justify-between"><span className="text-[0.75rem] font-bold uppercase tracking-wider text-white/75">Continue learning</span><span className="flex items-center gap-1 font-bold"><Flame className="h-5 w-5" />5</span></div>
-              <p className="mt-4 font-display text-[1.9rem] font-bold leading-tight tracking-tight">Creating your first folder</p>
-              <p className="text-white/80">My First Computer · Files and Folders</p>
+              <p className="mt-4 font-display text-[1.9rem] font-bold leading-tight tracking-tight">Your first commands</p>
+              <p className="text-white/80">Linux Terminal · Hello, shell</p>
               <div className="mt-auto pt-6">
                 <div className="h-2.5 overflow-hidden rounded-full bg-white/25">
                   <motion.div className="h-full rounded-full bg-white" initial={{ width: 0 }} whileInView={{ width: "25%" }} viewport={{ once: true }} transition={{ duration: 1.4, ease: EASE, delay: 0.4 }} />

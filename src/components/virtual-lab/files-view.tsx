@@ -149,7 +149,7 @@ export function FilesView({ fs, onChange, onNotice }: Props) {
                 setName(t);
                 setError(null);
               }}
-              placeholder={creating === 'dir' ? 'MyFirstLab' : 'notes.txt'}
+              placeholder={creating === 'dir' ? 'projects' : 'notes.txt'}
               placeholderTextColor={colors.subtle}
               autoCapitalize="none"
               autoCorrect={false}
