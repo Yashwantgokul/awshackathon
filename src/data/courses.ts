@@ -155,8 +155,11 @@ export const courses: Course[] = [
     art: 'computer',
     outcomes: [
       'Explain clients, servers, ports and DNS',
+      'Follow a web request from tap to page',
       'Read HTTP status codes like a doctor',
-      'Run a web server and read its logs',
+      'Log in to and run a web server',
+      'Lock a server down with HTTPS and firewalls',
+      'Keep secrets out of your code',
     ],
     modules: [
       {
@@ -166,6 +169,7 @@ export const courses: Course[] = [
         lessons: [
           { id: 'srv-1-1', title: 'Clients and servers', minutes: 7, kind: 'read' },
           { id: 'srv-1-2', title: 'IP, ports and DNS', minutes: 8, kind: 'read' },
+          { id: 'srv-1-4', title: 'What happens when you open a website', minutes: 8, kind: 'read' },
           { id: 'srv-1-3', title: 'HTTP and status codes', minutes: 8, kind: 'quiz' },
         ],
       },
@@ -177,6 +181,17 @@ export const courses: Course[] = [
           { id: 'srv-2-1', title: 'SSH: a terminal far away', minutes: 7, kind: 'read' },
           { id: 'srv-2-2', title: 'Serving a web page', minutes: 8, kind: 'read' },
           { id: 'srv-2-3', title: 'Logs and processes', minutes: 8, kind: 'read' },
+        ],
+      },
+      {
+        id: 'srv-3',
+        badge: { name: 'Gate Keeper', art: 'crest' },
+        title: 'Safe and well set up',
+        lessons: [
+          { id: 'srv-3-1', title: 'HTTPS and certificates', minutes: 7, kind: 'read' },
+          { id: 'srv-3-2', title: 'Firewalls and ports', minutes: 7, kind: 'read' },
+          { id: 'srv-3-3', title: 'Secrets and settings', minutes: 7, kind: 'read' },
+          { id: 'srv-3-4', title: 'Servers quiz', minutes: 6, kind: 'quiz' },
         ],
       },
     ],
@@ -193,8 +208,11 @@ export const courses: Course[] = [
     art: 'keyboard',
     outcomes: [
       'Tell logs, metrics and alerts apart',
+      'Watch the four golden signals',
       'Debug the five most common outages',
-      'Write a calm, blameless incident report',
+      'Roll back a bad release fast',
+      'Talk clearly during an incident',
+      'Write a calm, blameless postmortem',
     ],
     modules: [
       {
@@ -204,6 +222,7 @@ export const courses: Course[] = [
         lessons: [
           { id: 'oc-1-1', title: 'Logs, metrics and alerts', minutes: 7, kind: 'read' },
           { id: 'oc-1-2', title: 'How to debug calmly', minutes: 7, kind: 'read' },
+          { id: 'oc-1-3', title: 'The four golden signals', minutes: 7, kind: 'read' },
         ],
       },
       {
@@ -214,7 +233,18 @@ export const courses: Course[] = [
           { id: 'oc-2-1', title: 'The 502: server down', minutes: 8, kind: 'read' },
           { id: 'oc-2-2', title: 'Slow page: the missing index', minutes: 8, kind: 'read' },
           { id: 'oc-2-3', title: 'Disk full and out of memory', minutes: 8, kind: 'read' },
+          { id: 'oc-2-5', title: 'Bad deploy: roll it back', minutes: 7, kind: 'read' },
           { id: 'oc-2-4', title: 'Incident quiz', minutes: 6, kind: 'quiz' },
+        ],
+      },
+      {
+        id: 'oc-3',
+        badge: { name: 'Calm Captain', art: 'bug' },
+        title: 'Working as a team',
+        lessons: [
+          { id: 'oc-3-1', title: 'Severity and updates', minutes: 7, kind: 'read' },
+          { id: 'oc-3-2', title: 'Blameless postmortems', minutes: 8, kind: 'read' },
+          { id: 'oc-3-3', title: 'On-call quiz', minutes: 6, kind: 'quiz' },
         ],
       },
     ],
@@ -224,7 +254,7 @@ export const courses: Course[] = [
     badge: { name: 'Architect', art: 'trophy' },
     title: 'System Design',
     kicker: 'STAGE 4 · PRO',
-    description: 'Design systems for millions of users. Caches, queues, replicas and the trade-offs between them.',
+    description: 'Design systems for millions of users. Caches, queues, databases and the trade-offs between them.',
     category: 'design',
     difficulty: 'Advanced',
     tone: 'violet',
@@ -232,7 +262,10 @@ export const courses: Course[] = [
     outcomes: [
       'Scale a service from 1 to 1 million users',
       'Know when to add a cache, queue or replica',
-      'Reason about latency, cost and trade-offs',
+      'Pick a database for the job',
+      'Protect a system from sudden crowds',
+      'Stop double bookings and double charges',
+      'Do quick back-of-envelope estimates',
     ],
     modules: [
       {
@@ -244,6 +277,39 @@ export const courses: Course[] = [
           { id: 'sd-1-2', title: 'Caching: the fastest fix', minutes: 8, kind: 'read' },
           { id: 'sd-1-3', title: 'Queues: do it later', minutes: 8, kind: 'read' },
           { id: 'sd-1-4', title: 'Replicas and sharding', minutes: 9, kind: 'read' },
+        ],
+      },
+      {
+        id: 'sd-2',
+        badge: { name: 'Block Builder', art: 'chip' },
+        title: 'Building blocks',
+        lessons: [
+          { id: 'sd-2-1', title: 'Load balancers', minutes: 8, kind: 'read' },
+          { id: 'sd-2-2', title: 'SQL or NoSQL', minutes: 8, kind: 'read' },
+          { id: 'sd-2-3', title: 'Indexes: why queries are fast', minutes: 8, kind: 'read' },
+          { id: 'sd-2-4', title: 'CDNs: faster files', minutes: 7, kind: 'read' },
+        ],
+      },
+      {
+        id: 'sd-3',
+        badge: { name: 'Steady Hand', art: 'crest' },
+        title: 'Staying correct and calm',
+        lessons: [
+          { id: 'sd-3-1', title: 'Rate limits and waiting rooms', minutes: 8, kind: 'read' },
+          { id: 'sd-3-2', title: 'Booking without double sales', minutes: 8, kind: 'read' },
+          { id: 'sd-3-3', title: 'Retries and idempotency', minutes: 8, kind: 'read' },
+          { id: 'sd-3-4', title: 'Consistency and CAP', minutes: 8, kind: 'read' },
+        ],
+      },
+      {
+        id: 'sd-4',
+        badge: { name: 'Architect', art: 'planet' },
+        title: 'Putting it together',
+        lessons: [
+          { id: 'sd-4-1', title: 'Estimating scale', minutes: 8, kind: 'read' },
+          { id: 'sd-4-2', title: 'Design: a URL shortener', minutes: 9, kind: 'read' },
+          { id: 'sd-4-3', title: 'Design: Results Day', minutes: 9, kind: 'read' },
+          { id: 'sd-4-4', title: 'Design quiz', minutes: 6, kind: 'quiz' },
         ],
       },
     ],
@@ -260,8 +326,10 @@ export const courses: Course[] = [
     art: 'globe',
     outcomes: [
       'Write real HTML pages',
-      'Style them with CSS',
-      'Build a layout with flexbox',
+      'Add pictures, links and lists',
+      'Style with CSS and the box model',
+      'Build layouts with flexbox',
+      'Add a little JavaScript',
       'Publish a site with its own link',
     ],
     modules: [
@@ -270,10 +338,32 @@ export const courses: Course[] = [
         badge: { name: 'Page Builder', art: 'screen' },
         title: 'Your first web pages',
         lessons: [
+          { id: 'wd-1-5', title: 'What is a web page made of?', minutes: 8, kind: 'read' },
           { id: 'wd-1-1', title: 'Hello page', minutes: 10, kind: 'lab' },
+          { id: 'wd-1-6', title: 'Pictures, links and lists', minutes: 8, kind: 'read' },
           { id: 'wd-1-2', title: 'About-me page', minutes: 12, kind: 'lab' },
+        ],
+      },
+      {
+        id: 'wd-2',
+        badge: { name: 'Style Maker', art: 'brush' },
+        title: 'Make it look good',
+        lessons: [
+          { id: 'wd-2-1', title: 'How CSS works', minutes: 8, kind: 'read' },
           { id: 'wd-1-3', title: 'Make it pretty', minutes: 12, kind: 'lab' },
+          { id: 'wd-2-2', title: 'The box model', minutes: 8, kind: 'read' },
+          { id: 'wd-2-3', title: 'Flexbox layouts', minutes: 8, kind: 'read' },
           { id: 'wd-1-4', title: 'Profile card', minutes: 14, kind: 'lab' },
+        ],
+      },
+      {
+        id: 'wd-3',
+        badge: { name: 'Launcher', art: 'chalice' },
+        title: 'Go live',
+        lessons: [
+          { id: 'wd-3-1', title: 'A touch of JavaScript', minutes: 9, kind: 'read' },
+          { id: 'wd-3-2', title: 'Publish and share', minutes: 7, kind: 'read' },
+          { id: 'wd-3-3', title: 'Web quiz', minutes: 6, kind: 'quiz' },
         ],
       },
     ],

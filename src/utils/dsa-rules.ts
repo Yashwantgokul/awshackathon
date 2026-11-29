@@ -35,7 +35,7 @@ export function weekKey(now: number) {
   return `W${Math.floor((day + 3) / 7)}`;
 }
 
-export const newWallet = (now: number): DsaWallet => ({ gems: 20, energy: MAX_ENERGY, energyUpdatedAt: now, streakFreezes: 1 });
+export const newWallet = (now: number): DsaWallet => ({ gems: 20, energy: MAX_ENERGY, energyUpdatedAt: now, streakFreezes: 0 });
 
 export const emptyProgress = (now: number): DsaProgress => ({
   nodes: {},

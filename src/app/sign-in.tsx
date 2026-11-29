@@ -1,24 +1,41 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { Logo, Sparkles } from '@/components/common/brand';
-import { Button } from '@/components/common/button';
+import { Sparkles } from '@/components/common/brand';
+import { GoogleButton } from '@/components/common/google-button';
 import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
+import { Byte } from '@/components/companion/byte';
 import { useAuth } from '@/auth/auth-provider';
 import { useAppStore } from '@/state/app-store';
 import { useCloudSync } from '@/state/cloud-sync';
-import { colors, space } from '@/theme/tokens';
+import { colors, radii } from '@/theme/tokens';
 
+const GREETING = "Hi! I'm Byte. Let's learn real systems by running them.";
+
+/** Welcome: Byte says hi, then one clear choice. Signing in is how progress follows the student between devices. */
 export default function SignInScreen() {
   const { width, height } = useWindowDimensions();
-  const { status, user, signIn, continueAsGuest } = useAuth();
+  const { status, user, signIn } = useAuth();
   const { state, actions } = useAppStore();
   const { pull } = useCloudSync();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [typed, setTyped] = useState(state.settings.reduceMotion ? GREETING.length : 0);
+  const [rise] = useState(() => new Animated.Value(state.settings.reduceMotion ? 1 : 0));
   const handled = useRef(false);
+
+  // Byte hops up, then the bubble types out the greeting.
+  useEffect(() => {
+    if (state.settings.reduceMotion) return;
+    Animated.timing(rise, { toValue: 1, duration: 650, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true }).start();
+  }, [rise, state.settings.reduceMotion]);
+  useEffect(() => {
+    if (typed >= GREETING.length) return;
+    const t = setTimeout(() => setTyped((n) => Math.min(GREETING.length, n + 2)), typed === 0 ? 700 : 30);
+    return () => clearTimeout(t);
+  }, [typed]);
 
   // Once Google sign-in succeeds, load saved progress and continue into the app.
   useEffect(() => {
@@ -48,10 +65,8 @@ export default function SignInScreen() {
     }
   };
 
-  const onGuest = async () => {
-    await continueAsGuest();
-    router.replace(state.onboarded ? '/home' : '/onboarding');
-  };
+  const size = Math.min(width * 0.6, 250);
+  const translateY = rise.interpolate({ inputRange: [0, 1], outputRange: [60, 0] });
 
   return (
     <Screen
@@ -59,50 +74,51 @@ export default function SignInScreen() {
       background={colors.violet}
       statusBar="light"
       footer={
-        <>
+        <View style={{ gap: 12 }}>
           {error && (
             <Txt variant="small" color={colors.white} align="center" accessibilityRole="alert">
               {error}
             </Txt>
           )}
-          <Button label="Continue with Google" variant="light" loading={busy} onPress={onGoogle} />
-          <Pressable accessibilityRole="button" onPress={onGuest} hitSlop={12} style={styles.guest} disabled={busy}>
-            <Txt variant="label" color="#EFEEFF">
-              Continue without an account
-            </Txt>
-          </Pressable>
+          <GoogleButton loading={busy} onPress={() => void onGoogle()} />
           <Txt variant="small" color="#D9D7F7" align="center">
-            Sign in to keep your progress when you change phones. Without an account it stays on this device.
+            Your progress is saved to your account, so it follows you to any phone or laptop.
           </Txt>
-        </>
+        </View>
       }>
       <Sparkles width={width} height={height * 0.7} />
       <View style={styles.center}>
-        <View style={styles.mark}>
-          <Logo size={84} />
-        </View>
-        <Txt variant="display" color={colors.white} style={{ fontSize: 34, lineHeight: 40 }}>
+        <Txt variant="display" color={colors.white} align="center" style={{ fontSize: 34, lineHeight: 40 }}>
           Welcome to Uptime
         </Txt>
-        <Txt variant="body" color="#EFEEFF" align="center">
-          Your first computer, in your pocket.
-        </Txt>
+        <Animated.View style={[styles.bubble, { opacity: rise }]} accessibilityLabel={GREETING}>
+          <Txt variant="h3" style={{ fontSize: 18, lineHeight: 24 }}>
+            {GREETING.slice(0, typed)}
+            <Txt variant="h3" style={{ fontSize: 18, lineHeight: 24, color: 'transparent' }}>
+              {GREETING.slice(typed)}
+            </Txt>
+          </Txt>
+          <View style={styles.tail} />
+        </Animated.View>
+        <Animated.View style={{ transform: [{ translateY }], opacity: rise }}>
+          <Byte size={size} pose="wave" mood="excited" talking={typed < GREETING.length} />
+        </Animated.View>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 32 },
-  mark: {
-    width: 128,
-    height: 128,
-    borderRadius: 40,
-    backgroundColor: colors.violetDeep,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 14,
-    transform: [{ rotate: '-4deg' }],
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 18, paddingHorizontal: 24 },
+  bubble: { alignSelf: 'stretch', padding: 16, borderRadius: radii.xl, backgroundColor: colors.white },
+  tail: {
+    position: 'absolute',
+    bottom: -8,
+    left: '50%',
+    marginLeft: -9,
+    width: 18,
+    height: 18,
+    backgroundColor: colors.white,
+    transform: [{ rotate: '45deg' }],
   },
-  guest: { height: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md },
 });

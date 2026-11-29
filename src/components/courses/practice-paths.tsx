@@ -3,7 +3,10 @@ import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { Image } from 'expo-image';
+
 import { CourseArt } from '@/components/common/art';
+import { labArt, labArtFor } from '@/components/common/lab-art';
 import { Icon } from '@/components/common/icon';
 import { ProgressRing } from '@/components/common/progress';
 import { Txt } from '@/components/common/txt';
@@ -117,7 +120,11 @@ export function PracticeCard({ path }: { path: PracticePath }) {
         <Circle cx="150" cy="120" r="34" fill="none" stroke={tone.line} strokeWidth="2" />
       </Svg>
       <View style={styles.art}>
-        <CourseArt kind={path.art} width={128} />
+        {labArtFor[path.id] ? (
+          <Image source={labArt[labArtFor[path.id]]} contentFit="contain" accessible={false} style={styles.sticker} />
+        ) : (
+          <CourseArt kind={path.art} width={128} />
+        )}
       </View>
 
       <View style={{ gap: 4, maxWidth: 210 }}>
@@ -159,7 +166,8 @@ export function PracticeCard({ path }: { path: PracticePath }) {
 const styles = StyleSheet.create({
   card: { borderRadius: radii.xl, padding: 18, minHeight: 214, justifyContent: 'space-between', overflow: 'hidden', gap: 14 },
   deco: { position: 'absolute', right: 0, top: 0 },
-  art: { position: 'absolute', right: -6, top: 8, transform: [{ rotate: '6deg' }] },
+  art: { position: 'absolute', right: 0, top: 6, transform: [{ rotate: '6deg' }] },
+  sticker: { width: 120, height: 120 },
   footer: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 },
   meta: { gap: 8, flexShrink: 1 },
   metaChip: { alignSelf: 'flex-start', paddingHorizontal: 10, height: 24, borderRadius: 12, justifyContent: 'center' },

@@ -1,12 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
 
 import { EmptyState, LoadingBlocks } from '@/components/common/bits';
 import { Icon } from '@/components/common/icon';
-import { Screen } from '@/components/common/screen';
-import { Sticker } from '@/components/common/sticker';
+import { TabPage } from '@/components/common/tab-page';
 import { Txt } from '@/components/common/txt';
 import { CourseCard } from '@/components/courses/course-card';
 import { useResource } from '@/hooks/use-resource';
@@ -14,11 +11,10 @@ import { useT } from '@/i18n/strings';
 import { courseService, progressService } from '@/services';
 import { flatLessons } from '@/services/mock/courseService';
 import { useProgress } from '@/state/app-store';
-import { colors, fonts, space, TAB_BAR_HEIGHT } from '@/theme/tokens';
+import { colors, fonts, space } from '@/theme/tokens';
 
 export default function LearnScreen() {
   const t = useT();
-  const insets = useSafeAreaInsets();
   const { completed } = useProgress();
   const { data: courses, loading, error, reload } = useResource(() => courseService.listCourses(), []);
   const [query, setQuery] = useState('');
@@ -35,26 +31,13 @@ export default function LearnScreen() {
   const totalLessons = (courses ?? []).reduce((n, c) => n + flatLessons(c).length, 0);
 
   return (
-    <Screen edgeToEdge background={colors.orange} statusBar="dark" contentStyle={{ flexGrow: 1, paddingBottom: 0 }}>
-      <View style={[styles.header, { paddingTop: insets.top + space.lg }]}>
-        <Svg width="390" height="300" viewBox="0 0 390 300" style={styles.headerDeco} pointerEvents="none">
-          <Path
-            d="M150 0c10 60 60 90 20 150s30 120 80 160"
-            fill="none"
-            stroke={colors.ink}
-            strokeWidth="1.2"
-            strokeDasharray="5 6"
-            opacity=".35"
-          />
-          <Circle cx="310" cy="60" r="2.5" fill={colors.white} />
-        </Svg>
-        <Sticker name="gradCap" width={150} rotate={-8} style={[styles.cap, { top: insets.top + 6 }]} />
-        <Txt variant="display" style={{ fontSize: 40, lineHeight: 44 }}>
-          {t('learnTitle')}
-        </Txt>
-        <Txt variant="body" color="#4A2A16" style={{ maxWidth: 190 }}>
-          {t('learnSubtitle')}
-        </Txt>
+    <TabPage
+      color={colors.orange}
+      title={t('learnTitle')}
+      subtitle={t('learnSubtitle')}
+      sticker="gradCap"
+      headerExtra={
+        <>
         <View style={styles.stats}>
           <View style={[styles.statPill, { backgroundColor: colors.charcoal }]}>
             <Icon name="book" size={16} color={colors.white} />
@@ -84,10 +67,9 @@ export default function LearnScreen() {
             </Pressable>
           )}
         </View>
-      </View>
-
-      <View style={[styles.sheet, { paddingBottom: TAB_BAR_HEIGHT + Math.max(insets.bottom, space.md) + space.xxl }]}>
-        <View style={[styles.inset, { gap: 14 }]}>
+        </>
+      }>
+        <View style={{ gap: 14 }}>
           {loading && !courses ? (
             <LoadingBlocks />
           ) : error ? (
@@ -115,15 +97,11 @@ export default function LearnScreen() {
             ))
           )}
         </View>
-      </View>
-    </Screen>
+    </TabPage>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: space.gutter, paddingBottom: 30, gap: space.md },
-  headerDeco: { position: 'absolute', left: 0, top: 0 },
-  cap: { position: 'absolute', right: 6 },
   stats: { flexDirection: 'row', gap: 10, marginTop: space.xs },
   statPill: {
     height: 46,
@@ -144,15 +122,6 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   input: { flex: 1, fontFamily: fonts.medium, fontSize: 14.5, color: colors.ink, height: '100%' },
-  sheet: {
-    flexGrow: 1,
-    backgroundColor: colors.white,
-    borderTopLeftRadius: 34,
-    borderTopRightRadius: 34,
-    paddingTop: 18,
-    gap: 14,
-    minHeight: 500,
-  },
-  inset: { paddingHorizontal: 14 },
+
 });
 

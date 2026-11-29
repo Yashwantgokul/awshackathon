@@ -8,7 +8,9 @@ export type LessonBlock =
   | { type: 'steps'; title: string; items: string[] }
   | { type: 'tip'; body: string }
   | { type: 'command'; command: string; explain: string }
-  | { type: 'visual'; visual: VisualKind; caption: string };
+  | { type: 'visual'; visual: VisualKind; caption: string }
+  /** A quick multiple choice question. The student answers before moving on. */
+  | { type: 'exercise'; prompt: string; options: string[]; answer: number; explanation: string };
 
 export interface LessonSection {
   heading: string;

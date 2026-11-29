@@ -1,29 +1,10 @@
-import type { LessonSection } from '@/types/lesson';
+import { buildAll, type Lesson } from './lesson-kit';
 
-/**
- * The Linux Terminal course, written for someone who has never opened a terminal.
- * Every lesson has the same three beats so students always know where they are:
- * the idea (with a real-life comparison), see it work (commands with plain explanations),
- * and one thing to remember.
- */
-interface Lesson {
-  /** The question the student asks to start. */
-  ask: string;
-  idea: string;
-  /** A real-life comparison that makes the idea stick. */
-  like?: [title: string, body: string];
-  /** Commands to look at, each with a one-line explanation. */
-  cmds?: [command: string, explain: string][];
-  /** Three short points that sum the lesson up. */
-  points?: string[];
-  tip: string;
-  /** An optional extra challenge. */
-  secret?: string;
-}
-
+/** The Linux Terminal course, written for someone who has never opened a terminal. */
 const lessons: Record<string, Lesson> = {
   // ---------- 1 · Hello, shell ----------
   'lx-1-1': {
+    x: ["What is the shell?", ["The window you type in", "The program that reads and runs your commands", "A kind of file", "The keyboard"], 1, "The terminal is the window. The shell inside it reads your commands and runs them."],
     ask: 'What are Linux and the shell?',
     idea: 'Linux is an operating system, like Windows or Android. It runs most of the internet: nearly every website, app server and cloud machine. The shell is the program where you control it by typing.',
     like: ['Like ordering by text', 'Clicking is like pointing at a menu. Typing is like telling the waiter exactly what you want. It takes a minute to learn, then it is faster and you can repeat it any time.'],
@@ -31,6 +12,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'The most common shell is called bash. You will see that name a lot.',
   },
   'lx-1-2': {
+    x: ["Which command shows the folder you are in?", ["ls", "pwd", "mkdir", "cd"], 1, "pwd means print working directory: where you are right now."],
     ask: 'Can I type my first commands?',
     idea: 'Three commands tell you everything you need at the start: where you are, what is here, and how to make something new.',
     cmds: [
@@ -42,6 +24,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'Use the help command any time to see what is available in the practice terminal.',
   },
   'lx-1-3': {
+    x: ["In student@uptime:~$, what does ~ mean?", ["Your home folder", "The root folder", "An error", "The admin"], 0, "~ is a short way to write your home folder."],
     ask: 'What is all that text before my cursor?',
     idea: 'The prompt tells you who you are, which computer you are on and which folder you are in. It is the shell saying "ready when you are".',
     cmds: [['student@uptime:~$', 'user student, on the computer uptime, in the home folder (~). The $ means ready for a command.']],
@@ -49,6 +32,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'If the prompt ends with # instead of $, you are the all-powerful admin. Be careful.',
   },
   'lx-1-4': {
+    x: ["You typed half a file name. What finishes it for you?", ["Tab", "Enter", "Ctrl+C", "Escape"], 0, "Tab autocompletes names. Press it twice to see all the options."],
     ask: 'How do I get unstuck without leaving the terminal?',
     idea: 'Good engineers do not memorise everything. They use three tricks: Tab to finish names, the up arrow to bring back old commands, and help pages when they forget.',
     like: ['Like autocomplete on your phone', 'Type the first letters of a file name, press Tab, and the shell finishes it. It also prevents typos.'],
@@ -65,6 +49,7 @@ const lessons: Record<string, Lesson> = {
 
   // ---------- 2 · Making things ----------
   'lx-2-1': {
+    x: ["What does touch notes.txt do if notes.txt does not exist?", ["Deletes it", "Creates an empty file", "Opens an editor", "Shows an error"], 1, "touch creates a new, empty file."],
     ask: 'How do I make a file?',
     idea: 'touch creates a new, empty file. It is the quickest way to make a file from the terminal.',
     cmds: [
@@ -88,6 +73,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'When you are not sure where you are, run pwd then ls. It fixes most confusion.',
   },
   'lx-2-3': {
+    x: ["Which command makes the folders src and docs in one go?", ["mkdir src docs", "touch src docs", "cd src docs", "ls src docs"], 0, "mkdir accepts several names at once."],
     ask: 'Can I build a real project folder?',
     idea: 'Real projects have a tidy structure. You can build one with a few commands in under a minute.',
     cmds: [
@@ -100,6 +86,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'mkdir -p a/b/c creates a whole chain of folders in one go.',
   },
   'lx-2-4': {
+    x: ["You run echo \"hi\" > file.txt twice. What does file.txt contain?", ["hi twice", "hi once, the file was replaced", "Nothing", "An error"], 1, "A single > overwrites the file. Use >> to add to the end."],
     ask: 'How do I put text in a file and read it back?',
     idea: 'echo prints text. With > it writes that text into a file instead. cat then shows you the file.',
     cmds: [
@@ -114,6 +101,7 @@ const lessons: Record<string, Lesson> = {
 
   // ---------- 3 · Moving around ----------
   'lx-3-1': {
+    x: ["You are in /home/student/projects. Which command goes up to /home/student?", ["cd ..", "cd ~~", "cd up", "cd /"], 0, "Two dots mean the folder above."],
     ask: 'How do I move between folders?',
     idea: 'cd means change directory. Directory is the Linux word for folder. It is how you walk around the computer.',
     cmds: [
@@ -125,6 +113,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'Lost? cd ~ always takes you home.',
   },
   'lx-3-2': {
+    x: ["Which is an ABSOLUTE path?", ["/home/student/docs", "docs/notes", "../docs", "./notes"], 0, "Absolute paths start at the root, /. They work from anywhere."],
     ask: 'What is the difference between absolute and relative paths?',
     idea: 'A path is the address of a file. An absolute path starts at the very top, /, and works from anywhere. A relative path starts from where you are now.',
     like: ['Like giving directions', 'Absolute: "123 Main Street, Chennai". Relative: "two doors down on the left". The second only makes sense if you know where I am standing.'],
@@ -137,6 +126,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'In scripts, absolute paths are safer. At the keyboard, relative paths are quicker.',
   },
   'lx-3-3': {
+    x: ["What does mkdir -p a/b/c do?", ["Creates a, b and c as a chain of folders", "Creates only c", "Prints a/b/c", "Deletes a/b/c"], 0, "-p creates every missing folder along the path."],
     ask: 'Can I try a deeper folder tree?',
     idea: 'Practise building and walking a nested path. You will use this every day.',
     cmds: [
@@ -148,6 +138,7 @@ const lessons: Record<string, Lesson> = {
     secret: 'From inside maths, get back home using only cd .. commands.',
   },
   'lx-3-4': {
+    x: ["Where would you look first for a program's logs?", ["/var/log", "/tmp", "/bin", "/home/student/Music"], 0, "/var/log is where Linux systems keep logs."],
     ask: 'What are all those folders at the top of Linux?',
     idea: 'Every Linux machine has the same map. Once you know it, any server feels familiar.',
     cmds: [
@@ -163,6 +154,7 @@ const lessons: Record<string, Lesson> = {
 
   // ---------- 4 · Copy, move, delete ----------
   'lx-4-1': {
+    x: ["Why does ls not show .bashrc?", ["It is deleted", "Files starting with a dot are hidden", "It is empty", "ls only shows folders"], 1, "A leading dot hides a file. ls -a shows it."],
     ask: 'Why can I not see some files?',
     idea: 'Files whose names start with a dot are hidden. Programs use them for settings. ls hides them until you ask.',
     cmds: [
@@ -173,6 +165,7 @@ const lessons: Record<string, Lesson> = {
     tip: '. and .. also show up in ls -a. They mean "here" and "the folder above".',
   },
   'lx-4-2': {
+    x: ["What does mv old.txt new.txt do?", ["Copies the file", "Renames it", "Deletes it", "Opens it"], 1, "Renaming is moving a file to a new name."],
     ask: 'How do I copy and move files?',
     idea: 'cp makes a copy. mv moves a file, and also renames it, because renaming is just moving to a new name.',
     cmds: [
@@ -185,6 +178,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'If the destination already exists, cp and mv will overwrite it. Check with ls first.',
   },
   'lx-4-3': {
+    x: ["Which is the safest way to delete a file?", ["rm -rf /", "rm -i file.txt", "rm *", "delete file.txt"], 1, "-i asks before deleting each file. Deleted files do not go to a bin."],
     ask: 'How do I delete things without regret?',
     idea: 'rm removes files for good. There is no recycle bin in the terminal, so slow down and look first.',
     cmds: [
@@ -197,6 +191,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'Not sure? Use rm -i. The extra second can save a whole afternoon.',
   },
   'lx-4-4': {
+    x: ["What does ls *.txt list?", ["Every file ending in .txt", "Only a file named *.txt", "Every file", "Only folders"], 0, "* matches any characters, so *.txt matches every name ending in .txt."],
     ask: 'Can I act on many files at once?',
     idea: 'Wildcards are shortcuts that match many names. The shell expands them before the command runs.',
     cmds: [
@@ -211,6 +206,7 @@ const lessons: Record<string, Lesson> = {
 
   // ---------- 5 · Finding things ----------
   'lx-5-1': {
+    x: ["Which finds lines containing \"error\" in app.log?", ["grep error app.log", "find error app.log", "cat error", "head app.log"], 0, "grep searches inside files and prints matching lines."],
     ask: 'How do I search inside files?',
     idea: 'grep reads text and shows only the lines that match your word. It is the fastest way to find one error in a huge log.',
     like: ['Like Ctrl+F for the terminal', 'You give it a word and a file. It prints every line that has the word.'],
@@ -224,6 +220,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'Put quotes around phrases with spaces: grep "not found" app.log',
   },
   'lx-5-2': {
+    x: ["Which finds a file called notes.txt somewhere below this folder?", ["find . -name \"notes.txt\"", "grep notes.txt", "ls -z", "tail notes.txt"], 0, "find walks through folders looking for files by name, type, size or age."],
     ask: 'How do I find a file when I forgot where it is?',
     idea: 'find walks through folders and lists files that match your rules: name, type, size or age.',
     cmds: [
@@ -237,6 +234,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'Not allowed somewhere? You will see "Permission denied" lines. They are noise, not a failure.',
   },
   'lx-5-3': {
+    x: ["How do you watch a log as new lines arrive?", ["tail -f app.log", "head -f app.log", "cat app.log", "less app.log"], 0, "tail -f follows the end of the file. Ctrl+C stops it."],
     ask: 'What if a file is huge?',
     idea: 'Never open a giant log all at once. Look at the start, the end, or follow it live.',
     cmds: [
@@ -256,6 +254,7 @@ const lessons: Record<string, Lesson> = {
 
   // ---------- 6 · Pipes and power ----------
   'lx-6-1': {
+    x: ["What does ls | wc -l tell you?", ["How many files are in the folder", "The size of the disk", "Your user name", "Nothing"], 0, "ls lists, the pipe passes the list on, and wc -l counts the lines."],
     ask: 'What does the pipe do?',
     idea: 'The pipe | sends the output of one command into the next. Small tools, chained, can answer big questions.',
     like: ['Like a kitchen line', 'One person chops, the next cooks, the next plates. Each does one job. The pipe is the counter they pass things across.'],
@@ -268,6 +267,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'Build pipes one step at a time. Run the first part, check it, then add the next.',
   },
   'lx-6-2': {
+    x: ["Which adds a line to the END of log.txt without erasing it?", ["echo hi >> log.txt", "echo hi > log.txt", "echo hi | log.txt", "echo hi < log.txt"], 0, ">> appends. A single > overwrites."],
     ask: 'How do I save output to a file?',
     idea: 'Redirects send what a command prints into a file instead of the screen.',
     cmds: [
@@ -279,6 +279,7 @@ const lessons: Record<string, Lesson> = {
     tip: '> replaces. >> adds. If you only remember one thing, remember that.',
   },
   'lx-6-4': {
+    x: ["Why do you sort before uniq?", ["uniq only removes repeats that sit next to each other", "sort makes it faster", "uniq needs capital letters", "It is optional decoration"], 0, "uniq compares neighbouring lines, so sorting puts the repeats together first."],
     ask: 'What tools help me shape text?',
     idea: 'Four small commands do most of the work in a pipe: sort orders lines, uniq removes repeats, wc counts, and cut picks columns.',
     cmds: [
@@ -295,6 +296,7 @@ const lessons: Record<string, Lesson> = {
 
   // ---------- 7 · Who can do what ----------
   'lx-7-1': {
+    x: ["In -rw-r--r--, who can write to the file?", ["Only the owner", "Everyone", "The group only", "Nobody"], 0, "The first rw- is the owner. The group and others only have r--."],
     ask: 'Why does it say "Permission denied"?',
     idea: 'Every file has an owner and rules for who can read it, change it or run it. Linux checks these rules every single time.',
     cmds: [
@@ -307,6 +309,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'Permission denied is not a bug. It is Linux protecting something. Find out why before using sudo.',
   },
   'lx-7-2': {
+    x: ["What does chmod +x deploy.sh do?", ["Lets the file be run as a program", "Deletes it", "Hides it", "Copies it"], 0, "The x permission means execute. A script needs it before ./deploy.sh works."],
     ask: 'How do I change permissions or make a script run?',
     idea: 'chmod changes the rules. The two ways to write it are letters (+x) and numbers (755).',
     cmds: [
@@ -323,6 +326,7 @@ const lessons: Record<string, Lesson> = {
 
   // ---------- 8 · Processes and the system ----------
   'lx-8-1': {
+    x: ["Which command shows a live, updating list of busy processes?", ["top", "ls", "pwd", "echo"], 0, "top refreshes every few seconds. Press q to leave."],
     ask: 'What is running on my computer right now?',
     idea: 'Every running program is a process, and each has a number called a PID. You can list them and see which ones are using the most.',
     like: ['Like the staff in a restaurant', 'Each person has a badge number and a job. ps is the staff list. top is the manager watching who is busiest.'],
@@ -335,6 +339,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'When a server is slow, top is often the first command a professional types.',
   },
   'lx-8-2': {
+    x: ["What does a & at the end of a command do?", ["Runs it in the background", "Deletes it", "Runs it twice", "Runs it as admin"], 0, "The shell starts the command and gives you the prompt back at once."],
     ask: 'How do I stop or hide a running program?',
     idea: 'You can stop a program politely, force it, or run it in the background so you can keep typing.',
     cmds: [
@@ -348,6 +353,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'kill -9 gives the program no chance to save its work. It is the last resort.',
   },
   'lx-8-3': {
+    x: ["Which command shows how full your disks are?", ["df -h", "free -h", "ps aux", "uptime"], 0, "df shows disk space. free shows memory."],
     ask: 'How do I check disk space and memory?',
     idea: 'Two common outages are a full disk and no memory left. These commands answer both in seconds.',
     cmds: [
@@ -364,6 +370,7 @@ const lessons: Record<string, Lesson> = {
 
   // ---------- 9 · Software and the network ----------
   'lx-9-1': {
+    x: ["Which command installs software on Ubuntu?", ["sudo apt install htop", "install htop", "curl htop", "get htop"], 0, "apt is the package manager and installing needs admin rights."],
     ask: 'How do I install software on Linux?',
     idea: 'Instead of downloading installers from websites, Linux uses a package manager: a trusted app store you drive by typing. On Ubuntu and Debian it is called apt.',
     cmds: [
@@ -376,6 +383,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'Other families use other names: dnf on Fedora, pacman on Arch, but the idea is the same.',
   },
   'lx-9-2': {
+    x: ["What does curl -I https://example.com show?", ["Only the response headers and status", "The whole page", "Your IP", "Nothing"], 0, "-I asks for headers only, a quick way to check a status code."],
     ask: 'How do I check if a website or server is reachable?',
     idea: 'Two commands cover most of what you need. ping asks "are you there?". curl asks a web server for a page, just like a browser.',
     cmds: [
@@ -388,6 +396,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'A website that does not load might be a DNS problem. ping the IP address to find out.',
   },
   'lx-9-3': {
+    x: ["After ssh student@server, where do your commands run?", ["On the remote server", "On your own computer", "Nowhere", "On both"], 0, "ssh gives you a shell on the remote machine."],
     ask: 'How do I control another computer from mine?',
     idea: 'ssh opens a terminal on a remote machine. It is how engineers manage servers all over the world. scp copies files across.',
     like: ['Like a remote control', 'You sit here. The commands run there. What you see is that computer\'s terminal.'],
@@ -404,6 +413,7 @@ const lessons: Record<string, Lesson> = {
 
   // ---------- 10 · Scripts and automation ----------
   'lx-10-1': {
+    x: ["How do you read a variable named name?", ["$name", "name", "&name", "#name"], 0, "Set it as name=\"Asha\", read it as $name."],
     ask: 'What are variables and the environment?',
     idea: 'A variable stores a value under a name so you can reuse it. Some variables belong to the system, like where to look for programs.',
     cmds: [
@@ -417,6 +427,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'Programs read settings from environment variables, so you will meet them again in cloud work.',
   },
   'lx-10-2': {
+    x: ["What does #!/bin/bash on the first line do?", ["Tells the system which program should run the script", "Is a comment only", "Deletes the file", "Makes it faster"], 0, "The shebang names the interpreter for the script."],
     ask: 'How do I write my first script?',
     idea: 'A script is a text file full of commands. Run it, and the commands run one after the other. It is how you automate anything you do twice.',
     cmds: [
@@ -430,6 +441,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'In the practice terminal you can create the file. Try the rest in the Linux computer lab.',
   },
   'lx-10-3': {
+    x: ["What does the exit status 0 mean?", ["The command succeeded", "The command failed", "The command is running", "The file is empty"], 0, "0 means success. Any other number means something went wrong."],
     ask: 'Can a script make decisions and repeat things?',
     idea: 'if chooses between actions. for repeats an action. Together they turn a list of commands into a program.',
     cmds: [
@@ -442,6 +454,7 @@ const lessons: Record<string, Lesson> = {
     tip: 'Add set -e at the top of a script so it stops at the first error instead of carrying on.',
   },
   'lx-10-4': {
+    x: ["What does 0 2 * * * mean in cron?", ["Every day at 2:00 AM", "Every 2 minutes", "On the 2nd of the month", "Every 2 hours"], 0, "Minute 0, hour 2, every day, every month, every weekday."],
     ask: 'How do I run something automatically?',
     idea: 'cron runs commands on a schedule, like a backup every night. You write the schedule in a small table called a crontab.',
     cmds: [
@@ -456,40 +469,4 @@ const lessons: Record<string, Lesson> = {
   'lx-10-5': { ask: 'Ready for the final quiz?', idea: 'Four questions on variables, scripts and cron. Pass it to finish the course.', tip: 'You have come a long way. Take your time.' },
 };
 
-/** Turns a lesson into the sections the lesson screen shows. */
-function build(l: Lesson): LessonSection[] {
-  const first: LessonSection = {
-    heading: 'The idea',
-    ask: l.ask,
-    blocks: [
-      { type: 'text', body: l.idea },
-      ...(l.like ? [{ type: 'analogy' as const, title: l.like[0], body: l.like[1] }] : []),
-    ],
-  };
-  const sections: LessonSection[] = [first];
-  if (l.cmds || l.points) {
-    sections.push({
-      heading: 'See it work',
-      ask: 'Can you show me?',
-      blocks: [
-        ...(l.cmds ?? []).map(([command, explain]) =>
-          // Real commands get a terminal line. Keys, paths and patterns are shown as a labelled note instead.
-          /^[a-z0-9*][\w./*-]*(\s|=|$)/.test(command) && !/^(Tab|Ctrl)/.test(command)
-            ? ({ type: 'command' as const, command, explain })
-            : ({ type: 'analogy' as const, title: command, body: explain }),
-        ),
-        ...(l.points ? [{ type: 'steps' as const, title: 'Key points', items: l.points }] : []),
-      ],
-    });
-  }
-  sections.push({
-    heading: 'Remember',
-    blocks: [
-      { type: 'tip', body: l.tip },
-      ...(l.secret ? [{ type: 'analogy' as const, title: 'Secret mission', body: l.secret }] : []),
-    ],
-  });
-  return sections;
-}
-
-export const linuxLessons: Record<string, LessonSection[]> = Object.fromEntries(Object.entries(lessons).map(([id, l]) => [id, build(l)]));
+export const linuxLessons = buildAll(lessons);

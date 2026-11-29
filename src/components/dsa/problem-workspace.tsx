@@ -248,16 +248,16 @@ export function ProblemWorkspace({ problem }: { problem: DsaProblem }) {
   const problemPanel = (
     <ScrollView style={styles.fill} contentContainerStyle={styles.pad}>
       <View style={styles.tags}>
-        <View style={[styles.tag, { borderColor: DIFFICULTY[problem.difficulty] }]}>
-          <Txt variant="small" color={DIFFICULTY[problem.difficulty]}>{problem.difficulty}</Txt>
+        <View style={[styles.tag, { backgroundColor: `${DIFFICULTY[problem.difficulty]}33`, borderColor: 'transparent' }]}>
+          <Txt variant="label" color={DIFFICULTY[problem.difficulty]} style={{ fontSize: 12 }}>{problem.difficulty}</Txt>
         </View>
         {problem.tags.map((tag) => (
-          <View key={tag} style={styles.tag}>
+          <View key={tag} style={[styles.tag, { backgroundColor: colors.graphite, borderColor: 'transparent' }]}>
             <Txt variant="small" color={colors.subtle}>{tag}</Txt>
           </View>
         ))}
         {solved && (
-          <View style={[styles.tag, { borderColor: GOOD }]}>
+          <View style={[styles.tag, { backgroundColor: `${GOOD}33`, borderColor: 'transparent' }]}>
             <Txt variant="small" color={GOOD}>{t('solved')}</Txt>
           </View>
         )}
@@ -271,8 +271,8 @@ export function ProblemWorkspace({ problem }: { problem: DsaProblem }) {
           <Mono label={t('output')} value={showValue(example.output)} />
           {!!example.explanation && <Txt variant="small" color={colors.subtle}>{example.explanation}</Txt>}
           <Pressable accessibilityRole="button" accessibilityLabel={`${t('visualise')} ${index + 1}`} onPress={() => setVisualArgs(example.args)} style={styles.visualise}>
-            <Icon name="play" size={13} color={colors.ink} />
-            <Txt variant="label" color={colors.ink}>{t('visualise')}</Txt>
+            <Icon name="play" size={13} color={colors.white} />
+            <Txt variant="label" color={colors.white}>{t('visualise')}</Txt>
           </Pressable>
         </View>
       ))}
@@ -439,7 +439,7 @@ export function ProblemWorkspace({ problem }: { problem: DsaProblem }) {
         <View style={styles.tabs} accessibilityRole="tablist">
           {panels.map((item) => (
             <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: shownPanel === item }} onPress={() => setPanel(item)} style={[styles.tab, shownPanel === item && styles.tabOn]}>
-              <Txt variant="label" numberOfLines={1} color={shownPanel === item ? colors.ink : colors.subtle}>{t(panelLabel[item])}</Txt>
+              <Txt variant="label" numberOfLines={1} color={shownPanel === item ? colors.white : colors.subtle}>{t(panelLabel[item])}</Txt>
             </Pressable>
           ))}
         </View>
@@ -571,20 +571,20 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 10, paddingBottom: 7 },
   tabs: { flexDirection: 'row', height: 42, marginHorizontal: 10, marginBottom: 6, padding: 3, borderRadius: 14, backgroundColor: colors.graphite },
   tab: { flex: 1, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
-  tabOn: { backgroundColor: colors.white },
+  tabOn: { backgroundColor: colors.orange },
   stage: { flex: 1, minHeight: 0, marginHorizontal: 10, borderRadius: radii.md, overflow: 'hidden', backgroundColor: colors.ink },
   stageWide: { flexDirection: 'row', gap: 8, backgroundColor: 'transparent', borderRadius: 0 },
   side: { flex: 1, minHeight: 0, borderRadius: radii.md, overflow: 'hidden', backgroundColor: colors.ink },
   behind: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: 0, zIndex: -1, pointerEvents: 'none' },
   pad: { gap: space.md, padding: space.lg },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  tag: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: 11, borderWidth: 1, borderColor: colors.slate },
+  tag: { paddingHorizontal: 11, paddingVertical: 4, borderRadius: 12, borderWidth: 0 },
   statement: { fontSize: 15, lineHeight: 23 },
-  card: { gap: 8, padding: 12, borderRadius: radii.sm, backgroundColor: colors.graphite },
+  card: { gap: 8, padding: 14, borderRadius: radii.md, backgroundColor: colors.graphite, borderLeftWidth: 4, borderLeftColor: colors.violetDeep },
   monoBlock: { gap: 2 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
-  visualise: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: colors.yellow },
+  visualise: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: colors.lavender },
   linkRow: { flexDirection: 'row', gap: space.sm },
   customInput: { minHeight: 48, paddingHorizontal: 12, borderRadius: radii.sm, borderWidth: 1.5, borderColor: colors.slate, color: colors.white, fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: fonts.medium }), fontSize: 14 },
   center: { alignItems: 'center', gap: space.md, paddingVertical: 40 },

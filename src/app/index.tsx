@@ -50,7 +50,7 @@ export default function SplashScreen() {
     routed.current = true;
     const minimumSplash = new Promise<void>((resolve) => setTimeout(resolve, 2100));
     (async () => {
-      if (status === 'signedOut') {
+      if (status === 'signedOut' || status === 'guest') {
         await minimumSplash;
         router.replace('/sign-in');
         return;

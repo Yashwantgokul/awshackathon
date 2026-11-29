@@ -1,9 +1,6 @@
 import { avatarPresets } from '@/avatar/render';
 import type { ActivityItem, AppSettings, UserProfile } from '@/types/user';
 
-const DAY = 24 * 60 * 60 * 1000;
-const now = Date.now();
-
 export const mockProfile: UserProfile = {
   name: '',
   school: '',
@@ -13,48 +10,19 @@ export const mockProfile: UserProfile = {
   bio: '',
 };
 
-/** Starting progress for the demo student. */
+/** A new account starts at zero. Everything below grows from what the student really does. */
 export const mockProgress = {
-  xp: 450,
-  coins: 120,
-  streak: 5,
-  completedLessons: ['lx-1-1', 'lx-1-2', 'lx-1-3', 'lx-2-1', 'lx-2-2'],
-  unlockedAchievements: ['first-step', 'five-day-streak'],
-  /** Minutes learned over the last seven days; the last entry is today (not started yet). */
-  weeklyMinutes: [0, 18, 9, 26, 14, 22, 0],
-  quizScores: { 'lx-2-2': 67 } as Record<string, number>,
+  xp: 0,
+  coins: 0,
+  streak: 0,
+  completedLessons: [] as string[],
+  unlockedAchievements: [] as string[],
+  /** Minutes learned over the last seven days; the last entry is today. */
+  weeklyMinutes: [0, 0, 0, 0, 0, 0, 0],
+  quizScores: {} as Record<string, number>,
 };
 
-export const mockActivity: ActivityItem[] = [
-  {
-    id: 'a1',
-    kind: 'quiz',
-    title: 'Listing with ls',
-    detail: 'Quiz · 2 of 3 correct',
-    at: now - 3 * 60 * 60 * 1000,
-  },
-  {
-    id: 'a2',
-    kind: 'achievement',
-    title: 'Five-Day Streak',
-    detail: 'Achievement unlocked',
-    at: now - 5 * 60 * 60 * 1000,
-  },
-  {
-    id: 'a3',
-    kind: 'lesson',
-    title: 'Reading the prompt',
-    detail: 'Lesson completed · +30 XP',
-    at: now - DAY,
-  },
-  {
-    id: 'a4',
-    kind: 'lesson',
-    title: 'What is a shell?',
-    detail: 'Lesson completed · +30 XP',
-    at: now - 2 * DAY,
-  },
-];
+export const mockActivity: ActivityItem[] = [];
 
 export const defaultSettings: AppSettings = {
   reminders: true,

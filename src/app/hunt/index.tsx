@@ -2,12 +2,10 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EmptyState, LoadingBlocks } from '@/components/common/bits';
-import { ScreenHeader } from '@/components/common/header';
 import { Icon } from '@/components/common/icon';
-import { ProgressBar } from '@/components/common/progress';
-import { Screen } from '@/components/common/screen';
+import { labArt } from '@/components/common/lab-art';
+import { TabPage } from '@/components/common/tab-page';
 import { Txt } from '@/components/common/txt';
-import { Byte } from '@/components/companion/byte';
 import { useResource } from '@/hooks/use-resource';
 import { huntService } from '@/services';
 import { useAppStore } from '@/state/app-store';
@@ -35,21 +33,23 @@ export default function HuntTrailScreen() {
   const currentIndex = levels?.findIndex((l) => !cleared[l.id]) ?? -1;
 
   return (
-    <Screen>
-      <ScreenHeader fallback="/labs" title={text.title} right={<View style={{ width: 46 }} />} />
-      <View style={styles.page}>
-        <View style={styles.hero}>
-          <Byte size={104} pose={done === total && total > 0 ? 'cheer' : 'wave'} mood={done === total && total > 0 ? 'excited' : 'happy'} />
-          <View style={{ flex: 1, gap: 6 }}>
-            <Txt variant="small" color="#D8D7DE">
-              {text.intro}
-            </Txt>
-            <ProgressBar ratio={total ? done / total : 0} color={colors.orange} track={colors.slate} height={6} />
-            <Txt variant="label" color={colors.white}>
-              {done}/{total} {text.cleared}
-            </Txt>
-          </View>
+    <TabPage
+      back="/labs"
+      color="#C9C6F5"
+      title={text.title}
+      subtitle="Unlock every room with Linux."
+      image={labArt.key}
+      headerExtra={
+        <View style={styles.headPill}>
+          <Txt variant="label" color={colors.white} style={{ fontSize: 12.5 }}>
+            {done}/{total} {text.cleared}
+          </Txt>
         </View>
+      }>
+      <View style={{ gap: space.md }}>
+        <Txt variant="body" color={colors.muted}>
+          {text.intro}
+        </Txt>
 
         <View style={styles.notice}>
           <Icon name="shield" size={18} color={colors.violetDeep} />
@@ -112,13 +112,12 @@ export default function HuntTrailScreen() {
           })}
         </View>
       </View>
-    </Screen>
+    </TabPage>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { paddingHorizontal: space.gutter, paddingTop: space.md, gap: space.md },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: space.lg, paddingLeft: 6, borderRadius: radii.xl, backgroundColor: colors.charcoal },
+  headPill: { alignSelf: 'flex-start', height: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: colors.charcoal, justifyContent: 'center' },
   notice: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radii.md, backgroundColor: colors.lilacSoft },
   stop: { flexDirection: 'row', gap: 10 },
   rail: { width: 36, alignItems: 'center' },

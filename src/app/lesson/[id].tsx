@@ -9,6 +9,7 @@ import { Screen } from '@/components/common/screen';
 import { Txt } from '@/components/common/txt';
 import { LessonChat, splitSection } from '@/components/companion/lesson-chat';
 import { LessonBlockView } from '@/components/lessons/blocks';
+import { ExerciseCard } from '@/components/lessons/exercise-card';
 import { TaskCard } from '@/components/lessons/task-card';
 import { useResource } from '@/hooks/use-resource';
 import { webStepForLesson } from '@/data/web-lab-steps';
@@ -26,6 +27,8 @@ export default function LessonScreen() {
   const page = position.id === id ? position.page : 0;
   const setPage = (next: number) => setPosition({ id, page: next });
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  // Quick checks the student has finished, so Next stays locked until each one is answered.
+  const [solved, setSolved] = useState<Record<string, boolean>>({});
 
   if (loading && !lesson) {
     return (
@@ -54,6 +57,8 @@ export default function LessonScreen() {
   const labRunning = state.lab.status === 'ready';
   const chat = splitSection(section);
   const webStep = webStepForLesson(lesson.id);
+
+  const pending = chat.blocks.some((b, i) => b.type === 'exercise' && !solved[`${lesson.id}:${page}:${i}`]);
 
   const go = (next: number) => {
     setPage(next);
@@ -106,14 +111,15 @@ export default function LessonScreen() {
           <View style={{ flex: 1 }}>
             {last ? (
               <Button
-                label={finishLabel}
+                label={pending ? 'Answer the check to continue' : finishLabel}
                 icon={webStep ? 'code' : lesson.task ? 'monitor' : lesson.quizId ? 'target' : undefined}
                 iconRight={webStep || lesson.task || lesson.quizId ? undefined : 'check'}
                 variant={webStep || lesson.task ? 'accent' : 'primary'}
+                disabled={pending}
                 onPress={finish}
               />
             ) : (
-              <Button label="Next" iconRight="arrowRight" onPress={() => go(page + 1)} />
+              <Button label={pending ? 'Answer the check to continue' : 'Next'} iconRight={pending ? undefined : 'arrowRight'} disabled={pending} onPress={() => go(page + 1)} />
             )}
           </View>
         </View>
@@ -150,9 +156,20 @@ export default function LessonScreen() {
           {section.heading.toUpperCase()}
         </Txt>
         <LessonChat key={`${lesson.id}-${page}`} section={section} line={chat.line} />
-        {chat.blocks.map((block, i) => (
-          <LessonBlockView key={`${page}-${i}`} block={block} />
-        ))}
+        {chat.blocks.map((block, i) =>
+          block.type === 'exercise' ? (
+            <ExerciseCard
+              key={`${lesson.id}-${page}-${i}`}
+              prompt={block.prompt}
+              options={block.options}
+              answer={block.answer}
+              explanation={block.explanation}
+              onSolved={() => setSolved((current) => ({ ...current, [`${lesson.id}:${page}:${i}`]: true }))}
+            />
+          ) : (
+            <LessonBlockView key={`${page}-${i}`} block={block} />
+          ),
+        )}
         {last && lesson.task && <TaskCard task={lesson.task} />}
       </ScrollView>
     </Screen>
