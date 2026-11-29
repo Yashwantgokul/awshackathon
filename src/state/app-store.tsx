@@ -295,7 +295,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         const streak = saved.lastActiveDay ? (lapsed ? 0 : saved.streak) : s.streak;
         return withAchievements({
           ...s,
-          xp: s.xp + saved.xpEarned,
+          // DSA XP is already inside the saved total, so only top it up. Adding it again on every launch inflated XP.
+          xp: Math.max(s.xp, saved.xpEarned),
           streak,
           dsaBadges: saved.badges,
           inventory: { ...s.inventory, freeze: saved.wallet.streakFreezes },
