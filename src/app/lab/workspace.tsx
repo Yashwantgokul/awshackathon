@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -43,7 +43,11 @@ export default function WorkspaceScreen() {
   const { state, actions } = useAppStore();
   const { lab } = state;
   const task = lab.lessonId ? labTasks[lab.lessonId] : undefined;
-  const [view, setView] = useState<View_>(task ? 'task' : 'desktop');
+  // Terminal unless the desktop was asked for.
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const gui = mode === 'gui';
+  const [view, setView] = useState<View_>(task ? 'task' : gui ? 'desktop' : 'terminal');
+  const [desktopOn, setDesktopOn] = useState(gui);
   const realDesktop = !labSessionService.isSimulated;
   const [full, setFull] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -59,8 +63,11 @@ export default function WorkspaceScreen() {
 
   const openView = (next: View_) => {
     setView(next);
-    // Picks up anything the student changed in the graphical desktop.
-    if (realDesktop && (next === 'files' || next === 'terminal')) {
+    // In terminal mode the desktop disconnects when you leave it, so it stops using data.
+    if (!gui && next !== 'desktop') setDesktopOn(false);
+    // Picks up anything the student changed in the graphical desktop. The terminal itself
+    // needs no file list, so terminal mode only fetches it for the Files tab.
+    if (realDesktop && (next === 'files' || (gui && next === 'terminal'))) {
       void labSessionService.refreshFiles().then((fs) => {
         if (fs) actions.setLabFs(fs);
       });
@@ -120,9 +127,22 @@ export default function WorkspaceScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={insets.top}>
         {/* A real desktop stays laid out while hidden, so its screen size never collapses. */}
-        <View style={[styles.pane, view !== 'desktop' && (realDesktop ? styles.behind : styles.hidden)]}>
+        <View style={[styles.pane, view !== 'desktop' && (realDesktop && desktopOn ? styles.behind : styles.hidden)]}>
           {realDesktop ? (
-            <DesktopView active={view === 'desktop'} />
+            desktopOn ? (
+              <DesktopView active={view === 'desktop'} />
+            ) : (
+              <View style={styles.gate}>
+                <Icon name="grid" size={30} color={colors.orange} />
+                <Txt variant="h3" color={colors.white} align="center">
+                  Desktop is off to save data
+                </Txt>
+                <Txt variant="small" color={colors.subtle} align="center">
+                  It streams your whole screen and uses much more internet than the terminal.
+                </Txt>
+                <Button label="Connect desktop" icon="grid" variant="accent" size="md" onPress={() => setDesktopOn(true)} />
+              </View>
+            )
           ) : (
             <View style={styles.desktop}>
               <Sparkles width={360} height={420} />
@@ -267,6 +287,7 @@ const styles = StyleSheet.create({
   hidden: { display: 'none' },
   behind: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: 0, zIndex: -1, pointerEvents: 'none' },
   taskPane: { backgroundColor: colors.graphite },
+  gate: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, padding: space.xl, backgroundColor: colors.night },
   desktop: { flex: 1, backgroundColor: colors.violet, overflow: 'hidden' },
   panel: {
     height: 30,
