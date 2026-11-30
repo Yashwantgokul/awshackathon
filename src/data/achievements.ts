@@ -19,5 +19,9 @@ export const achievements: Achievement[] = [
   { id: 'dsa-unit-2', title: 'Array Walker', description: 'Pass the DSA Quest Arrays and Strings checkpoint.', art: 'pickaxe', tone: 'orange' },
   { id: 'dsa-unit-3', title: 'Hash Hero', description: 'Pass the DSA Quest Hashing checkpoint.', art: 'pennant', tone: 'lilac' },
   { id: 'first-hard-problem', title: 'Legend', description: 'Solve your first Legendary problem.', art: 'trophy', tone: 'yellow' },
+  { id: 'sql-unit-1', title: 'Query Starter', description: 'Pass the SQL Quest Selecting Data checkpoint.', art: 'orb', tone: 'green' },
+  { id: 'sql-unit-2', title: 'Group Leader', description: 'Pass the SQL Quest Aggregates checkpoint.', art: 'pickaxe', tone: 'violet' },
+  { id: 'sql-unit-3', title: 'Join Master', description: 'Pass the SQL Quest Joins checkpoint.', art: 'pennant', tone: 'orange' },
+  { id: 'sql-legendary', title: 'Query Legend', description: 'Solve your first Legendary SQL problem.', art: 'trophy', tone: 'lilac' },
   { id: 'thirty-day-streak', title: 'Unstoppable', description: 'Keep a 30-day streak.', art: 'fireHand', tone: 'orange' },
 ];

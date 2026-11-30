@@ -16,6 +16,8 @@ import type {
   VisualSortExercise,
 } from '@/types/dsa';
 
+import { ResultGrid } from '@/components/sql/result-grid';
+
 import { CodeBlock } from './code-block';
 import { FramePlayer } from './frame-player';
 import { ReorderList, type ReorderItem } from './reorder-list';
@@ -38,7 +40,7 @@ function shuffled<T>(list: T[], seedText: string) {
   return next;
 }
 
-export function initialDraft(exercise: Exercise): ExerciseAnswer | null {
+export function initialDraft(exercise: Exercise<unknown>): ExerciseAnswer | null {
   switch (exercise.type) {
     case 'concept':
       return { type: 'concept' };
@@ -162,7 +164,7 @@ function VisualSortView({ exercise, draft, locked, onDraft, onDragging }: ViewPr
   );
 }
 
-function ParsonsView({ exercise, draft, locked, onDraft, onDragging }: ViewProps<ParsonsExercise, Extract<ExerciseAnswer, { type: 'parsons' }>> & { onDragging: (dragging: boolean) => void }) {
+function ParsonsView({ exercise, draft, locked, onDraft, onDragging }: ViewProps<ParsonsExercise<unknown>, Extract<ExerciseAnswer, { type: 'parsons' }>> & { onDragging: (dragging: boolean) => void }) {
   const t = useDsaT();
   const lines = draft?.lines ?? exercise.lines;
   const items = keyed(lines);
@@ -189,7 +191,7 @@ const codeInput = {
   placeholderTextColor: colors.subtle,
 } as const;
 
-function FillBlankView({ exercise, draft, locked, onDraft }: ViewProps<FillBlankExercise, Extract<ExerciseAnswer, { type: 'fill_blank' }>>) {
+function FillBlankView({ exercise, draft, locked, onDraft }: ViewProps<FillBlankExercise<unknown>, Extract<ExerciseAnswer, { type: 'fill_blank' }>>) {
   const t = useDsaT();
   return (
     <View style={styles.stack}>
@@ -208,7 +210,7 @@ function FillBlankView({ exercise, draft, locked, onDraft }: ViewProps<FillBlank
   );
 }
 
-function SpotBugView({ exercise, draft, locked, onDraft }: ViewProps<SpotBugExercise, Extract<ExerciseAnswer, { type: 'spot_bug' }>>) {
+function SpotBugView({ exercise, draft, locked, onDraft }: ViewProps<SpotBugExercise<unknown>, Extract<ExerciseAnswer, { type: 'spot_bug' }>>) {
   const t = useDsaT();
   const line = draft?.line ?? null;
   return (
@@ -238,7 +240,7 @@ function SpotBugView({ exercise, draft, locked, onDraft }: ViewProps<SpotBugExer
 }
 
 type Props = {
-  exercise: Exercise;
+  exercise: Exercise<unknown>;
   draft: ExerciseAnswer | null;
   locked: boolean;
   onDraft: (draft: ExerciseAnswer) => void;
@@ -253,6 +255,7 @@ export function ExerciseView({ exercise, draft, locked, onDraft, onDragging }: P
           <Txt variant="h1">{exercise.title}</Txt>
           <Txt variant="body" style={styles.lead}>{exercise.body}</Txt>
           {!!exercise.frames?.length && <FramePlayer frames={exercise.frames} />}
+          {!!exercise.table && <ResultGrid table={exercise.table} />}
           <View style={styles.remember}>
             <Icon name="sparkle" size={17} color={colors.orangeDeep} />
             <Txt variant="bodyStrong" style={styles.flex}>{exercise.explanation}</Txt>

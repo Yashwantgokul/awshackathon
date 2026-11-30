@@ -26,6 +26,7 @@ import { html } from '@codemirror/lang-html';
 import { java } from '@codemirror/lang-java';
 import { javascript } from '@codemirror/lang-javascript';
 import { python } from '@codemirror/lang-python';
+import { SQLite, sql } from '@codemirror/lang-sql';
 import { bracketMatching, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from '@codemirror/language';
 import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint';
 import { Compartment, EditorSelection, EditorState, type Extension } from '@codemirror/state';
@@ -119,6 +120,8 @@ function languageSupport(language: EditorLanguage): Extension {
       return python();
     case 'java':
       return java();
+    case 'sql':
+      return sql({ dialect: SQLite, upperCaseKeywords: true });
     default:
       return cpp();
   }
