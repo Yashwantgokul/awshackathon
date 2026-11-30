@@ -6,6 +6,7 @@ import { labArt } from '@/components/common/lab-art';
 import { TabPage } from '@/components/common/tab-page';
 import { Txt } from '@/components/common/txt';
 import { PracticeCard, usePracticePaths } from '@/components/courses/practice-paths';
+import { labSubjects } from '@/data/lab-subjects';
 import { useT } from '@/i18n/strings';
 import { colors } from '@/theme/tokens';
 
@@ -34,6 +35,23 @@ export default function LabsScreen() {
       </View>
 
       <Txt variant="kicker" color={colors.muted} style={styles.heading}>
+        CORE SUBJECTS
+      </Txt>
+      <RowGroup>
+        {labSubjects.map(({ id, title, detail, icon }) => (
+          <Row
+            key={id}
+            icon={icon}
+            label={title}
+            detail={detail}
+            onPress={go({ pathname: '/subject-labs/[subject]', params: { subject: id } })}
+            bubble={subjectColors[id].bubble}
+            tint={subjectColors[id].tint}
+          />
+        ))}
+      </RowGroup>
+
+      <Txt variant="kicker" color={colors.muted} style={styles.heading}>
         TOOLS
       </Txt>
       <RowGroup>
@@ -44,6 +62,12 @@ export default function LabsScreen() {
     </TabPage>
   );
 }
+
+const subjectColors = {
+  cn: { bubble: colors.lilacSoft, tint: colors.violetDeep },
+  dbms: { bubble: colors.greenSoft, tint: colors.green },
+  os: { bubble: colors.peach, tint: colors.orangeDeep },
+};
 
 const styles = StyleSheet.create({
   heading: { paddingHorizontal: 4, marginTop: 4 },

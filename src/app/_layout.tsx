@@ -51,6 +51,7 @@ export default function RootLayout() {
           <Stack.Screen name="rca/[id]" options={{ gestureEnabled: false }} />
           <Stack.Screen name="hunt/[id]" options={{ gestureEnabled: false }} />
           <Stack.Screen name="design/[id]" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="subject-labs/[subject]/[id]" options={{ gestureEnabled: false }} />
           <Stack.Screen name="web-lab/[projectId]" options={{ gestureEnabled: false, contentStyle: { backgroundColor: colors.night } }} />
           <Stack.Screen name="code" options={{ gestureEnabled: false, contentStyle: { backgroundColor: colors.night } }} />
           <Stack.Screen name="dsa/lesson/[id]" options={{ gestureEnabled: false }} />

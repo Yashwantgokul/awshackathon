@@ -3,15 +3,16 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/common/icon';
 import { Txt } from '@/components/common/txt';
-import { designScenarios } from '@/data/design-scenarios';
+import { systemDesignScenarios } from '@/data/design-scenarios';
 import { useAppStore } from '@/state/app-store';
 import { colors, radii } from '@/theme/tokens';
 
 /** Home screen entry point for the System Design Lab. */
 export function DesignCard() {
   const { state } = useAppStore();
-  const passed = Object.keys(state.design.passed ?? {}).length;
-  const total = designScenarios.filter((s) => s.status === 'live').length;
+  const live = systemDesignScenarios.filter((s) => s.status === 'live');
+  const passed = live.filter((s) => state.design.passed?.[s.id]).length;
+  const total = live.length;
   return (
     <Pressable
       accessibilityRole="button"
