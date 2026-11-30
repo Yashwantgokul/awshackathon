@@ -1,4 +1,4 @@
-export type EditorLanguage = 'html' | 'css' | 'javascript' | 'python' | 'c' | 'cpp' | 'java';
+export type EditorLanguage = 'html' | 'css' | 'javascript' | 'python' | 'c' | 'cpp' | 'java' | 'sql';
 export type EditorTheme = 'light' | 'dark';
 
 export interface EditorDiagnostic {

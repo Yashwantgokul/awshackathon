@@ -13,8 +13,7 @@ import {
   MAX_FREEZES,
   refillEnergy,
   spendEnergy,
-  streakEventFor,
-  weekKey,
+  touchStreak,
   XP,
 } from '@/utils/dsa-rules';
 
@@ -53,27 +52,6 @@ async function checkExercise(exercise: Exercise, answer: ExerciseAnswer): Promis
       return runCodeCheck(fixed.join('\n'), exercise.check);
     }
   }
-}
-
-/** Counts today's activity towards the streak and pays the daily gems. */
-function touchStreak(progress: DsaProgress, now: number) {
-  const { event, usedFreeze } = streakEventFor(progress, now);
-  if (event === 'none') return { progress, event, gems: 0 };
-  const gems = event === 'extend' ? GEMS.streakDay : 0;
-  return {
-    event,
-    gems,
-    progress: {
-      ...progress,
-      lastActiveDay: dayKey(now),
-      freezeWeek: usedFreeze ? weekKey(now) : progress.freezeWeek,
-      wallet: {
-        ...progress.wallet,
-        gems: progress.wallet.gems + gems,
-        streakFreezes: progress.wallet.streakFreezes - (usedFreeze ? 1 : 0),
-      },
-    },
-  };
 }
 
 function raiseCrown(progress: DsaProgress, node: PathNodeDef, now: number) {

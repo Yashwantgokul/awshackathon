@@ -14,6 +14,7 @@ import { AuthProvider } from '@/auth/auth-provider';
 import { TourProvider } from '@/components/tour/tour';
 import { JsSandboxHost } from '@/services/mock/js-sandbox';
 import { PySandboxHost } from '@/services/mock/py-sandbox';
+import { SqlSandboxHost } from '@/services/mock/sql-sandbox';
 import { AppStoreProvider } from '@/state/app-store';
 import { CloudSyncProvider } from '@/state/cloud-sync';
 import { colors } from '@/theme/tokens';
@@ -58,10 +59,13 @@ export default function RootLayout() {
           <Stack.Screen name="code" options={{ gestureEnabled: false, contentStyle: { backgroundColor: colors.night } }} />
           <Stack.Screen name="dsa/lesson/[id]" options={{ gestureEnabled: false }} />
           <Stack.Screen name="dsa/problem/[id]" options={{ gestureEnabled: false, contentStyle: { backgroundColor: colors.night } }} />
+          <Stack.Screen name="sql/lesson/[id]" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="sql/problem/[id]" options={{ gestureEnabled: false, contentStyle: { backgroundColor: colors.night } }} />
         </Stack>
         {/* One shared runner, because the IDE tab stays mounted under other screens. */}
         <JsSandboxHost />
         <PySandboxHost />
+        <SqlSandboxHost />
         </TourProvider>
       </CloudSyncProvider>
       </AppStoreProvider>

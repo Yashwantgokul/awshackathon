@@ -33,6 +33,14 @@ export interface ConceptExercise extends ExerciseBase {
   title: string;
   body: string;
   frames?: VisualFrame[];
+  /** A small table to show, such as rows from a SQL lesson database. */
+  table?: ResultTable;
+}
+
+/** Rows shown as a grid, with column names on top. */
+export interface ResultTable {
+  columns: string[];
+  rows: (string | number | null)[][];
 }
 
 export interface TraceExercise extends ExerciseBase {
@@ -52,31 +60,31 @@ export interface VisualSortExercise extends ExerciseBase {
   target: number[];
 }
 
-export interface FillBlankExercise extends ExerciseBase {
+export interface FillBlankExercise<C = CodeCheck> extends ExerciseBase {
   type: 'fill_blank';
   prompt: string;
   /** Contains ___ exactly once. */
   code: string;
   solution: string;
-  check: CodeCheck;
+  check: C;
 }
 
-export interface ParsonsExercise extends ExerciseBase {
+export interface ParsonsExercise<C = CodeCheck> extends ExerciseBase {
   type: 'parsons';
   prompt: string;
   /** In the correct order. The player shuffles them. */
   lines: string[];
-  check: CodeCheck;
+  check: C;
 }
 
-export interface SpotBugExercise extends ExerciseBase {
+export interface SpotBugExercise<C = CodeCheck> extends ExerciseBase {
   type: 'spot_bug';
   prompt: string;
   lines: string[];
   /** 0-based index of the wrong line. */
   bugLine: number;
   fix: string;
-  check: CodeCheck;
+  check: C;
 }
 
 export interface ComplexityExercise extends ExerciseBase {
@@ -89,13 +97,14 @@ export interface ComplexityExercise extends ExerciseBase {
   space: number;
 }
 
-export type Exercise =
+/** `C` is how typed answers are checked: a JavaScript function for DSA, a query for SQL. */
+export type Exercise<C = CodeCheck> =
   | ConceptExercise
   | TraceExercise
   | VisualSortExercise
-  | FillBlankExercise
-  | ParsonsExercise
-  | SpotBugExercise
+  | FillBlankExercise<C>
+  | ParsonsExercise<C>
+  | SpotBugExercise<C>
   | ComplexityExercise;
 
 export type ExerciseAnswer =
@@ -116,11 +125,11 @@ export interface ExerciseResult {
   invalid?: boolean;
 }
 
-export interface DsaLesson {
+export interface DsaLesson<C = CodeCheck> {
   id: string;
   title: string;
   summary: string;
-  exercises: Exercise[];
+  exercises: Exercise<C>[];
 }
 
 export interface ProblemExample {

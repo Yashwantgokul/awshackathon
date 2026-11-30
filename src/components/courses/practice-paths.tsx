@@ -12,10 +12,12 @@ import { ProgressRing } from '@/components/common/progress';
 import { Txt } from '@/components/common/txt';
 import { labSubjects } from '@/data/lab-subjects';
 import { dsaUnits } from '@/data/dsa';
+import { sqlStepCount } from '@/data/sql';
 import { designScenarios, systemDesignScenarios } from '@/data/design-scenarios';
 import { huntLevels } from '@/data/hunt-levels';
 import { rcaCases } from '@/data/rca-cases';
 import { useDsaProgress } from '@/services/mock/dsaProgressStore';
+import { useSqlProgress } from '@/services/mock/sqlProgressStore';
 import { useAppStore } from '@/state/app-store';
 import { colors, radii, tones, type Tone } from '@/theme/tokens';
 import type { ArtKind, CategoryId, Difficulty } from '@/types/course';
@@ -41,6 +43,7 @@ export interface PracticePath {
 export function usePracticePaths(): PracticePath[] {
   const { state } = useAppStore();
   const dsa = useDsaProgress();
+  const sql = useSqlProgress();
   return useMemo(() => {
     const dsaTotal = dsaUnits.reduce((n, u) => n + u.nodes.length, 0);
     return [
@@ -57,6 +60,20 @@ export function usePracticePaths(): PracticePath[] {
         total: dsaTotal,
         done: Object.keys(dsa.nodes).length,
         href: '/dsa',
+      },
+      {
+        id: 'sql-quest',
+        category: 'dsa',
+        kicker: 'PATH · REAL SQLITE IN THE APP',
+        title: 'SQL Quest',
+        description: 'Learn SQL by querying real tables, from SELECT to joins, with instant result checks.',
+        difficulty: 'Beginner',
+        tone: 'violet',
+        art: 'database',
+        unit: `${sqlStepCount} steps`,
+        total: sqlStepCount,
+        done: Object.keys(sql.nodes).length,
+        href: '/sql',
       },
       {
         id: 'key-hunt',
@@ -101,7 +118,7 @@ export function usePracticePaths(): PracticePath[] {
         href: '/design',
       },
     ] satisfies PracticePath[];
-  }, [dsa.nodes, state.hunt.cleared, state.rca.played, state.design.passed]);
+  }, [dsa.nodes, sql.nodes, state.hunt.cleared, state.rca.played, state.design.passed]);
 }
 
 const subjectLook = {

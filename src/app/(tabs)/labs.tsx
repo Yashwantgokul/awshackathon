@@ -10,7 +10,7 @@ import { useT } from '@/i18n/strings';
 import { colors, radii } from '@/theme/tokens';
 
 /** Challenges first, in the order a student should meet them. */
-const ORDER = ['design-lab', 'rca-arena', 'dsa-quest', 'key-hunt'];
+const ORDER = ['design-lab', 'rca-arena', 'dsa-quest', 'sql-quest', 'key-hunt'];
 
 /**
  * Labs is where you do things instead of reading. Every challenge is the same big card as a

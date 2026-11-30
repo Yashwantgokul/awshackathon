@@ -11,6 +11,7 @@ import type { CodeEditorHandle } from './editor-sync';
 const KEY_SETS = {
   web: ['<', '>', '/', '=', '"', "'", '{', '}', ';', ':'],
   ide: ['(', ')', '[', ']', '{', '}', ';', ':', '=', '"', "'"],
+  sql: ["'", '*', '(', ')', ',', ';', '=', '<', '>', '%', '.'],
 };
 
 /** True while a phone keyboard is on screen. Hardware keyboards never raise it. */

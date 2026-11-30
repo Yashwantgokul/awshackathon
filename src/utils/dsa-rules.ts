@@ -93,14 +93,35 @@ export function streakEventFor(progress: Pick<DsaProgress, 'lastActiveDay' | 'fr
   return { event: 'reset', usedFreeze: false };
 }
 
+/** Counts today's activity towards the streak and pays the daily gems. DSA and SQL Quest share it. */
+export function touchStreak<P extends Pick<DsaProgress, 'lastActiveDay' | 'freezeWeek' | 'wallet'>>(progress: P, now: number) {
+  const { event, usedFreeze } = streakEventFor(progress, now);
+  if (event === 'none') return { progress, event, gems: 0 };
+  const gems = event === 'extend' ? GEMS.streakDay : 0;
+  return {
+    event,
+    gems,
+    progress: {
+      ...progress,
+      lastActiveDay: dayKey(now),
+      freezeWeek: usedFreeze ? weekKey(now) : progress.freezeWeek,
+      wallet: {
+        ...progress.wallet,
+        gems: progress.wallet.gems + gems,
+        streakFreezes: progress.wallet.streakFreezes - (usedFreeze ? 1 : 0),
+      },
+    },
+  };
+}
+
 /** The daily problem depends only on the date, so everyone gets the same one. */
 export function dailyProblemId(pool: string[], now: number) {
   return pool[dayNumber(dayKey(now)) % pool.length];
 }
 
-const isDone = (progress: DsaProgress, node: PathNodeDef) => !!progress.nodes[node.id];
+const isDone = (progress: Pick<DsaProgress, 'nodes'>, node: PathNodeDef) => !!progress.nodes[node.id];
 
-function checkpointIndex(units: UnitDef[], progress: DsaProgress) {
+function checkpointIndex(units: UnitDef[], progress: Pick<DsaProgress, 'nodes'>) {
   let highest = -1;
   units.forEach((unit, index) => {
     if (unit.nodes.some((node) => node.kind === 'checkpoint' && isDone(progress, node))) highest = index;
@@ -109,7 +130,7 @@ function checkpointIndex(units: UnitDef[], progress: DsaProgress) {
 }
 
 /** Works out locks and crowns. Any checkpoint can be taken early to skip ahead. */
-export function buildPath(units: UnitDef[], progress: DsaProgress, now: number): Unit[] {
+export function buildPath(units: UnitDef[], progress: Pick<DsaProgress, 'nodes'>, now: number): Unit[] {
   const highest = checkpointIndex(units, progress);
   return units.map((unit, index) => {
     const hasContent = unit.nodes.length > 0;

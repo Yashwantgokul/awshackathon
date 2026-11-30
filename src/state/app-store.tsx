@@ -8,6 +8,7 @@ import { defaultSettings, mockActivity, mockProfile, mockProgress } from '@/data
 import { labSessionService, progressService } from '@/services';
 import { findLessonContext, flatLessons } from '@/services/mock/courseService';
 import { dsaStore } from '@/services/mock/dsaProgressStore';
+import { sqlStore } from '@/services/mock/sqlProgressStore';
 import type { DesignProgress, LiveCheckResult } from '@/types/design';
 import type { DsaReward } from '@/types/dsa';
 import { streakEventFor } from '@/utils/dsa-rules';
@@ -263,7 +264,8 @@ interface Actions {
   /** Rewards the first publish of a site. Later deploys change nothing. */
   recordSiteDeploy: (siteId: string) => void;
   /** Applies a DSA Quest reward decided by the path service. */
-  applyDsaReward: (reward: DsaReward) => void;
+  /** Rewards from DSA Quest or SQL Quest. `source` names the quest in the activity log. */
+  applyDsaReward: (reward: DsaReward, source?: string) => void;
 }
 
 const StoreContext = createContext<{ state: AppState; actions: Actions; hydrated: boolean } | null>(null);
@@ -298,7 +300,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           // DSA XP is already inside the saved total, so only top it up. Adding it again on every launch inflated XP.
           xp: Math.max(s.xp, saved.xpEarned),
           streak,
-          dsaBadges: saved.badges,
+          // SQL Quest badges live here too, so the saved DSA list is merged in, not swapped in.
+          dsaBadges: [...new Set([...s.dsaBadges, ...saved.badges])],
           inventory: { ...s.inventory, freeze: saved.wallet.streakFreezes },
         }).state;
       });
@@ -416,16 +419,17 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       resetDemo: () => {
         void labSessionService.endSession();
         void dsaStore.reset();
+        void sqlStore.reset();
         commit({ ...initialState, onboarded: true, lab: idleLab() });
       },
-      applyDsaReward: (reward) => {
+      applyDsaReward: (reward, source = 'DSA Quest') => {
         const s = ref.current;
         const weekly = [...s.weeklyMinutes];
         const firstToday = weekly[weekly.length - 1] === 0;
         const mins = 5;
         weekly[weekly.length - 1] += mins;
         const streak = reward.streakEvent === 'reset' ? 1 : reward.streakEvent === 'extend' && firstToday ? s.streak + 1 : s.streak;
-        const log = reward.xp > 0 ? [activity('lesson', `DSA Quest: ${reward.title}`, `+${reward.xp} XP`), ...s.activity] : s.activity;
+        const log = reward.xp > 0 ? [activity('lesson', `${source}: ${reward.title}`, `+${reward.xp} XP`), ...s.activity] : s.activity;
         const { state: next } = withAchievements({
           ...s,
           xp: s.xp + reward.xp,
