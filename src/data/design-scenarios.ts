@@ -22,7 +22,83 @@ const levels = (calm: Omit<TrafficSetting, 'id'>, busy: Omit<TrafficSetting, 'id
 
 const BOOT = (seed: string) => ['Creating a private network', 'Starting the database', seed, 'Starting your servers', 'Opening your live link', 'Letting the crowd in'];
 
+const option = (id: string, label: string, detail: string, costPerHour = 0) => ({ id, label, detail, costPerHour });
+
+const coreTraffic = (peak: string, detail: string) => levels(
+  { label: 'Calm', clock: 'Before the rush', perSecond: 1, detail: 'Try the app yourself' },
+  { label: 'Busy', clock: 'Getting busy', perSecond: 3, detail: 'Compare the first queues' },
+  { label: peak, clock: 'Peak demand', perSecond: 6, detail },
+);
+
 export const designScenarios: DesignScenario[] = [
+  {
+    id: 'premiere-night', subject: 'cn', title: 'Premiere Night', org: 'Uptime Cinema',
+    tagline: 'Computer Networks · CDNs, bitrate and buffering',
+    moment: 'A new film premieres and the player keeps stopping.',
+    brief: 'Viewers request video segments during a premiere. A distant origin can congest, and the viewer’s mobile connection can slow down independently.',
+    role: 'Keep the stream playing through the premiere and a mobile data slowdown.',
+    difficulty: 'Intermediate', status: 'live', xp: 200, coins: 50,
+    people: { one: 'viewer', many: 'viewers' },
+    outcomes: { good: 'started quickly and played without stalls', slow: 'waited or saw buffering', failed: 'could not start playback' },
+    goal: { goodPct: 90, text: 'At least 90 of every 100 viewers start within 2 seconds and finish without rebuffering, within budget.' },
+    traffic: coreTraffic('Premiere', 'Viewers arrive while mobile data slows down'),
+    baseCostPerHour: 4, budgetPerHour: 7,
+    decisions: [
+      { id: 'delivery', title: 'Where segments come from', help: 'Edge servers shorten the path and share traffic that would otherwise reach one origin.',
+        options: [option('origin', 'One origin', 'All viewers fetch the same segments from one region'), option('edge', 'Nearby CDN edges', 'Serve popular segments closer to viewers', 2)] },
+      { id: 'quality', title: 'How the player selects quality', help: 'A connection that cannot sustain the selected bitrate drains the player’s buffer.',
+        options: [option('fixed', 'Fixed high quality', 'Request HD throughout'), option('adaptive', 'Adaptive bitrate', 'Lower quality during a slowdown and recover when bandwidth returns')] },
+      { id: 'buffer', title: 'How much to download before playing', help: 'A larger buffer can absorb a brief dip and increases startup delay.',
+        options: [option('small', '2 seconds of video', 'Start after one segment'), option('large', '6 seconds of video', 'Build a larger cushion before starting')] },
+    ],
+    truth: [], bootSteps: BOOT('Preparing the premiere player'),
+    siteHint: 'Replay the film under premiere traffic or weak mobile data. Watch the player, buffer and segment log.',
+    lesson: 'Edge delivery relieves the origin. Adaptive bitrate helps when the viewer’s own connection slows down.',
+  },
+  {
+    id: 'celebrity-hotspot', subject: 'dbms', title: 'Celebrity Hotspot', org: 'Uptime Social',
+    tagline: 'DBMS · Hot keys, sharding and caching',
+    moment: 'A viral post overloads one database shard while the others have room.',
+    brief: 'Fans open and like one post at the same time. Ordinary posts share the same database fleet.',
+    role: 'Keep reads and likes responsive while preserving one like per user.',
+    difficulty: 'Intermediate', status: 'live', xp: 200, coins: 50,
+    people: { one: 'fan', many: 'fans' },
+    outcomes: { good: 'got a response within 1 s', slow: 'waited over 1 s', failed: 'received no response' },
+    goal: { goodPct: 90, text: 'At least 90 of every 100 fans get an answer within 1 second across the read and like rushes, with one like per user and within budget.' },
+    traffic: coreTraffic('Viral', 'Read and like requests converge on a single post'),
+    baseCostPerHour: 4, budgetPerHour: 9,
+    decisions: [
+      { id: 'shards', title: 'Number of database shards', help: 'Extra shards help only if the routing key sends work to them.',
+        options: [option('2', '2 shards', 'Start with two request queues'), option('4', '4 shards', 'Add two more queues', 2)] },
+      { id: 'reads', title: 'How the feed reads popular posts', help: 'Caching popular content can absorb repeated reads while writes still reach the database.',
+        options: [option('database', 'Read the database', 'Every open reaches its shard'), option('cache', 'Cache popular posts', 'Repeated opens use the cached post', 1.5)] },
+      { id: 'likes', title: 'Where likes are written', help: 'A stable user bucket splits writes for one post across shards and keeps retries on the same shard.',
+        options: [option('post', 'Shard by post ID', 'All likes for a post share one shard'), option('bucket', 'Shard likes by user bucket', 'Spread likes and combine shard totals when reading the count', 1)] },
+    ],
+    truth: [], bootSteps: BOOT('Preparing the feed and shard queues'),
+    siteHint: 'Run a read rush and a like rush. Compare the viral post with the ordinary post and watch the shard queues.',
+    lesson: 'A popular key remains concentrated when ordinary keys spread evenly. Read caching and write partitioning address different workloads.',
+  },
+  {
+    id: 'print-shop', subject: 'os', title: 'Print Shop at Submission Time', org: 'Uptime Campus Print',
+    tagline: 'Operating Systems · Scheduling, waiting time and starvation',
+    moment: 'One large project blocks short forms, or short jobs keep overtaking the project.',
+    brief: 'A campus print shop has one printer. A 60-page project and three one-page forms arrive together, with more forms arriving during the rush.',
+    role: 'Get forms out quickly while making sure the long job gets its turn.',
+    difficulty: 'Starter', status: 'live', xp: 150, coins: 40,
+    people: { one: 'queue', many: 'queues' },
+    outcomes: { good: 'served the forms quickly and started the project on time', slow: 'made forms or the project wait', failed: 'did not finish printing' },
+    goal: { goodPct: 90, text: 'In at least 90 of every 100 queues, the first three forms finish within 3 seconds and the project starts within 5 seconds.' },
+    traffic: coreTraffic('Deadline rush', 'One-page forms keep arriving'),
+    baseCostPerHour: 4, budgetPerHour: 4,
+    decisions: [
+      { id: 'schedule', title: 'Which job the printer takes next', help: 'The printer finishes its current job before choosing another. Shortest job first reduces form waits but can keep overtaking the project.',
+        options: [option('fifo', 'First come, first served', 'Print in arrival order'), option('short', 'Shortest job first', 'Print the fewest pages next'), option('aging', 'Shortest job first with aging', 'Promote jobs that have waited 5 seconds')] },
+    ],
+    truth: [], bootSteps: BOOT('Loading the printer queue'),
+    siteHint: 'Send the project and forms, then replay with more forms arriving. Watch each job move through the printer.',
+    lesson: 'Shortest job first can reduce waits for small jobs. Aging gives a waiting long job its turn.',
+  },
   {
     id: 'results-day',
     title: 'Results Day',
@@ -498,6 +574,10 @@ export function designCost(scenario: DesignScenario, decisions: DesignDecisions)
 export function livePlan(scenario: DesignScenario, d: DesignDecisions): LivePlan {
   const apps = Number(d.servers ?? 1);
   switch (scenario.id) {
+    case 'premiere-night':
+    case 'celebrity-hotspot':
+    case 'print-shop':
+      return { apps, workers: 0, cache: false, replica: false, extras: [], env: { SIMULATION_DESIGN: JSON.stringify(d) }, proxy: {} };
     case 'results-day':
       return {
         apps,
@@ -575,4 +655,5 @@ export function livePlan(scenario: DesignScenario, d: DesignDecisions): LivePlan
   }
 }
 
+export const systemDesignScenarios = designScenarios.filter((scenario) => !scenario.subject);
 export const liveScenario = (id: string) => designScenarios.find((s) => s.id === id) ?? null;

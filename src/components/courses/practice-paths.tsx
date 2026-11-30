@@ -11,7 +11,7 @@ import { Icon } from '@/components/common/icon';
 import { ProgressRing } from '@/components/common/progress';
 import { Txt } from '@/components/common/txt';
 import { dsaUnits } from '@/data/dsa';
-import { designScenarios } from '@/data/design-scenarios';
+import { systemDesignScenarios } from '@/data/design-scenarios';
 import { huntLevels } from '@/data/hunt-levels';
 import { rcaCases } from '@/data/rca-cases';
 import { useDsaProgress } from '@/services/mock/dsaProgressStore';
@@ -94,9 +94,9 @@ export function usePracticePaths(): PracticePath[] {
         difficulty: 'Advanced',
         tone: 'yellow',
         art: 'architecture',
-        unit: `${designScenarios.length} scenarios`,
-        total: designScenarios.length,
-        done: Object.keys(state.design.passed).length,
+        unit: `${systemDesignScenarios.length} scenarios`,
+        total: systemDesignScenarios.length,
+        done: systemDesignScenarios.filter((scenario) => state.design.passed?.[scenario.id]).length,
         href: '/design',
       },
     ] satisfies PracticePath[];
