@@ -119,7 +119,9 @@ The Me tab says what XP, coins, badges and streaks are for, and links each one t
 
 ### Share what you learned
 
-<table width="100%"><tr><td align="center" width="25%"><img src="docs/screenshots/certificate.png" width="190" alt="Lab certificate"><br><sub><b>Lab certificate</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/profile-card.png" width="190" alt="Profile card"><br><sub><b>Profile card</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/settings.png" width="190" alt="Settings"><br><sub><b>Settings</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/privacy.png" width="190" alt="Privacy"><br><sub><b>Privacy</b></sub></td></tr></table>
+<p align="center"><img src="docs/certificate.png" width="640" alt="A verified Uptime course certificate with a QR code and certificate ID"><br><sub><b>A certificate for a finished lab or course, with an ID and a QR code that opens a public check page.</b></sub></p>
+
+<table width="100%"><tr><td align="center" width="33%"><img src="docs/screenshots/profile-card.png" width="190" alt="Profile card"><br><sub><b>Profile card</b></sub></td><td align="center" width="33%"><img src="docs/screenshots/settings.png" width="190" alt="Settings"><br><sub><b>Settings</b></sub></td><td align="center" width="33%"><img src="docs/screenshots/privacy.png" width="190" alt="Privacy"><br><sub><b>Privacy</b></sub></td></tr></table>
 
 Certificates are given for finishing a **lab** or a whole **course**, and each one carries an ID and a QR code that opens a public page proving it is real. Modules earn badges. The **profile card** is a live image link for a GitHub README. It shows only name, avatar, rank and progress, never college, year, bio or email.
 
