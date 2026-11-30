@@ -119,9 +119,9 @@ The Me tab says what XP, coins, badges and streaks are for, and links each one t
 
 ### Share what you learned
 
-<table width="100%"><tr><td align="center" width="25%"><img src="docs/screenshots/certificate.png" width="190" alt="Lesson certificate"><br><sub><b>Certificate</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/profile-card.png" width="190" alt="Profile card"><br><sub><b>Profile card</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/settings.png" width="190" alt="Settings"><br><sub><b>Settings</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/privacy.png" width="190" alt="Privacy"><br><sub><b>Privacy</b></sub></td></tr></table>
+<table width="100%"><tr><td align="center" width="25%"><img src="docs/screenshots/certificate.png" width="190" alt="Lab certificate"><br><sub><b>Lab certificate</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/profile-card.png" width="190" alt="Profile card"><br><sub><b>Profile card</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/settings.png" width="190" alt="Settings"><br><sub><b>Settings</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/privacy.png" width="190" alt="Privacy"><br><sub><b>Privacy</b></sub></td></tr></table>
 
-The **profile card** is a live image link for a GitHub README. It shows only name, avatar, rank and progress, never college, year, bio or email.
+Certificates are given for finishing a **lab** or a whole **course**; modules earn badges. The **profile card** is a live image link for a GitHub README. It shows only name, avatar, rank and progress, never college, year, bio or email.
 
 ### Home screen widgets
 

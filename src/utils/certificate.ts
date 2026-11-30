@@ -1,5 +1,5 @@
 /**
- * Completion certificates for lessons and courses, drawn as an SVG on the device. Nothing is sent
+ * Completion certificates for labs and courses, drawn as an SVG on the device. Nothing is sent
  * anywhere, so they work without signing in.
  *
  * A certificate is a record of learning in this app, and says so on its face.
@@ -36,7 +36,8 @@ const earned = (lesson: LessonSummary, { completed, quizScores }: Progress) =>
 export function certificateFor(kind: CertificateKind, id: string, progress: Progress): Certificate | null {
   if (kind === 'lesson') {
     const found = findLessonContext(id);
-    if (!found || !earned(found.summary, progress)) return null;
+    // Only labs earn a lesson certificate. Reading lessons and quizzes lead to module badges and the course certificate.
+    if (!found || found.summary.kind !== 'lab' || !earned(found.summary, progress)) return null;
     return { kind, id, title: found.summary.title, detail: `in the course ${found.course.title}` };
   }
   const course = getCourseSync(id);
@@ -49,7 +50,7 @@ export function certificateFor(kind: CertificateKind, id: string, progress: Prog
 export function earnedCertificates(progress: Progress): Certificate[] {
   const all = [
     ...courses.map((c) => certificateFor('course', c.id, progress)),
-    ...courses.flatMap((c) => flatLessons(c).map((l) => certificateFor('lesson', l.id, progress))),
+    ...courses.flatMap((c) => flatLessons(c).filter((l) => l.kind === 'lab').map((l) => certificateFor('lesson', l.id, progress))),
   ];
   return all.filter((c): c is Certificate => c !== null);
 }

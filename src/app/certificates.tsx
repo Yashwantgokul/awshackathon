@@ -41,7 +41,7 @@ export default function CertificatesScreen() {
           {group('Lessons', all.filter((c) => c.kind === 'lesson'))}
         </View>
       ) : (
-        <EmptyState icon="file" title="No certificates yet" body="Finish a lesson to earn your first one." action="Browse courses" onAction={() => router.push('/learn')} />
+        <EmptyState icon="file" title="No certificates yet" body="Finish a lab or a whole course to earn your first one." action="Browse courses" onAction={() => router.push('/learn')} />
       )}
     </Screen>
   );

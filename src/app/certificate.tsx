@@ -63,7 +63,7 @@ export default function CertificateScreen() {
           <Button label="Edit my name" icon="edit" variant="secondary" size="md" onPress={() => router.push('/profile-edit')} />
         </View>
       ) : (
-        <EmptyState icon="file" title="Not earned yet" body="Finish the lesson, and pass its quiz if it has one, to get this certificate." action="See my certificates" onAction={() => router.replace('/certificates')} />
+        <EmptyState icon="file" title="Not earned yet" body="Certificates are for finishing a lab or a whole course. Complete it to get this one." action="See my certificates" onAction={() => router.replace('/certificates')} />
       )}
     </Screen>
   );
