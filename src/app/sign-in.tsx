@@ -1,3 +1,4 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -11,6 +12,9 @@ import { useAuth } from '@/auth/auth-provider';
 import { useAppStore } from '@/state/app-store';
 import { useCloudSync } from '@/state/cloud-sync';
 import { colors, radii } from '@/theme/tokens';
+
+/** Expo Go signs in with its own exp:// address, which Cognito does not allow. The app and the web build are fine. */
+const IN_EXPO_GO = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 const GREETING = "Hi! I'm Byte. Let's learn real systems by running them.";
 
@@ -78,6 +82,11 @@ export default function SignInScreen() {
           {error && (
             <Txt variant="small" color={colors.white} align="center" accessibilityRole="alert">
               {error}
+            </Txt>
+          )}
+          {IN_EXPO_GO && (
+            <Txt variant="small" color={colors.white} align="center">
+              Google sign-in does not work inside Expo Go. Use the installed app or the web version.
             </Txt>
           )}
           <GoogleButton loading={busy} onPress={() => void onGoogle()} />
