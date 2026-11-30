@@ -283,6 +283,19 @@ function LiveLab({ scenario }: { scenario: DesignScenario }) {
 
         {tab === 'live' && (
           <>
+            <Section title="Your site" note={scenario.siteHint}>
+              <LiveLink url={url} />
+              <View style={styles.frame}>
+                <LiveFrame url={url} reloadKey={frameKey} />
+              </View>
+              <Pressable accessibilityRole="button" onPress={() => setFrameKey((k) => k + 1)} style={styles.reload}>
+                <Icon name="refresh" size={14} color={colors.muted} />
+                <Txt variant="small" color={colors.muted}>
+                  Reload the site
+                </Txt>
+              </Pressable>
+            </Section>
+
             <Section title="Right now">
               <LivePulse scenario={scenario} state={live} />
               <TruthStrip scenario={scenario} truth={live.truth} />
@@ -295,19 +308,6 @@ function LiveLab({ scenario }: { scenario: DesignScenario }) {
                 disabled={checking || busy === 'traffic'}
                 onChange={(level: TrafficLevel) => void run('traffic', () => designLabService.traffic(ticket!, level))}
               />
-            </Section>
-
-            <Section title="Your site" note={scenario.siteHint}>
-              <LiveLink url={url} />
-              <View style={styles.frame}>
-                <LiveFrame url={url} reloadKey={frameKey} />
-              </View>
-              <Pressable accessibilityRole="button" onPress={() => setFrameKey((k) => k + 1)} style={styles.reload}>
-                <Icon name="refresh" size={14} color={colors.muted} />
-                <Txt variant="small" color={colors.muted}>
-                  Reload the site
-                </Txt>
-              </Pressable>
             </Section>
 
             <Pressable accessibilityRole="button" accessibilityState={{ expanded: hood }} onPress={() => setHood((v) => !v)} style={styles.hood}>
