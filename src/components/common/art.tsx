@@ -155,6 +155,52 @@ function Architecture() {
   );
 }
 
+/** Computer Networks: a globe linked to packet nodes. */
+function Network() {
+  return (
+    <G>
+      <Path d="M80 70L34 38M80 70l48-32M80 70L40 108M80 70l44 38" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+      <Circle cx="80" cy="70" r="26" fill={colors.white} stroke={INK} strokeWidth="2.5" />
+      <Path d="M54 70h52M80 44c8 8 12 17 12 26s-4 18-12 26c-8-8-12-17-12-26s4-18 12-26z" stroke={INK} strokeWidth="1.8" fill="none" />
+      <Rect x="18" y="26" width="32" height="22" rx="6" fill={colors.orange} stroke={INK} strokeWidth="2.2" />
+      <Rect x="112" y="26" width="32" height="22" rx="6" fill={colors.yellow} stroke={INK} strokeWidth="2.2" />
+      <Rect x="22" y="98" width="32" height="22" rx="6" fill={colors.lilac} stroke={INK} strokeWidth="2.2" />
+      <Rect x="108" y="98" width="32" height="22" rx="6" fill={colors.white} stroke={INK} strokeWidth="2.2" />
+      <Path d="M26 37h16M120 37h16M30 109h16M116 109h16" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+    </G>
+  );
+}
+
+/** DBMS: a database cylinder with a table beside it. */
+function Database() {
+  return (
+    <G>
+      <Rect x="86" y="30" width="54" height="52" rx="8" fill={colors.white} stroke={INK} strokeWidth="2.5" />
+      <Path d="M86 48h54M86 65h54M104 30v52" stroke={INK} strokeWidth="1.8" />
+      <Rect x="86" y="30" width="54" height="18" rx="8" fill={colors.yellow} stroke={INK} strokeWidth="2.5" />
+      <Path d="M20 44v58c0 9 19 16 42 16s42-7 42-16V44" fill={colors.lilacSoft} stroke={INK} strokeWidth="2.5" />
+      <Path d="M20 73c0 9 19 16 42 16s42-7 42-16" fill="none" stroke={INK} strokeWidth="2.2" />
+      <Path d="M20 44c0 9 19 16 42 16s42-7 42-16-19-16-42-16-42 7-42 16z" fill={colors.orange} stroke={INK} strokeWidth="2.5" />
+      <Circle cx="38" cy="82" r="3" fill={INK} />
+      <Circle cx="38" cy="106" r="3" fill={INK} />
+    </G>
+  );
+}
+
+/** Operating Systems: a chip with a gear and process bars. */
+function Os() {
+  return (
+    <G>
+      <Path d="M52 18v14M72 18v14M92 18v14M112 18v14M52 108v14M72 108v14M92 108v14M112 108v14M20 48h14M20 70h14M20 92h14M126 48h14M126 70h14M126 92h14" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+      <Rect x="34" y="32" width="92" height="76" rx="12" fill={colors.white} stroke={INK} strokeWidth="2.5" />
+      <Circle cx="80" cy="70" r="22" fill={colors.orange} stroke={INK} strokeWidth="2.5" />
+      <Circle cx="80" cy="70" r="8" fill={colors.white} stroke={INK} strokeWidth="2.2" />
+      <Path d="M80 42v8M80 90v8M52 70h8M100 70h8M60 50l6 6M94 84l6 6M100 50l-6 6M66 84l-6 6" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
+      <Path d="M42 44h14M42 52h8" stroke={colors.lavender} strokeWidth="2.4" strokeLinecap="round" />
+    </G>
+  );
+}
+
 const drawings: Record<ArtKind, () => React.JSX.Element> = {
   computer: Computer,
   folders: Folders,
@@ -166,6 +212,9 @@ const drawings: Record<ArtKind, () => React.JSX.Element> = {
   key: Key,
   incident: Incident,
   architecture: Architecture,
+  network: Network,
+  database: Database,
+  os: Os,
 };
 
 export function CourseArt({ kind, width = 160 }: { kind: ArtKind; width?: number }) {

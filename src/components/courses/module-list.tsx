@@ -6,7 +6,7 @@ import { Txt } from '@/components/common/txt';
 import { colors, radii } from '@/theme/tokens';
 import type { CourseModule, LessonState, LessonSummary } from '@/types/course';
 
-const kindLabel: Record<LessonSummary['kind'], string | null> = { read: null, lab: 'Virtual lab', quiz: 'Quiz' };
+const kindLabel: Record<LessonSummary['kind'], string | null> = { read: null, lab: 'Virtual computer', quiz: 'Quiz' };
 const XP: Record<LessonSummary['kind'], number> = { read: 30, quiz: 40, lab: 50 };
 
 /** Only the lesson you are on shows its reward. Done and locked lessons are told apart by the mark alone. */

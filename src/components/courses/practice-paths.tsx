@@ -10,8 +10,9 @@ import { labArt, labArtFor } from '@/components/common/lab-art';
 import { Icon } from '@/components/common/icon';
 import { ProgressRing } from '@/components/common/progress';
 import { Txt } from '@/components/common/txt';
+import { labSubjects } from '@/data/lab-subjects';
 import { dsaUnits } from '@/data/dsa';
-import { systemDesignScenarios } from '@/data/design-scenarios';
+import { designScenarios, systemDesignScenarios } from '@/data/design-scenarios';
 import { huntLevels } from '@/data/hunt-levels';
 import { rcaCases } from '@/data/rca-cases';
 import { useDsaProgress } from '@/services/mock/dsaProgressStore';
@@ -101,6 +102,39 @@ export function usePracticePaths(): PracticePath[] {
       },
     ] satisfies PracticePath[];
   }, [dsa.nodes, state.hunt.cleared, state.rca.played, state.design.passed]);
+}
+
+const subjectLook = {
+  cn: { tone: 'violet', art: 'network', kicker: 'CORE SUBJECT · NETWORKS', difficulty: 'Intermediate' },
+  dbms: { tone: 'green', art: 'database', kicker: 'CORE SUBJECT · DATABASES', difficulty: 'Intermediate' },
+  os: { tone: 'orange', art: 'os', kicker: 'CORE SUBJECT · SYSTEMS', difficulty: 'Intermediate' },
+} as const;
+
+/** The core-subject labs as practice paths, so they use the same card as every other challenge. */
+export function useSubjectPaths(): PracticePath[] {
+  const { state } = useAppStore();
+  return useMemo(
+    () =>
+      labSubjects.map(({ id, title, detail }) => {
+        const scenarios = designScenarios.filter((s) => s.subject === id);
+        const look = subjectLook[id];
+        return {
+          id: `subject-${id}`,
+          category: 'design',
+          kicker: look.kicker,
+          title: `${title} Lab`,
+          description: detail,
+          difficulty: look.difficulty,
+          tone: look.tone,
+          art: look.art,
+          unit: `${scenarios.length} scenarios`,
+          total: scenarios.length,
+          done: scenarios.filter((s) => state.design.passed?.[s.id]).length,
+          href: { pathname: '/subject-labs/[subject]', params: { subject: id } },
+        } satisfies PracticePath;
+      }),
+    [state.design.passed],
+  );
 }
 
 /** Big card in the same style as a course card, so practice reads as part of the learning path. */

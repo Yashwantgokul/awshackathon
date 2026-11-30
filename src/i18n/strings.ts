@@ -16,7 +16,7 @@ const en = {
   startLearning: 'Start learning',
   quickActions: 'Jump in',
   startLesson: 'Start a lesson',
-  openLab: 'Virtual lab',
+  openLab: 'Virtual computer',
   exploreCourses: 'Explore courses',
   recommended: 'Picked for you',
   seeAll: 'See all',

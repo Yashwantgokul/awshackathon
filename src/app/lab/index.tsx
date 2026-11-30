@@ -52,7 +52,7 @@ export default function LabIntroScreen() {
           </Txt>
         </>
       }>
-      <ScreenHeader fallback="/home" title="Virtual lab" right={<View style={{ width: 46 }} />} />
+      <ScreenHeader fallback="/home" title="Virtual computer" right={<View style={{ width: 46 }} />} />
       <View style={styles.body}>
         <View style={styles.hero}>
           <DesktopPreview />

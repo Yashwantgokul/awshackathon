@@ -1,14 +1,13 @@
 import { router, type Href } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Row, RowGroup } from '@/components/common/rows';
+import { Icon } from '@/components/common/icon';
 import { labArt } from '@/components/common/lab-art';
 import { TabPage } from '@/components/common/tab-page';
 import { Txt } from '@/components/common/txt';
-import { PracticeCard, usePracticePaths } from '@/components/courses/practice-paths';
-import { labSubjects } from '@/data/lab-subjects';
+import { PracticeCard, usePracticePaths, useSubjectPaths } from '@/components/courses/practice-paths';
 import { useT } from '@/i18n/strings';
-import { colors } from '@/theme/tokens';
+import { colors, radii } from '@/theme/tokens';
 
 /** Challenges first, in the order a student should meet them. */
 const ORDER = ['design-lab', 'rca-arena', 'dsa-quest', 'key-hunt'];
@@ -20,6 +19,7 @@ const ORDER = ['design-lab', 'rca-arena', 'dsa-quest', 'key-hunt'];
 export default function LabsScreen() {
   const t = useT();
   const paths = usePracticePaths();
+  const subjects = useSubjectPaths();
   const challenges = ORDER.map((id) => paths.find((p) => p.id === id)).filter((p): p is NonNullable<typeof p> => !!p);
   const go = (href: Href) => () => router.push(href);
 
@@ -37,38 +37,45 @@ export default function LabsScreen() {
       <Txt variant="kicker" color={colors.muted} style={styles.heading}>
         CORE SUBJECTS
       </Txt>
-      <RowGroup>
-        {labSubjects.map(({ id, title, detail, icon }) => (
-          <Row
-            key={id}
-            icon={icon}
-            label={title}
-            detail={detail}
-            onPress={go({ pathname: '/subject-labs/[subject]', params: { subject: id } })}
-            bubble={subjectColors[id].bubble}
-            tint={subjectColors[id].tint}
-          />
+      <View style={{ gap: 14 }}>
+        {subjects.map((path) => (
+          <PracticeCard key={path.id} path={path} />
         ))}
-      </RowGroup>
+      </View>
 
       <Txt variant="kicker" color={colors.muted} style={styles.heading}>
         TOOLS
       </Txt>
-      <RowGroup>
-        <Row icon="monitor" label="Linux computer" detail="Your own machine in the cloud" onPress={go('/lab')} bubble={colors.lilacSoft} tint={colors.violetDeep} />
-        <Row icon="globe" label="Web Lab" detail="Build a site and publish it" onPress={go('/web-lab/sites')} bubble={colors.greenSoft} tint={colors.green} />
-        <Row icon="code" label="Code editor" detail="Run code in five languages" onPress={go('/code')} bubble={colors.yellowSoft} tint="#8A6A12" />
-      </RowGroup>
+      <View style={styles.tools}>
+        {tools.map((tool) => (
+          <Pressable
+            key={tool.label}
+            accessibilityRole="button"
+            accessibilityLabel={`${tool.label}. ${tool.detail}`}
+            onPress={go(tool.href)}
+            style={({ pressed }) => [styles.tool, { backgroundColor: tool.bubble, opacity: pressed ? 0.9 : 1 }]}>
+            <View style={styles.toolIcon}>
+              <Icon name={tool.icon} size={22} color={tool.tint} />
+            </View>
+            <Txt variant="label" numberOfLines={2} style={{ fontSize: 13, lineHeight: 17 }}>
+              {tool.label}
+            </Txt>
+          </Pressable>
+        ))}
+      </View>
     </TabPage>
   );
 }
 
-const subjectColors = {
-  cn: { bubble: colors.lilacSoft, tint: colors.violetDeep },
-  dbms: { bubble: colors.greenSoft, tint: colors.green },
-  os: { bubble: colors.peach, tint: colors.orangeDeep },
-};
+const tools = [
+  { label: 'Linux computer', detail: 'Your own machine in the cloud', href: '/lab', icon: 'monitor', bubble: colors.lilacSoft, tint: colors.violetDeep },
+  { label: 'Web Lab', detail: 'Build a site and publish it', href: '/web-lab/sites', icon: 'globe', bubble: colors.greenSoft, tint: colors.green },
+  { label: 'Code editor', detail: 'Run code in five languages', href: '/code', icon: 'code', bubble: colors.yellowSoft, tint: '#8A6A12' },
+] as const;
 
 const styles = StyleSheet.create({
   heading: { paddingHorizontal: 4, marginTop: 4 },
+  tools: { flexDirection: 'row', gap: 10 },
+  tool: { flex: 1, minHeight: 112, padding: 12, borderRadius: radii.lg, justifyContent: 'space-between' },
+  toolIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
 });

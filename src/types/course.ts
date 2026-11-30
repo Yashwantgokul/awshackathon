@@ -12,7 +12,7 @@ export interface Category {
 }
 
 /** Which vector illustration a course uses. */
-export type ArtKind = 'computer' | 'folders' | 'terminal' | 'docs' | 'globe' | 'keyboard' | 'dsa' | 'key' | 'incident' | 'architecture';
+export type ArtKind = 'computer' | 'folders' | 'terminal' | 'docs' | 'globe' | 'keyboard' | 'dsa' | 'key' | 'incident' | 'architecture' | 'network' | 'database' | 'os';
 
 export type LessonKind = 'read' | 'lab' | 'quiz';
 

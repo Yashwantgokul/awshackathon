@@ -22,6 +22,8 @@ type Props = {
   sticker?: StickerName;
   /** A picture instead of a named sticker, for art made for one tab. */
   image?: ImageSource;
+  /** A drawn illustration (SVG) in the sticker's place. */
+  art?: ReactNode;
   /** Dark text on light colours, white on dark ones. */
   dark?: boolean;
   /** Where the back button goes. Leave it out on the four main tabs. */
@@ -35,7 +37,7 @@ type Props = {
  * Shared look for the Learn, Labs and Me tabs: a coloured header with a big title and a sticker,
  * then a white rounded sheet that holds the content. Same shape everywhere, so tabs feel related.
  */
-export function TabPage({ color, title, subtitle, sticker, image, dark = true, back, headerExtra, children }: Props) {
+export function TabPage({ color, title, subtitle, sticker, image, art, dark = true, back, headerExtra, children }: Props) {
   const insets = useSafeAreaInsets();
   const ink = dark ? colors.ink : colors.white;
   return (
@@ -45,7 +47,11 @@ export function TabPage({ color, title, subtitle, sticker, image, dark = true, b
           <Path d="M150 0c10 60 60 90 20 150s30 120 80 160" fill="none" stroke={ink} strokeWidth="1.2" strokeDasharray="5 6" opacity=".35" />
           <Circle cx="310" cy="60" r="2.5" fill={colors.white} />
         </Svg>
-        {image ? (
+        {art ? (
+          <View style={[styles.picture, { top: insets.top + 8 }]} pointerEvents="none">
+            {art}
+          </View>
+        ) : image ? (
           <Image source={image} contentFit="contain" accessible={false} style={[styles.picture, { top: insets.top + 2 }]} />
         ) : sticker ? (
           <Sticker name={sticker} width={150} rotate={-8} style={[styles.sticker, { top: insets.top + 6 }]} />

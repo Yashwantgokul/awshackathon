@@ -90,7 +90,7 @@ export default function LessonScreen() {
     : lesson.task
     ? labRunning
       ? 'Return to virtual computer'
-      : 'Start virtual lab'
+      : 'Start virtual computer'
     : lesson.quizId
       ? 'Take the quiz'
       : done
@@ -146,7 +146,7 @@ export default function LessonScreen() {
             <View style={styles.meta}>
               <MetaPill icon="clock" label={`${lesson.minutes} min`} />
               <MetaPill icon="bolt" label={`${done ? 10 : lesson.xp} XP`} color={colors.orangeDeep} bg={colors.peach} />
-              {lesson.task && <MetaPill icon="monitor" label="Virtual lab" color={colors.white} bg={colors.charcoal} />}
+              {lesson.task && <MetaPill icon="monitor" label="Virtual computer" color={colors.white} bg={colors.charcoal} />}
               {lesson.quizId && <MetaPill icon="target" label="Quiz" color={colors.violetDeep} bg={colors.lilacSoft} />}
             </View>
           </View>

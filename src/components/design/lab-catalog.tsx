@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EmptyState, LoadingBlocks } from '@/components/common/bits';
+import { CourseArt } from '@/components/common/art';
 import { Icon } from '@/components/common/icon';
 import { labArt } from '@/components/common/lab-art';
 import { TabPage } from '@/components/common/tab-page';
@@ -24,7 +25,8 @@ export function LabCatalog({ title, subject }: { title: string; subject?: LabSub
   const { data: scenarios, loading, error, reload } = useResource(() => designLabService.listScenarios(), []);
 
   return (
-    <TabPage back="/labs" color={colors.yellow} title={title} subtitle="Run it. Break it. Fix it live." image={labArt.servers}>
+    <TabPage back="/labs" color={colors.yellow} title={title} subtitle="Run it. Break it. Fix it live." image={subject ? undefined : labArt.servers}
+      art={subject ? <CourseArt kind={subject === 'cn' ? 'network' : subject === 'dbms' ? 'database' : 'os'} width={140} /> : undefined}>
       <View style={{ gap: space.md }}>
         <View style={styles.steps}>
           {['Go live', 'Add traffic', 'Redesign', 'Pass the check'].map((step, i) => (

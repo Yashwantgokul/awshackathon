@@ -34,7 +34,7 @@ const faqs = [
   },
   {
     q: 'What is the Linux computer?',
-    a: 'A real private Linux machine in the cloud with a terminal and a desktop, started when you tap Start virtual lab. A session lasts up to 30 minutes and stops after 10 idle minutes. Files are deleted when it ends, so finish your task before you leave.',
+    a: 'A real private Linux machine in the cloud with a terminal and a desktop, started when you tap Start virtual computer. A session lasts up to 30 minutes and stops after 10 idle minutes. Files are deleted when it ends, so finish your task before you leave.',
   },
   {
     q: 'A lab will not start. What now?',

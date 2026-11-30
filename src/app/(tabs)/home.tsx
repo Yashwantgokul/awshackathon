@@ -114,7 +114,7 @@ export default function HomeScreen() {
         <DailyChallenge
           heading={t('dailyChallenge')}
           title="Run your first command"
-          body="Open the virtual lab and make a folder named projects with mkdir."
+          body="Open the virtual computer and make a folder named projects with mkdir."
           reward={50}
           done={completed.has(CHALLENGE_LESSON)}
           onPress={() => openLesson(CHALLENGE_LESSON)}
