@@ -70,7 +70,8 @@ export default function DesignLabScreen() {
         {error && !scenarios && (
           <EmptyState icon="info" title="Could not load scenarios" body="Try again in a moment." action="Try again" onAction={reload} />
         )}
-        {scenarios?.map((scenario) => {
+        {/* Live labs first, coming-soon ones after, each group in its usual order. */}
+        {[...(scenarios ?? [])].sort((a, b) => Number(a.status !== 'live') - Number(b.status !== 'live')).map((scenario) => {
           const checks = state.design.checks?.[scenario.id] ?? [];
           const best = bestCheck(checks);
           const passed = !!state.design.passed?.[scenario.id];
