@@ -131,7 +131,7 @@ The Me tab says what XP, coins, badges and streaks are for, and links each one t
 - **Settings, privacy and the app guide** live under Me.
 
 <table width="100%"><tr>
-<td align="center" valign="middle" width="70%"><img src="docs/certificate.png" width="420" alt="A verified Uptime course certificate"><br><sub><b>Certificate</b></sub></td>
+<td align="center" valign="middle" width="70%"><img src="docs/certificate-lab.png" width="440" alt="A verified Uptime lab certificate with an ID and a QR code"><br><sub><b>A real lab certificate, issued by the live app</b></sub></td>
 <td align="center" valign="middle" width="30%"><img src="docs/screenshots/profile-card.png" width="150" alt="Profile card screen"><br><sub><b>Profile card</b></sub></td>
 </tr></table>
 
