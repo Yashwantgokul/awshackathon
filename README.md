@@ -33,16 +33,15 @@
 
 **Learn system design by running and breaking a real system, from your phone.**
 
-Placements ask for system design, Linux and debugging. Those skills are learned by **running** real systems, but most students only own a phone and have never touched a server.
+Most students learn system design by memorising it. They can draw the boxes and say "add a cache, add a load balancer" in an interview, but they have never watched a real server run out of memory at 10 AM on results day. Nothing in college lets them. A laptop, a cloud account and a bill stand in the way.
 
-**Uptime gives them the computer.**
-A student opens a short lesson, answers a quick question, and taps **Start virtual lab**. A private Linux machine starts in AWS and streams to the phone. In the **System Design Lab** they deploy a real site, send a crowd at it, watch it crash, and fix it while it runs. Every step earns XP, coins, badges and a streak.
+**Uptime removes all three.** A student starts a live system on AWS from their phone, sends a crowd at it, watches it crash, changes the design and deploys the fix while it runs. Around that sit short lessons with a question after every idea, a real Linux computer, coding and incident challenges, and a game of XP, streaks and badges that makes them come back tomorrow.
 
 | | |
 | --- | --- |
-| **5 courses, 90 lessons** | Linux, Servers, On-Call, System Design, Web. A quick check after every idea, 123 in all, and 13 quizzes. |
+| **5 courses, 90 lessons** | Linux, Servers, On-Call, System Design and Web. A quick check after every idea (123 in all) and 13 quizzes. |
 | **7 hands-on labs** | A real Linux computer, System Design Lab, RCA Arena, DSA Quest, Key Hunt, Web Lab and a code editor. |
-| **A game loop** | XP, levels, five ranks, coins and a shop, 19 achievements, badges, streaks, daily quests, certificates and a shareable profile card. |
+| **A game that sticks** | XP, levels, five ranks, coins and a shop, 19 achievements, module badges, streaks, daily quests, certificates and a shareable profile card. |
 | **Real AWS, not a mock** | Cognito, API Gateway, Lambda, DynamoDB, ECS Fargate, EC2, S3 and CloudFront in one SAM stack. |
 
 ## How Uptime meets the judging criteria
@@ -54,14 +53,12 @@ A student opens a short lesson, answers a quick question, and taps **Start virtu
 | **Innovation** (25%) | Students do not read about system design. They **run** it: a real site on Postgres, Redis and Nginx with a simulated crowd, and a score that comes from real measurements. A real Linux desktop streams to a phone. |
 | **Demo and storytelling** (20%) | One idea, told in three screens: learn a concept, run it for real, earn the reward. The [product tour](#product-tour) below follows that path. |
 
-## The problem
+## Why students mug it up
 
-A phone is not a computer, and most tech learning assumes one.
-
-- **You cannot learn Linux by watching Linux.** Videos show someone else typing. The student never feels a wrong command or a fix.
-- **Setup is a wall.** Installing a compiler, an editor, Docker or Linux is hard with a good laptop and impossible without one.
-- **System design is taught as diagrams.** Students memorise answers and never see a system fall over.
-- **The cloud is out of reach.** Deploying something real needs a card, an account and the nerve to risk a bill.
+- **It is taught as diagrams.** Boxes and arrows on a whiteboard have no consequences, so students memorise answers instead of building judgement.
+- **Nobody has seen a system fail.** Cache stampedes, double bookings and out-of-memory crashes are things you remember only after you have caused one.
+- **The tools are out of reach.** Running a real server takes a laptop, a cloud account, a card and the nerve to risk a surprise bill.
+- **Practice has no feedback.** Reading about indexes is easy to forget. Nothing tells you whether you really understood.
 - **Solo learning fades.** With no class, no streak and nobody checking in, most people stop in the first week.
 
 ## What we built
@@ -70,7 +67,7 @@ A phone is not a computer, and most tech learning assumes one.
 | --- | --- |
 | Learn a concept | Short lessons with Byte. One idea, a quick check, an example, a second check, one thing to remember |
 | Practise Linux | A private Linux computer in the cloud, terminal or full desktop, with automatic task checks |
-| Learn system design | A live site they deploy, load with a crowd, break and fix, scored on measured results |
+| Learn system design | A live site they deploy, load with a crowd, break and fix, scored on measured results. Results Day and Tatkal Booking are live, with more scenarios on the way |
 | Think like an on-call engineer | RCA Arena: read the clues, pin the proof, name the cause and the fix |
 | Prepare for interviews | DSA Quest: a game map of problems with hidden tests, hints and a visualiser |
 | Build something | Web Lab with a live preview that publishes to a link and a QR code, and a code editor in five languages |
@@ -117,13 +114,23 @@ The Me tab says what XP, coins, badges and streaks are for, and links each one t
 
 <table width="100%"><tr><td align="center" width="25%"><img src="docs/screenshots/me.png" width="190" alt="Me tab"><br><sub><b>Me</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/progress.png" width="190" alt="Progress and quests"><br><sub><b>Progress</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/shop.png" width="190" alt="Shop"><br><sub><b>Shop</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/achievements.png" width="190" alt="Achievements"><br><sub><b>Achievements</b></sub></td></tr></table>
 
-### Share what you learned
+### Certificates, profile card and more
 
-<p align="center"><img src="docs/certificate.png" width="640" alt="A verified Uptime course certificate with a QR code and certificate ID"><br><sub><b>A certificate for a finished lab or course, with an ID and a QR code that opens a public check page.</b></sub></p>
+<table width="100%"><tr>
+<td valign="top" width="42%">
 
-<table width="100%"><tr><td align="center" width="33%"><img src="docs/screenshots/profile-card.png" width="190" alt="Profile card"><br><sub><b>Profile card</b></sub></td><td align="center" width="33%"><img src="docs/screenshots/settings.png" width="190" alt="Settings"><br><sub><b>Settings</b></sub></td><td align="center" width="33%"><img src="docs/screenshots/privacy.png" width="190" alt="Privacy"><br><sub><b>Privacy</b></sub></td></tr></table>
+**Certificates.** Finish a lab or a whole course and you get one, with an ID and a QR code that opens a public page proving it is real. Modules earn badges.
 
-Certificates are given for finishing a **lab** or a whole **course**, and each one carries an ID and a QR code that opens a public page proving it is real. Modules earn badges. The **profile card** is a live image link for a GitHub README. It shows only name, avatar, rank and progress, never college, year, bio or email.
+**Profile card.** A live image link for your GitHub README: name, avatar, rank and progress, never your college, year, bio or email.
+
+**Settings, privacy and the app guide** live under Me.
+
+</td>
+<td align="center" valign="top" width="58%">
+<img src="docs/certificate.png" width="330" alt="A verified Uptime course certificate"> &nbsp;
+<img src="docs/screenshots/profile-card.png" width="120" alt="Profile card screen">
+</td>
+</tr></table>
 
 ### Home screen widgets
 
@@ -140,23 +147,15 @@ Four native widgets keep the habit in sight. They are built with `expo-widgets` 
 
 ## What makes it different
 
-- **Real, not simulated.** The Linux machine is a real container. The design lab runs a live site on Postgres, Redis, Nginx and app servers, which students break and fix while a simulated crowd uses it.
+- **You run it, you do not read about it.** The Linux machine is a real container. The design lab runs a live site on Postgres, Redis, Nginx and app servers, which students break and fix while a simulated crowd uses it, and the score comes from real measurements.
 - **Learning that sticks.** Content, then a question, then content, then a question. A wrong answer gets one more try and an explanation. Every module ends with a quiz and a badge.
 - **Built for a phone.** Four labelled tabs, big tap targets, command chips, a keys bar and a layout that works one handed.
-- **A reason to return.** Daily quests, streaks, a shop and certificates, all clearly explained in the app.
+- **A reason to return.** Daily quests, streaks, a shop and verified certificates, all explained inside the app.
 - **Safe and cheap by design.** Lab sessions are capped, student code runs with no internet, and the expensive test bench only runs while someone uses it.
 
-## Judges: a 3 minute path
+## Built on AWS
 
-1. **[Open the live app](https://d3vphkmxw5h4ug.cloudfront.net) and sign in with Google.** Meet Byte, fill in your name and college, and take the app guide.
-2. **Learn.** Open *Linux Terminal*, read one lesson and answer the quick check.
-3. **Linux lab.** Tap *Start virtual lab* on a lab lesson, or Labs then *Linux computer*, and run a command on a real machine.
-4. **System Design Lab.** Labs, then System Design Lab, then *Results Day*. Start the live system, raise the crowd, watch it crash, change the design and deploy.
-5. **Rewards.** Open Me to see XP, coins and badges, then share your profile card.
-
-## How it runs on AWS
-
-One CloudFormation (SAM) stack in `ap-south-1`, defined in [`backend/template.yaml`](backend/template.yaml) and deployed with [`backend/deploy.sh`](backend/deploy.sh).
+One CloudFormation (SAM) stack in `ap-south-1` (Mumbai), defined in [`backend/template.yaml`](backend/template.yaml) and deployed with [`backend/deploy.sh`](backend/deploy.sh). The app is React Native with Expo, so one codebase runs on iOS, Android and the web.
 
 ```mermaid
 flowchart LR
@@ -183,20 +182,22 @@ flowchart LR
         labFn["Lab"]
         codeFn["Code and judge"]
         sitesFn["Sites"]
+        cardFn["Cards and certificates"]
         designFn["Design"]
         apigw --> stateFn
         apigw --> labFn
         apigw --> codeFn
         apigw --> sitesFn
+        apigw --> cardFn
         apigw --> designFn
     end
 
     subgraph targets["4. Where the work happens"]
         direction TB
-        ddb[("DynamoDB<br/>progress")]
+        ddb[("DynamoDB<br/>progress, certificates")]
         labTask["Linux lab<br/>ECS Fargate"]
         runner["Code runner<br/>Lambda, no internet"]
-        sitesS3[("S3<br/>student sites")]
+        sitesS3[("S3<br/>student sites, cards")]
         bench["Design bench<br/>EC2 + Docker"]
     end
 
@@ -208,6 +209,8 @@ flowchart LR
     cf -->|"live terminal, desktop"| gateway --> labTask
 
     stateFn --> ddb
+    cardFn --> ddb
+    cardFn --> sitesS3
     labFn --> labTask
     codeFn --> runner
     sitesFn --> sitesS3
@@ -217,24 +220,26 @@ flowchart LR
     classDef aws fill:#EFEAFF,stroke:#7C79E0,color:#1d1d20
     classDef store fill:#FFF3D6,stroke:#C9A227,color:#1d1d20
     class student user
-    class cognito,google,cf,apigw,stateFn,labFn,codeFn,sitesFn,designFn,labTask,runner,bench,gateway aws
+    class cognito,google,cf,apigw,stateFn,labFn,codeFn,sitesFn,cardFn,designFn,labTask,runner,bench,gateway aws
     class webS3,ddb,sitesS3 store
 ```
 
-| AWS service | Used for |
-| --- | --- |
-| **Amazon Cognito** | Google sign-in. Issues the tokens every API call must carry |
-| **API Gateway (HTTP API)** | One front door with a JWT authorizer, so only signed-in students reach the backend |
-| **AWS Lambda** | State, Lab, Code and judge, Sites and Design functions, plus the sandboxed code runner |
-| **Amazon DynamoDB** | Each student's progress, XP, streak, heatmap history, quests and game state, one item per user |
-| **Amazon S3** | The web app, published student sites and the design bundle |
-| **Amazon CloudFront** | HTTPS delivery of the web app, live lab streaming and student sites on a separate domain |
-| **Amazon ECS on Fargate** | The student's Linux computer (XFCE desktop and terminal) and the gateway that streams it |
-| **Application Load Balancer** | Routes live terminal and desktop traffic to the gateway |
-| **Amazon EC2** | The System Design test bench, started on demand and stopped when idle |
-| **Amazon ECR** | The lab, gateway and runner container images |
-| **AWS Secrets Manager** | The shared token between the API and the design test bench |
-| **AWS CloudFormation (SAM)** | Describes and deploys all of the above |
+| Layer | What we use | What it does |
+| --- | --- | --- |
+| **App** | React Native 0.88, Expo SDK 58, Expo Router, TypeScript | One app for iOS, Android and web, with a custom design system and the Byte mascot |
+| **Code editor** | CodeMirror 6 in a WebView | A real editor on a phone, bundled so it works offline |
+| **On-device code** | JavaScript natively, Python through Pyodide | Runs small programs without a network |
+| **Widgets** | `expo-widgets` with SwiftUI and Jetpack Compose | Four home screen widgets that refresh as progress changes |
+| **Sign-in** | Amazon Cognito with Google | OAuth sign-in. No passwords stored. Issues the token every API call carries |
+| **API** | API Gateway (HTTP API) with a JWT authorizer | One front door, so only signed-in students reach the backend |
+| **Backend** | AWS Lambda (Node.js 22, arm64) | State, Lab, Code and judge, Sites, Cards and certificates, and Design functions |
+| **Database** | Amazon DynamoDB (on demand) | Each student's progress, XP, streak, heatmap, quests, and issued certificates |
+| **Linux lab** | ECS on Fargate, Debian with XFCE, noVNC, Application Load Balancer | A private Linux computer per student, streamed to the phone, deleted after the session |
+| **Code sandbox** | Lambda in a VPC with no internet route | Runs JavaScript, Python, C, C++ and Java safely, and never sees the hidden tests |
+| **System design bench** | EC2 with Docker, Postgres, Redis and Nginx | The live systems students break and fix. Starts on demand and stops when idle |
+| **Hosting** | S3 and CloudFront | HTTPS delivery of the web app, live lab streaming, and student sites on their own domain |
+| **Containers and secrets** | Amazon ECR, AWS Secrets Manager | Lab, gateway and runner images, and the token shared with the design bench |
+| **Infrastructure as code** | AWS CloudFormation through AWS SAM | Describes and deploys everything above |
 
 **How a lab session works**
 
@@ -260,7 +265,7 @@ sequenceDiagram
     Note over E: Container is deleted at the end of the session
 ```
 
-**How progress is saved**
+**How progress and certificates are saved**
 
 ```mermaid
 flowchart LR
@@ -272,49 +277,21 @@ flowchart LR
     login["Sign in on a new phone"] --> get["GET /me/state"]
     get --> ddb
     get --> merge["Merged into the app"]
+    done["Finishes a lab or course"] --> cert["POST /me/certificate"]
+    cert --> check{"Saved progress<br/>agrees?"}
+    ddb --> check
+    check -->|"Yes"| record[("DynamoDB<br/>CERT#id")]
+    qr["QR code scanned"] --> verify["GET /verify/id"]
+    verify --> record
 ```
 
-Progress is saved on the device first, so the app works on a weak connection. When the student is signed in, the same snapshot goes to DynamoDB, and signing in on another phone brings it back.
+Progress is saved on the device first, so the app works on a weak connection. When the student is signed in, the same snapshot goes to DynamoDB, and signing in on another phone brings it back. A certificate is only issued when the saved progress shows the lab or course is really finished, and anyone can check it from its QR code.
 
-## Scale, cost and security
+**Scale, cost and safety**
 
-**Scale**
-
-- The backend is serverless. API Gateway, Lambda and DynamoDB on-demand capacity bill per request, so there is nothing to size or patch.
-- The web app is static files on S3 behind CloudFront.
-- Lab computers are Fargate tasks, one per student, so capacity grows by running more tasks.
-
-**Cost control**
-
-- Lab sessions are capped by default at 3 at once, 30 minutes each and 10 minutes idle (parameters in the template).
-- The System Design test bench is one on-demand EC2 machine that stops when idle.
-- Every container is deleted when its session ends.
-
-**Security**
-
-- Sign-in is Cognito with Google. We store no passwords, and every API call is checked by a JWT authorizer.
-- Student programs run in a Lambda inside a VPC with no internet route and a role that can only write logs. It never sees the hidden tests.
-- Published student sites live on their own CloudFront domain with a strict content policy, so a student page can never read the app's data.
-- The web and site buckets are private and only readable through CloudFront. Secrets live in Secrets Manager.
-
-## Tech stack
-
-| Layer | Technology |
-| --- | --- |
-| **App** | React Native 0.88, Expo SDK 58, Expo Router, TypeScript |
-| **UI** | react-native-svg, Reanimated, Plus Jakarta Sans, a custom design system, the Byte mascot and sticker art |
-| **Code editor** | CodeMirror 6 in a WebView on phones, bundled so it works offline |
-| **On-device code running** | JavaScript natively, Python through Pyodide |
-| **Home screen widgets** | `expo-widgets`, SwiftUI (iOS) and Jetpack Compose (Android) |
-| **Auth** | Amazon Cognito with Google sign-in (OAuth code flow) |
-| **API** | API Gateway HTTP API with a Cognito JWT authorizer |
-| **Backend compute** | AWS Lambda (Node.js 22, arm64) |
-| **Database** | Amazon DynamoDB (on demand) |
-| **Virtual Linux lab** | Docker, Debian with XFCE, noVNC, ECS on Fargate, Application Load Balancer |
-| **Safe code execution** | Isolated Lambda in a VPC with no internet route (JavaScript, Python, C, C++, Java) |
-| **System design bench** | EC2 with Docker, Postgres, Redis and Nginx |
-| **Hosting** | S3 and CloudFront |
-| **Infrastructure as code** | AWS CloudFormation through AWS SAM |
+- **Scale.** API Gateway, Lambda and DynamoDB on-demand bill per request, so there is nothing to size or patch. The web app is static files on S3 behind CloudFront. Lab computers are Fargate tasks, one per student, so capacity grows by running more tasks.
+- **Cost.** Lab sessions are capped by default at 3 at once, 30 minutes each and 10 minutes idle (parameters in the template). The design bench is one on-demand EC2 machine that stops when idle. Every container is deleted when its session ends.
+- **Safety.** Every API call is checked by a JWT authorizer. Student programs run in a Lambda with no internet route and a role that can only write logs. Published sites live on their own CloudFront domain with a strict content policy, so a student page can never read the app's data. Buckets are private and only readable through CloudFront.
 
 ## Try it
 
@@ -351,19 +328,6 @@ src/
   theme/          Design tokens
 docs/             Screenshots, widget previews and planning notes
 ```
-
-## Limits and what is next
-
-We would rather you hear these from us.
-
-- **Cloud features need Google sign-in.** The live Linux lab, Key Hunt rooms, System Design Lab and cloud progress sync run on AWS.
-- **Capacity is capped on purpose** to protect cost: a few labs at once, and the design bench is a single machine. For a bigger rollout, the limits in the template are the first thing to raise.
-- **Two System Design scenarios are live** (Results Day and Tatkal Booking). Five more are in progress and will switch on as each one is finished and tested on AWS.
-- **Testing with real college students is under way.** Our own checks ran at phone size in a browser and against AWS for the Linux lab, Key Hunt and System Design Lab. Widget images are renderings, not device captures.
-- **The screens above show a sample student.** Real accounts start at zero.
-- **English only for now.**
-
-**Next:** what we learn from student testing, the remaining System Design scenarios, weekly leagues and a leaderboard by college, a teacher view for classes, and more cloud labs.
 
 ## Team
 
