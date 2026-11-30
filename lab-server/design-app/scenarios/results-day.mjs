@@ -261,6 +261,13 @@ const page = /* html */ `<!doctype html>
   .chip.meh { background:#fff4d6; color:#8a5a00; }
   .chip.slow { background:#fdecea; color:var(--bad); }
   footer { text-align:center; font-size:11.5px; color:var(--muted); padding:8px 16px 24px; }
+  .creds { background:#fff7e0; border:1px dashed var(--gold); border-radius:12px; padding:12px; margin:4px 0 12px; font-size:13.5px; }
+  .creds b { color:var(--brand); }
+  .creds p { margin:0 0 6px; color:var(--ink); font-size:13.5px; }
+  .creds ul { list-style:none; padding:0; margin:6px 0 0; }
+  .creds li { margin:0; }
+  .creds .use { display:flex; justify-content:space-between; gap:8px; width:100%; margin:0 0 6px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink); font:inherit; font-size:13px; font-weight:600; text-align:left; cursor:pointer; }
+  .creds .use span { color:var(--muted); font-weight:500; }
 </style>
 </head>
 <body>
@@ -273,6 +280,12 @@ const page = /* html */ `<!doctype html>
   <section class="card" id="login">
     <h1>Semester Results</h1>
     <p>B.E. / B.Tech · Nov/Dec 2026 Examinations</p>
+    <div class="creds" id="creds">
+      <p><b>Practice login</b> · every student in this practice system</p>
+      <p>Register numbers: <b>2026000001</b> to <b>2026100000</b></p>
+      <p id="credSecret">Password: <b>Results@2026</b> (the same for every student)</p>
+      <ul id="credList"></ul>
+    </div>
     <form id="form">
       <label for="reg">Register number</label>
       <input id="reg" inputmode="numeric" autocomplete="off" placeholder="10-digit register number" maxlength="10">
@@ -314,9 +327,32 @@ const page = /* html */ `<!doctype html>
     } finally { clearTimeout(t); }
   }
 
+  // The practice data follows simple rules: student i has register number 2026 + i (6 digits),
+  // the password Results@2026, and a birth date i days after 1 Jan 2004 (repeating every 1000).
+  const regOf = (i) => '2026' + String(i).padStart(6, '0');
+  const dobOf = (i) => new Date(Date.UTC(2004, 0, 1) + (i % 1000) * 86400000).toISOString().slice(0, 10);
+  const pretty = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  function showCreds() {
+    $('credSecret').innerHTML = mode === 'dob'
+      ? 'This portal asks for the <b>date of birth</b> instead of a password. Each student has their own:'
+      : 'Password: <b>Results@2026</b> (the same for every student)';
+    $('credList').innerHTML = [1, 4821, 100000].map((i) =>
+      '<li><button type="button" class="use" data-i="' + i + '">' + regOf(i) + '<span>' +
+      (mode === 'dob' ? 'born ' + pretty(dobOf(i)) : 'Results@2026') + ' · tap to use</span></button></li>').join('');
+  }
+  $('credList').onclick = (e) => {
+    const b = e.target.closest('.use');
+    if (!b) return;
+    const i = Number(b.dataset.i);
+    $('reg').value = regOf(i);
+    $('secret').value = mode === 'dob' ? dobOf(i) : 'Results@2026';
+  };
+  showCreds();
+
   fetch('api/config').then((r) => r.json()).then((c) => {
     mode = c.login;
     if (mode === 'dob') { $('secretLabel').textContent = 'Date of birth'; $('secret').type = 'date'; $('secret').placeholder = ''; }
+    showCreds();
   }).catch(() => {});
 
   $('sample').onclick = () => {

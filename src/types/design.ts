@@ -1,6 +1,7 @@
 /** System Design Lab: real apps that keep running while students change their design. */
 export type TrafficLevel = 'calm' | 'busy' | 'peak';
 export type DesignDecisions = Record<string, string>;
+export type LabSubject = 'cn' | 'dbms' | 'os';
 
 export interface DesignOption {
   id: string;
@@ -39,6 +40,7 @@ export interface TruthMetric {
 
 export interface DesignScenario {
   id: string;
+  subject?: LabSubject;
   title: string;
   /** The fictional organisation that runs the system. */
   org: string;

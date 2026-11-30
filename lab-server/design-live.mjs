@@ -93,8 +93,10 @@ function nginxConfig(session, plan, appAliases) {
   // "resolve" finds a server again by name after it crashes and restarts.
   const upstream = appAliases.map((a) => `server ${a}:3000 resolve max_fails=0;`).join(' ');
   const routes = p.routes ?? [];
-  const passTo = (target) =>
-    `proxy_pass http://${target}; proxy_http_version 1.1; proxy_set_header Connection ""; proxy_connect_timeout 3s; proxy_read_timeout 30s; proxy_send_timeout 30s; error_page 502 504 = @crashed;`;
+  // `readTimeout`: how long the proxy waits for the next bytes. Streams stay open for an hour.
+  // nginx refuses a config that sets it twice, so stream locations pass their own value here.
+  const passTo = (target, readTimeout = '30s') =>
+    `proxy_pass http://${target}; proxy_http_version 1.1; proxy_set_header Connection ""; proxy_connect_timeout 3s; proxy_read_timeout ${readTimeout}; proxy_send_timeout 30s; error_page 502 504 = @crashed;`;
   const roomSize = Math.max(6, plan.apps * 10);
   const line = `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv=refresh content=3><title>Please wait</title><body style="font-family:system-ui;padding:32px;text-align:center"><h2>You are in the waiting room</h2><p>Lots of people are using this site right now. Please keep this page open. It will let you in automatically.</p></body>`;
   return `pid /tmp/nginx.pid;
@@ -118,7 +120,7 @@ http {
   server {
     listen 8080;
     location = /health { access_log off; return 200 'ok'; }
-    ${(p.streamPaths ?? []).map((path) => `location ${path} { ${passTo('app')} proxy_buffering off; proxy_cache off; proxy_read_timeout 1h; }`).join('\n    ')}
+    ${(p.streamPaths ?? []).map((path) => `location ${path} { ${passTo('app', '1h')} proxy_buffering off; proxy_cache off; }`).join('\n    ')}
     ${routes.map((r) => `location ${r.path} { ${passTo(`${r.target}/`)} }`).join('\n    ')}
     location / {
       ${p.waitingRoom ? `limit_conn room ${roomSize}; error_page 503 = @line;` : ''}
