@@ -11,6 +11,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider } from '@/auth/auth-provider';
+import { TourProvider } from '@/components/tour/tour';
 import { JsSandboxHost } from '@/services/mock/js-sandbox';
 import { PySandboxHost } from '@/services/mock/py-sandbox';
 import { AppStoreProvider } from '@/state/app-store';
@@ -35,6 +36,7 @@ export default function RootLayout() {
       <AppStoreProvider>
       <CloudSyncProvider>
         <WidgetSync />
+        <TourProvider>
         <Stack
           screenOptions={{
             headerShown: false,
@@ -60,6 +62,7 @@ export default function RootLayout() {
         {/* One shared runner, because the IDE tab stays mounted under other screens. */}
         <JsSandboxHost />
         <PySandboxHost />
+        </TourProvider>
       </CloudSyncProvider>
       </AppStoreProvider>
       </AuthProvider>

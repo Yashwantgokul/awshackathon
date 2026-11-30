@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSoftKeyboardVisible } from '@/components/code/coding-keys';
 import { Icon, type IconName } from '@/components/common/icon';
 import { Txt } from '@/components/common/txt';
+import { useTour } from '@/components/tour/tour';
 import { useT } from '@/i18n/strings';
 import { colors, TAB_BAR_HEIGHT } from '@/theme/tokens';
 
@@ -23,6 +24,7 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const t = useT();
   const keyboard = useSoftKeyboardVisible();
+  const tour = useTour();
   if (keyboard) return null;
   return (
     <View style={[styles.bar, { height: TAB_BAR_HEIGHT + insets.bottom, paddingBottom: insets.bottom }]} accessibilityRole="tablist">
@@ -34,6 +36,7 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
         return (
           <Pressable
             key={route.key}
+            ref={tour.target(`tab-${route.name}`)}
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
             accessibilityLabel={label}

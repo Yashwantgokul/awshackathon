@@ -7,6 +7,7 @@ import { Icon } from '@/components/common/icon';
 import { labArt } from '@/components/common/lab-art';
 import { TabPage } from '@/components/common/tab-page';
 import { Txt } from '@/components/common/txt';
+import { upcomingLabs } from '@/data/lab-subjects';
 import { useResource } from '@/hooks/use-resource';
 import { designLabService } from '@/services';
 import { useAppStore } from '@/state/app-store';
@@ -114,6 +115,27 @@ export function LabCatalog({ title, subject }: { title: string; subject?: LabSub
             </Pressable>
           );
         })}
+        {subject && (scenarios ?? []).length > 0 && upcomingLabs[subject].map((lab) => (
+          <View key={lab.title} accessible accessibilityLabel={`${lab.title}, coming soon`} style={[styles.card, { opacity: 0.6 }]}>
+            <View style={{ flex: 1, gap: 6 }}>
+              <View style={styles.tags}>
+                <View style={[styles.tag, { backgroundColor: colors.surfaceAlt }]}>
+                  <Txt variant="kicker" color={colors.muted}>COMING SOON</Txt>
+                </View>
+                <Txt variant="small" color={colors.muted} numberOfLines={1} style={{ flexShrink: 1 }}>
+                  {lab.tagline}
+                </Txt>
+              </View>
+              <Txt variant="h3">{lab.title}</Txt>
+              <Txt variant="small" color={colors.muted}>
+                {lab.moment}
+              </Txt>
+            </View>
+            <View style={[styles.go, { backgroundColor: colors.subtle }]}>
+              <Icon name="lock" size={18} color={colors.white} />
+            </View>
+          </View>
+        ))}
       </View>
     </TabPage>
   );

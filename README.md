@@ -23,9 +23,9 @@
 
 <sub>Runs in any browser, on the same AWS stack as the Android app. Sign in with Google.</sub>
 
-### [📄 Read the Idea Brief (PDF)](docs/Uptime-Idea-Brief.pdf)
+### [📄 Idea Brief (PDF)](docs/Uptime-Idea-Brief.pdf) · [📄 Build Summary (PDF)](docs/Uptime-Build-Summary.pdf)
 
-<sub>The problem, the research behind the design, the architecture and early feedback, in one document.</sub>
+<sub>The Idea Brief covers the problem, the research and the solution. The Build Summary covers how we built it, the architecture, the cost model and the challenges.</sub>
 
 <!-- Add the demo video link here before submitting. -->
 
@@ -158,7 +158,7 @@ We tested Uptime with around **25 students**, and many of them tried the app the
 - **Testers called it an innovative way** to put learning right in your hands, and said the hands-on experience was executed very well.
 - **It ran smoothly on an older phone.** One tester used an Android version older than Android 11 and did not expect it to run so smoothly. Uptime does the heavy work on AWS and streams the result.
 
-This is informal feedback from a small group, not a controlled study. The [Idea Brief](docs/Uptime-Idea-Brief.pdf) lists the research behind the design, with links.
+Testing also turned up UI bugs that we fixed round by round. This is informal feedback from a small group, not a controlled study. The [Idea Brief](docs/Uptime-Idea-Brief.pdf) lists the research behind the design, with links.
 
 ## What makes it different
 
@@ -306,7 +306,17 @@ Progress is saved on the device first, so the app works on a weak connection. Wh
 **Scale, cost and safety**
 
 - **Scale.** API Gateway, Lambda and DynamoDB on-demand bill per request, so there is nothing to size or patch. The web app is static files on S3 behind CloudFront. Lab computers are Fargate tasks, one per student, so capacity grows by running more tasks.
-- **Cost.** Lab sessions are capped by default at 3 at once, 30 minutes each and 10 minutes idle (parameters in the template). The design bench is one on-demand EC2 machine that stops when idle. Every container is deleted when its session ends.
+- **Cost.** A lab stops after 30 minutes, or after 10 idle minutes, and every container is deleted when its session ends. The design bench is one on-demand EC2 machine that stops when idle. The numbers are in the table below.
+
+| Measure | Before GST | With 18% GST |
+| --- | --- | --- |
+| One full 30-minute Linux lab session | ₹1.64 | ₹1.93 |
+| 1,000 full sessions | ₹1,639 | ₹1,934 |
+| Shared always-on parts (gateway, load balancer), per 30 days | ₹3,096 | ₹3,653 |
+| All-in cost per session at 1,000 sessions a month | ₹4.74 | |
+| All-in cost per session at 5,000 sessions a month | ₹2.26 | |
+
+One lab computer is an ARM Fargate task in Mumbai (1 vCPU, 2 GB, a public IP) at ₹3.17 an hour, so any other length costs ₹3.17 × billed minutes ÷ 60. Prices are AWS on-demand list prices at ₹93.15 per US dollar, with no free tier or credits. The System Design Lab bench and the app's other AWS services are not included. The full breakdown is in the [Build Summary](docs/Uptime-Build-Summary.pdf).
 - **Safety.** Every API call is checked by a JWT authorizer. Student programs run in a Lambda with no internet route and a role that can only write logs. Published sites live on their own CloudFront domain with a strict content policy, so a student page can never read the app's data. Buckets are private and only readable through CloudFront.
 
 ## Try it
@@ -347,7 +357,7 @@ docs/             Screenshots, widget previews and planning notes
 
 ## Where we go next
 
-Uptime is built, so the next step is the people who teach these subjects. We plan to connect with colleges, work with teachers to build courses that match what is taught in class, and keep evolving the product with feedback from students and teachers.
+Uptime is built and in use. We are planning to connect with colleges and ease Uptime into their curriculum, working with teachers on courses, teaching and evaluation, and we will keep evolving the product with feedback from students and teachers.
 
 ## Team
 
