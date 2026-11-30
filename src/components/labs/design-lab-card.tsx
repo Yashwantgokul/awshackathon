@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/common/button';
 import { Txt } from '@/components/common/txt';
 import { Byte } from '@/components/companion/byte';
-import { designScenarios } from '@/data/design-scenarios';
+import { systemDesignScenarios } from '@/data/design-scenarios';
 import { useAppStore } from '@/state/app-store';
 import { colors, radii } from '@/theme/tokens';
 
@@ -14,7 +14,7 @@ import { colors, radii } from '@/theme/tokens';
  */
 export function DesignLabCard() {
   const { state } = useAppStore();
-  const live = designScenarios.filter((s) => s.status === 'live');
+  const live = systemDesignScenarios.filter((s) => s.status === 'live');
   const passed = live.filter((s) => state.design.passed?.[s.id]).length;
 
   return (
