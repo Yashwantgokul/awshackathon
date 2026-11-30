@@ -6,8 +6,8 @@
 
 <img src="docs/byte.png" alt="Byte, the Uptime mascot, waving" width="120">
 
-# Learn system design by running and breaking real systems.
-### On the phone you already own.
+# Learn core computer science by running and breaking real systems.
+### A competitive, hands-on CS platform for the phone you already own.
 
 ![Expo](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)
 ![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=white)
@@ -15,11 +15,17 @@
 ![AWS](https://img.shields.io/badge/AWS-serverless-FF9900?logo=amazonaws&logoColor=white)
 ![Region](https://img.shields.io/badge/region-ap--south--1%20Mumbai-232F3E?logo=amazonaws&logoColor=white)
 
+
+
 **Built by Team Stack Wars**
 
 ### [▶ Open the live app](https://d3vphkmxw5h4ug.cloudfront.net)
 
 <sub>Runs in any browser, on the same AWS stack as the Android app. Sign in with Google.</sub>
+
+### [📄 Read the Idea Brief (PDF)](docs/Uptime-Idea-Brief.pdf)
+
+<sub>The problem, the research behind the design, the architecture and early feedback, in one document.</sub>
 
 <!-- Add the demo video link here before submitting. -->
 
@@ -31,16 +37,19 @@
 
 ## The 30 second pitch
 
-**Learn system design by running and breaking a real system, from your phone.**
+**Learn operating systems, networks, databases and system design by running and breaking real systems, from your phone.**
 
 Most students learn system design by memorising it. They can draw the boxes and say "add a cache, add a load balancer" in an interview, but they have never watched a real server run out of memory at 10 AM on results day. Nothing in college lets them. A laptop, a cloud account and a bill stand in the way.
 
 **Uptime removes all three.** A student starts a live system on AWS from their phone, sends a crowd at it, watches it crash, changes the design and deploys the fix while it runs. Around that sit short lessons with a question after every idea, a real Linux computer, coding and incident challenges, and a game of XP, streaks and badges that makes them come back tomorrow.
 
+Most of us own a laptop too, but we do not always want to open one just to try something. Uptime is for those moments: a few minutes of real, hands-on computer science, every day, in your hand.
+
 | | |
 | --- | --- |
 | **5 courses, 90 lessons** | Linux, Servers, On-Call, System Design and Web. A quick check after every idea (123 in all) and 13 quizzes. |
-| **7 hands-on labs** | A real Linux computer, System Design Lab, RCA Arena, DSA Quest, Key Hunt, Web Lab and a code editor. |
+| **Core CS labs** | Live scenarios for **Computer Networks**, **DBMS** and **Operating Systems**, plus four System Design scenarios: Results Day, Tatkal Booking, Fee Payment and Live Train Tracker. |
+| **Practice tools** | A real Linux computer, RCA Arena, DSA Quest, Key Hunt, Web Lab and a code editor. |
 | **A game that sticks** | XP, levels, five ranks, coins and a shop, 19 achievements, module badges, streaks, daily quests, certificates and a shareable profile card. |
 | **Real AWS, not a mock** | Cognito, API Gateway, Lambda, DynamoDB, ECS Fargate, EC2, S3 and CloudFront in one SAM stack. |
 
@@ -67,7 +76,8 @@ Most students learn system design by memorising it. They can draw the boxes and 
 | --- | --- |
 | Learn a concept | Short lessons with Byte. One idea, a quick check, an example, a second check, one thing to remember |
 | Practise Linux | A private Linux computer in the cloud, terminal or full desktop, with automatic task checks |
-| Learn system design | A live site they deploy, load with a crowd, break and fix, scored on measured results. Results Day and Tatkal Booking are live, with more scenarios on the way |
+| Learn system design | A live site they deploy, load with a crowd, break and fix, scored on measured results. Four live scenarios: Results Day, Tatkal Booking, Fee Payment and Live Train Tracker |
+| Learn the core subjects by doing | Subject labs for Computer Networks (Premiere Night, CDNs and buffering), DBMS (Celebrity Hotspot, sharding and caching) and Operating Systems (Print Shop, scheduling and starvation) |
 | Think like an on-call engineer | RCA Arena: read the clues, pin the proof, name the cause and the fix |
 | Prepare for interviews | DSA Quest: a game map of problems with hidden tests, hints and a visualiser |
 | Build something | Web Lab with a live preview that publishes to a link and a QR code, and a code editor in five languages |
@@ -93,7 +103,7 @@ Five courses: **Linux Terminal** (40 lessons), **Servers and the Web** (11), **O
 
 ### Labs: do it for real
 
-The Labs tab holds every hands-on challenge as one big card. The System Design Lab is the headline.
+The Labs tab holds every hands-on challenge as one big card, with a **Core subjects** section for Computer Networks, DBMS and Operating Systems. The System Design Lab is the headline.
 
 <table width="100%"><tr><td align="center" width="25%"><img src="docs/screenshots/labs.png" width="190" alt="Labs tab"><br><sub><b>Labs</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/design.png" width="190" alt="System Design Lab"><br><sub><b>System Design</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/design-start.png" width="190" alt="Results Day"><br><sub><b>Results Day</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/rca.png" width="190" alt="RCA Arena"><br><sub><b>RCA Arena</b></sub></td></tr></table>
 
@@ -145,6 +155,18 @@ Four native widgets keep the habit in sight. They are built with `expo-widgets` 
 
 <sub>Widget images are previews rendered from the same layouts. Widgets are native, so install the Android APK to see them. Expo Go does not show them.</sub>
 
+## What early users said
+
+We tested Uptime with around **25 students**, and many of them tried the app themselves. This is a summary of the feedback, paraphrased:
+
+- **People liked the concept**: making technical learning accessible directly from a phone. Many of us have laptops, but most of the time we do not want to open one just to try something.
+- **Enthusiasts can have fun every day** with the interactive labs, coding tools and structured learning paths.
+- **The hands-on approach suits beginners**, who do not have to set anything up.
+- **Testers called it an innovative way** to put learning right in your hands, and said the hands-on experience was executed very well.
+- **It ran smoothly on an older phone.** One tester used an Android version older than Android 11 and did not expect it to run so smoothly. Uptime does the heavy work on AWS and streams the result.
+
+This is informal feedback from a small group, not a controlled study. The [Idea Brief](docs/Uptime-Idea-Brief.pdf) lists the research behind the design, with links.
+
 ## What makes it different
 
 - **You run it, you do not read about it.** The Linux machine is a real container. The design lab runs a live site on Postgres, Redis, Nginx and app servers, which students break and fix while a simulated crowd uses it, and the score comes from real measurements.
@@ -152,6 +174,7 @@ Four native widgets keep the habit in sight. They are built with `expo-widgets` 
 - **Built for a phone.** Four labelled tabs, big tap targets, command chips, a keys bar and a layout that works one handed.
 - **A reason to return.** Daily quests, streaks, a shop and verified certificates, all explained inside the app.
 - **Safe and cheap by design.** Lab sessions are capped, student code runs with no internet, and the expensive test bench only runs while someone uses it.
+- **Built from research.** Active learning, testing, spaced practice, productive failure, mobile learning and gamification all shaped the design. See the [Idea Brief](docs/Uptime-Idea-Brief.pdf).
 
 ## Built on AWS
 
@@ -328,6 +351,10 @@ src/
   theme/          Design tokens
 docs/             Screenshots, widget previews and planning notes
 ```
+
+## Where we go next
+
+Uptime is built, so the next step is the people who teach these subjects. We plan to connect with colleges, work with teachers to build courses that match what is taught in class, and keep evolving the product with feedback from students and teachers.
 
 ## Team
 
