@@ -39,6 +39,7 @@ const blocks: Block[] = [
     points: [
       'Nobody, by default.',
       'If you tap Share on your profile card, a public link shows only your name, avatar, XP, streak, badges and lessons. Never your college, year, about me or email.',
+      'A certificate has a QR code that opens a public page. It shows only the name, title, date and ID printed on the certificate.',
       'A website you publish in Web Lab is public at its link, so keep it free of private details.',
     ],
   },

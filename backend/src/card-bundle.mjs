@@ -3131,8 +3131,11 @@ var courses = [
     art: "computer",
     outcomes: [
       "Explain clients, servers, ports and DNS",
+      "Follow a web request from tap to page",
       "Read HTTP status codes like a doctor",
-      "Run a web server and read its logs"
+      "Log in to and run a web server",
+      "Lock a server down with HTTPS and firewalls",
+      "Keep secrets out of your code"
     ],
     modules: [
       {
@@ -3142,6 +3145,7 @@ var courses = [
         lessons: [
           { id: "srv-1-1", title: "Clients and servers", minutes: 7, kind: "read" },
           { id: "srv-1-2", title: "IP, ports and DNS", minutes: 8, kind: "read" },
+          { id: "srv-1-4", title: "What happens when you open a website", minutes: 8, kind: "read" },
           { id: "srv-1-3", title: "HTTP and status codes", minutes: 8, kind: "quiz" }
         ]
       },
@@ -3153,6 +3157,17 @@ var courses = [
           { id: "srv-2-1", title: "SSH: a terminal far away", minutes: 7, kind: "read" },
           { id: "srv-2-2", title: "Serving a web page", minutes: 8, kind: "read" },
           { id: "srv-2-3", title: "Logs and processes", minutes: 8, kind: "read" }
+        ]
+      },
+      {
+        id: "srv-3",
+        badge: { name: "Gate Keeper", art: "crest" },
+        title: "Safe and well set up",
+        lessons: [
+          { id: "srv-3-1", title: "HTTPS and certificates", minutes: 7, kind: "read" },
+          { id: "srv-3-2", title: "Firewalls and ports", minutes: 7, kind: "read" },
+          { id: "srv-3-3", title: "Secrets and settings", minutes: 7, kind: "read" },
+          { id: "srv-3-4", title: "Servers quiz", minutes: 6, kind: "quiz" }
         ]
       }
     ]
@@ -3169,8 +3184,11 @@ var courses = [
     art: "keyboard",
     outcomes: [
       "Tell logs, metrics and alerts apart",
+      "Watch the four golden signals",
       "Debug the five most common outages",
-      "Write a calm, blameless incident report"
+      "Roll back a bad release fast",
+      "Talk clearly during an incident",
+      "Write a calm, blameless postmortem"
     ],
     modules: [
       {
@@ -3179,7 +3197,8 @@ var courses = [
         title: "Reading the signals",
         lessons: [
           { id: "oc-1-1", title: "Logs, metrics and alerts", minutes: 7, kind: "read" },
-          { id: "oc-1-2", title: "How to debug calmly", minutes: 7, kind: "read" }
+          { id: "oc-1-2", title: "How to debug calmly", minutes: 7, kind: "read" },
+          { id: "oc-1-3", title: "The four golden signals", minutes: 7, kind: "read" }
         ]
       },
       {
@@ -3190,7 +3209,18 @@ var courses = [
           { id: "oc-2-1", title: "The 502: server down", minutes: 8, kind: "read" },
           { id: "oc-2-2", title: "Slow page: the missing index", minutes: 8, kind: "read" },
           { id: "oc-2-3", title: "Disk full and out of memory", minutes: 8, kind: "read" },
+          { id: "oc-2-5", title: "Bad deploy: roll it back", minutes: 7, kind: "read" },
           { id: "oc-2-4", title: "Incident quiz", minutes: 6, kind: "quiz" }
+        ]
+      },
+      {
+        id: "oc-3",
+        badge: { name: "Calm Captain", art: "bug" },
+        title: "Working as a team",
+        lessons: [
+          { id: "oc-3-1", title: "Severity and updates", minutes: 7, kind: "read" },
+          { id: "oc-3-2", title: "Blameless postmortems", minutes: 8, kind: "read" },
+          { id: "oc-3-3", title: "On-call quiz", minutes: 6, kind: "quiz" }
         ]
       }
     ]
@@ -3200,7 +3230,7 @@ var courses = [
     badge: { name: "Architect", art: "trophy" },
     title: "System Design",
     kicker: "STAGE 4 \xB7 PRO",
-    description: "Design systems for millions of users. Caches, queues, replicas and the trade-offs between them.",
+    description: "Design systems for millions of users. Caches, queues, databases and the trade-offs between them.",
     category: "design",
     difficulty: "Advanced",
     tone: "violet",
@@ -3208,7 +3238,10 @@ var courses = [
     outcomes: [
       "Scale a service from 1 to 1 million users",
       "Know when to add a cache, queue or replica",
-      "Reason about latency, cost and trade-offs"
+      "Pick a database for the job",
+      "Protect a system from sudden crowds",
+      "Stop double bookings and double charges",
+      "Do quick back-of-envelope estimates"
     ],
     modules: [
       {
@@ -3220,6 +3253,39 @@ var courses = [
           { id: "sd-1-2", title: "Caching: the fastest fix", minutes: 8, kind: "read" },
           { id: "sd-1-3", title: "Queues: do it later", minutes: 8, kind: "read" },
           { id: "sd-1-4", title: "Replicas and sharding", minutes: 9, kind: "read" }
+        ]
+      },
+      {
+        id: "sd-2",
+        badge: { name: "Block Builder", art: "chip" },
+        title: "Building blocks",
+        lessons: [
+          { id: "sd-2-1", title: "Load balancers", minutes: 8, kind: "read" },
+          { id: "sd-2-2", title: "SQL or NoSQL", minutes: 8, kind: "read" },
+          { id: "sd-2-3", title: "Indexes: why queries are fast", minutes: 8, kind: "read" },
+          { id: "sd-2-4", title: "CDNs: faster files", minutes: 7, kind: "read" }
+        ]
+      },
+      {
+        id: "sd-3",
+        badge: { name: "Steady Hand", art: "crest" },
+        title: "Staying correct and calm",
+        lessons: [
+          { id: "sd-3-1", title: "Rate limits and waiting rooms", minutes: 8, kind: "read" },
+          { id: "sd-3-2", title: "Booking without double sales", minutes: 8, kind: "read" },
+          { id: "sd-3-3", title: "Retries and idempotency", minutes: 8, kind: "read" },
+          { id: "sd-3-4", title: "Consistency and CAP", minutes: 8, kind: "read" }
+        ]
+      },
+      {
+        id: "sd-4",
+        badge: { name: "Architect", art: "planet" },
+        title: "Putting it together",
+        lessons: [
+          { id: "sd-4-1", title: "Estimating scale", minutes: 8, kind: "read" },
+          { id: "sd-4-2", title: "Design: a URL shortener", minutes: 9, kind: "read" },
+          { id: "sd-4-3", title: "Design: Results Day", minutes: 9, kind: "read" },
+          { id: "sd-4-4", title: "Design quiz", minutes: 6, kind: "quiz" }
         ]
       }
     ]
@@ -3236,8 +3302,10 @@ var courses = [
     art: "globe",
     outcomes: [
       "Write real HTML pages",
-      "Style them with CSS",
-      "Build a layout with flexbox",
+      "Add pictures, links and lists",
+      "Style with CSS and the box model",
+      "Build layouts with flexbox",
+      "Add a little JavaScript",
       "Publish a site with its own link"
     ],
     modules: [
@@ -3246,10 +3314,32 @@ var courses = [
         badge: { name: "Page Builder", art: "screen" },
         title: "Your first web pages",
         lessons: [
+          { id: "wd-1-5", title: "What is a web page made of?", minutes: 8, kind: "read" },
           { id: "wd-1-1", title: "Hello page", minutes: 10, kind: "lab" },
-          { id: "wd-1-2", title: "About-me page", minutes: 12, kind: "lab" },
+          { id: "wd-1-6", title: "Pictures, links and lists", minutes: 8, kind: "read" },
+          { id: "wd-1-2", title: "About-me page", minutes: 12, kind: "lab" }
+        ]
+      },
+      {
+        id: "wd-2",
+        badge: { name: "Style Maker", art: "brush" },
+        title: "Make it look good",
+        lessons: [
+          { id: "wd-2-1", title: "How CSS works", minutes: 8, kind: "read" },
           { id: "wd-1-3", title: "Make it pretty", minutes: 12, kind: "lab" },
+          { id: "wd-2-2", title: "The box model", minutes: 8, kind: "read" },
+          { id: "wd-2-3", title: "Flexbox layouts", minutes: 8, kind: "read" },
           { id: "wd-1-4", title: "Profile card", minutes: 14, kind: "lab" }
+        ]
+      },
+      {
+        id: "wd-3",
+        badge: { name: "Launcher", art: "chalice" },
+        title: "Go live",
+        lessons: [
+          { id: "wd-3-1", title: "A touch of JavaScript", minutes: 9, kind: "read" },
+          { id: "wd-3-2", title: "Publish and share", minutes: 7, kind: "read" },
+          { id: "wd-3-3", title: "Web quiz", minutes: 6, kind: "quiz" }
         ]
       }
     ]
@@ -3331,7 +3421,7 @@ var curriculumQuizzes = [
 
 // src/data/lesson-kit.ts
 var exercise = ([prompt, options2, answer, explanation]) => ({ type: "exercise", prompt, options: options2, answer, explanation });
-var isCommand = (text3) => /^[a-z0-9*][\w./*-]*(\s|=|$)/.test(text3) && !/^(Tab|Ctrl)/.test(text3);
+var isCommand = (text3) => /^[a-z][\w./*-]*(\s|=|$)/.test(text3);
 function buildLesson(l) {
   const sections = [
     {
@@ -3350,7 +3440,7 @@ function buildLesson(l) {
       ask: "Can you show me?",
       blocks: [
         ...(l.cmds ?? []).map(
-          ([command, explain]) => isCommand(command) ? { type: "command", command, explain } : { type: "analogy", title: command, body: explain }
+          ([command, explain]) => !l.code && isCommand(command) ? { type: "command", command, explain } : { type: "analogy", title: command, body: explain }
         ),
         ...l.points ? [{ type: "steps", title: "Key points", items: l.points }] : [],
         ...l.x ? [exercise(l.x)] : []
@@ -3366,12 +3456,146 @@ function buildLesson(l) {
   });
   return sections;
 }
-var buildAll = (lessons2) => Object.fromEntries(Object.entries(lessons2).map(([id, l]) => [id, buildLesson(l)]));
+var buildAll = (lessons6) => Object.fromEntries(Object.entries(lessons6).map(([id, l]) => [id, buildLesson(l)]));
+
+// src/data/design-lessons.ts
+var lessons = {
+  "sd-1-1": {
+    ask: "What do engineers actually measure?",
+    idea: "Three numbers run every design decision. Latency is how long one request takes. Throughput is how many requests the system handles per second. Cost is what it takes to run. Most design is trading one against another.",
+    like: ["Like a road", "Latency is how long one car takes to cross. Throughput is how many cars cross per minute. A wider road raises throughput but costs more."],
+    x0: ['"The site handles 5,000 requests per second." Which number is that?', ["Latency", "Throughput", "Cost", "Uptime"], 1, "Requests handled per second is throughput."],
+    points: ["Latency: milliseconds for one request. Use p95, not the average.", "Throughput: requests per second.", "Cost: rupees per hour, and engineers' time.", "You rarely get all three at once."],
+    x: ["A cache makes reads 10x faster but costs more. What trade-off is this?", ["Latency against cost", "Throughput against nothing", "Nothing, it is free", "Cost against latency of writes only"], 0, "You pay for a cache to reduce latency. That is the core trade."],
+    tip: 'When someone says "make it faster", ask: faster for one user (latency) or for many at once (throughput)? The fixes differ.'
+  },
+  "sd-1-2": {
+    ask: "What is a cache and when does it help?",
+    idea: "A cache keeps a copy of an answer close by, so the next person gets it instantly instead of waiting for the database. It only helps when the same thing is asked for again.",
+    like: ["Like a notebook of answers", "If students keep asking the same question, write the answer on the board. If every question is new, the board does nothing."],
+    x0: ["When does a cache help most?", ["When the same data is read again and again", "When every request is unique", "When data changes every second", "Never"], 0, "A cache pays off only when answers are reused."],
+    points: ["Cache on first read, or pre-load before the rush.", "Cached data can go stale. Set an expiry (TTL).", "Redis is a popular in-memory cache.", "A cache is not a database. It can lose data."],
+    x: ["Each student opens their own result once. Does a cache on first read help?", ["Not much, nobody asks twice", "Always hugely", "Only for passwords", "Only at night"], 0, "The first read is still slow. Pre-loading before 10 AM is what would help."],
+    tip: 'In the Results Day lab, try "cache on first read" and then "pre-load". Compare what changes.'
+  },
+  "sd-1-3": {
+    ask: "What is a queue and why use one?",
+    idea: 'A queue lets you accept work now and do it later. The user gets "got it" immediately, and workers process the jobs at a steady pace. It protects slow or fragile steps from sudden crowds.',
+    like: ["Like a token counter", "You take a token, sit down, and your name is called later. The counter never gets crushed, and nobody is turned away."],
+    x0: ["What is the main benefit of a queue?", ["Work is accepted now and done at a steady pace", "It makes code shorter", "It encrypts data", "It replaces a database"], 0, 'A queue smooths spikes by separating "accept" from "process".'],
+    points: ["Use queues for emails, reports, image processing, payments.", "Workers read jobs and process them.", "If workers fall behind, the queue grows. Watch its length.", "Jobs should be safe to retry."],
+    x: ["Sending 1 lakh emails during signup would slow the page. What is the fix?", ["Put email jobs in a queue and send in the background", "Send them all before showing the page", "Skip emails", "Use a bigger phone"], 0, "Queue the work so the user does not wait for it."],
+    tip: "Ask of every slow step: does the user need this finished before they see a result? If not, queue it."
+  },
+  "sd-1-4": {
+    ask: "What are replicas and sharding?",
+    idea: "When one database is not enough, you can copy it (replicas) so many readers share the work, or split it (sharding) so each part holds some of the data. Replicas help reads. Sharding helps size and writes.",
+    like: ["Like a library", "Replicas are extra copies of the popular book so more people can read at once. Sharding is splitting the library into branches by surname."],
+    x0: ["Which helps when the database is too busy with READS?", ["Read replicas", "Sharding only", "A smaller font", "More comments"], 0, "Replicas are copies that serve reads, taking pressure off the main database."],
+    points: ["Replica: a copy for reading. Writes still go to the main.", "Replicas may be a moment behind (replication lag).", "Shard: data split by a key, such as user id.", "Sharding is hard to undo. Try other things first."],
+    x: ["An app is 95% reads and 5% writes. What is the first scaling step?", ["Add read replicas and a cache", "Shard immediately", "Rewrite in another language", "Remove the database"], 0, "Read-heavy workloads scale cheaply with replicas and caches before you shard."],
+    tip: "Scale the simple way first: cache, then replicas, then sharding. Each step adds more complexity."
+  },
+  "sd-2-1": {
+    ask: "What does a load balancer do?",
+    idea: "A load balancer sits in front of several servers and shares requests between them. If one server fails, it stops sending traffic there. That gives you both more capacity and more reliability.",
+    like: ["Like the person at a bank door", "They send each customer to the next free counter, and skip any counter that is closed."],
+    x0: ["What happens when a server behind a load balancer fails?", ["Traffic goes to the healthy servers", "The whole site stops", "Requests are lost forever", "The balancer shuts down"], 0, "Health checks remove the failed server and the rest keep serving."],
+    points: ["Round robin: take turns.", "Least connections: pick the least busy server.", "Health checks mark servers up or down.", "The balancer itself must not be a single point of failure."],
+    x: ["You add a second server but sessions are stored in server memory. What breaks?", ["Users get logged out when they land on the other server", "Nothing", "The load balancer", "The DNS"], 0, "Keep session data in a shared store such as Redis so any server can serve any user."],
+    tip: "Make servers stateless: nothing important lives only in one server's memory. Then you can add and remove them freely."
+  },
+  "sd-2-2": {
+    ask: "SQL or NoSQL: which database should I pick?",
+    idea: "SQL databases like PostgreSQL store tidy tables and keep strong guarantees, so they are great when data has relationships and money is involved. NoSQL databases like DynamoDB trade some of that for huge scale and flexible shapes.",
+    x0: ["Which is a natural fit for bank transfers between accounts?", ["SQL with transactions", "A text file", "A cache only", "A spreadsheet in email"], 0, "Transfers need all-or-nothing guarantees, which SQL transactions provide."],
+    points: ["SQL: tables, joins, transactions, a fixed schema.", "NoSQL: key lookups, flexible items, massive scale.", "Choose by how you will read the data, not by fashion.", "Many systems use both."],
+    x: ["You look up a user profile by id millions of times a day, with no joins. What fits well?", ["A key-value store like DynamoDB", "A 12-table join", "A spreadsheet", "A queue"], 0, "Simple key lookups at huge scale are what key-value stores do best."],
+    tip: "Start with PostgreSQL unless you have a clear reason not to. It handles more than most people expect."
+  },
+  "sd-2-3": {
+    ask: "Why do indexes make queries fast?",
+    idea: "An index is a sorted shortcut to rows. Without one, the database reads every row. With one, it jumps almost directly to the match, even in millions of rows.",
+    x0: ["A table has 5 lakh rows and no index on reg_no. How does the database find one student?", ["It reads rows one by one", "It guesses", "It asks the user", "It uses magic"], 0, "Without an index it must scan every row."],
+    points: ["Index the columns you search or join on.", "Indexes use storage and slow writes slightly.", "EXPLAIN shows if an index is used.", "Composite indexes follow the order of the columns."],
+    x: ["Which query benefits from an index on email?", ["WHERE email = 'a@x.com'", "SELECT COUNT(*) FROM users", "WHERE LOWER(email) LIKE '%x'", "ORDER BY RANDOM()"], 0, "Exact matches on the indexed column can use the index. Leading wildcards and functions usually cannot."],
+    tip: 'In the Results Day lab the "Index on register no." choice is this lesson. Try it with and without.'
+  },
+  "sd-2-4": {
+    ask: "How do images and files load so fast on big sites?",
+    idea: "A CDN keeps copies of static files, such as images, CSS and videos, in many cities. Your phone downloads from the nearest copy instead of from one faraway server, so pages load faster and your servers get less traffic.",
+    x0: ["What does a CDN mostly serve?", ["Static files like images and scripts", "Passwords", "Database writes", "Emails"], 0, "CDNs cache content that does not change per user."],
+    points: ["Closer copy means lower latency.", "Your own server handles far fewer requests.", "CloudFront is the AWS CDN.", "Set cache headers so files can be reused."],
+    x: ["A user in Chennai loads your site hosted only in the US. What helps most?", ["A CDN with a copy near Chennai", "A bigger font", "More comments", "Fewer colours"], 0, "Distance adds delay. A nearby copy removes most of it."],
+    tip: "Put every image and script behind a CDN. It is one of the cheapest speed-ups there is."
+  },
+  "sd-3-1": {
+    ask: "How do I protect a system from too many requests?",
+    idea: 'Three tools keep a system alive under a rush. Rate limiting says no to anyone asking too often. Load shedding says "busy, try again" instead of accepting work that cannot be done. A waiting room lets people in a few at a time.',
+    like: ["Like a concert gate", "Letting everyone in at once causes a crush. Letting in a few at a time keeps everyone safe."],
+    x0: ['Why is saying "busy, try again" better than accepting every request?', ["The server does not run out of memory and crash", "It is more polite", "It saves electricity", "It is faster to code"], 0, "Waiting requests use memory. Too many crash the server for everyone."],
+    points: ["Rate limit per user or device.", "Shed load when the line is too long.", "A waiting room adds no capacity but prevents a crush.", "A human check stops bots taking all the slots."],
+    x: ["Slots for a hospital booking open at 4 PM and bots grab them. What helps?", ["Rate limits per device and a human check", "A bigger logo", "More colours", "Delete the page"], 0, "Fairness needs limits per person and a check that the requester is human."],
+    tip: "The Hospital Slots and Results Day labs both depend on this lesson."
+  },
+  "sd-3-2": {
+    ask: "How do two people not book the same seat?",
+    idea: "When two buyers click the last berth at the same moment, a careless system sells it twice. A transaction with a lock makes the system check and book in one safe step, so only one wins.",
+    x0: ["Two people book the same berth at the same instant. What goes wrong without a lock?", ["It can be sold twice", "Nothing", "The page turns blue", "The price doubles"], 0, 'Both read "available" before either saves. Both then book it.'],
+    points: ["Check and update in one transaction.", "Lock the row, or use a unique constraint.", 'The loser gets a clear "sorry, taken".', "Test with two people clicking at once."],
+    x: ["Which technique stops a double booking?", ["A unique constraint on (train, berth)", "A bigger server", "A redder button", "A longer page"], 0, "The database itself refuses the second booking. It cannot be bypassed by timing."],
+    tip: 'In the Tatkal lab, watch the "seats sold twice" counter. Your goal is zero.'
+  },
+  "sd-3-3": {
+    ask: "What if a payment request is sent twice?",
+    idea: "Networks fail, so apps retry. But retrying a payment can charge twice. The cure is idempotency: give each request a unique key, and if the same key arrives again, return the first result instead of doing it again.",
+    like: ["Like a lift button", "Pressing it five times does not call five lifts. Once is enough, the rest are ignored."],
+    x0: ["What does idempotent mean?", ["Doing it twice has the same result as once", "Very fast", "Encrypted", "Cached"], 0, "Repeating an idempotent operation is safe."],
+    points: ["Send an idempotency key with each payment.", "Store the key and the result.", "Time out calls to slow banks, then check status.", "Never retry blindly."],
+    x: ["The bank is slow and the student taps Pay again. What protects them?", ["An idempotency key so it is charged once", "Hiding the button forever", "Charging twice to be safe", "Nothing is needed"], 0, "The same key means the second tap returns the first result without a second charge."],
+    tip: "Any action that moves money, sends a message or books a seat needs idempotency."
+  },
+  "sd-3-4": {
+    ask: "What is consistency, and what is CAP?",
+    idea: "When data is copied across machines, a network break forces a choice. CAP says you can keep it Consistent (everyone sees the same data) or Available (always answer), but during a partition not both. Banks lean to consistent. Social feeds lean to available.",
+    x0: ["A social feed shows a like a few seconds late. Which was chosen?", ["Availability, with eventual consistency", "Strong consistency", "Neither", "Encryption"], 0, "The feed stays up and catches up shortly. That is eventual consistency."],
+    points: ["Strong consistency: every read sees the latest write.", "Eventual consistency: reads catch up soon.", "Partitions (network splits) will happen.", "Pick per feature: payments strong, likes eventual."],
+    x: ["Which feature needs STRONG consistency?", ["Account balance", "Like count", "Profile photo cache", "Trending list"], 0, "A wrong balance causes real harm. A late like does not."],
+    tip: "Do not pick one rule for the whole app. Choose the right level feature by feature."
+  },
+  "sd-4-1": {
+    ask: "How do I estimate the size of a system?",
+    idea: "Before designing, do rough maths. Rough is fine: you want the order of magnitude. Users, requests per second, data size and storage tell you whether one server is enough or you need many.",
+    x0: ["1 lakh students open results over 10 minutes (600 seconds). About how many requests per second?", ["About 170", "About 17", "About 17,000", "About 1.7 lakh"], 0, "100,000 divided by 600 is about 167 requests per second."],
+    points: ["Requests per second = total requests / seconds.", "Peak is often 3 to 10 times the average.", "Storage = items \xD7 size \xD7 days kept.", "Round numbers. 86,400 seconds is about 1 lakh per day."],
+    x: ["A photo is 2 MB and 1,000 are uploaded a day. About how much storage per month?", ["About 60 GB", "About 6 MB", "About 6 TB", "About 600 KB"], 0, "1,000 \xD7 2 MB = 2 GB a day. \xD7 30 is about 60 GB."],
+    tip: "Write your numbers down before you choose any technology. The maths often decides for you."
+  },
+  "sd-4-2": {
+    ask: "How would I design a URL shortener?",
+    idea: "A short link service stores a short code and the long address, and redirects when someone opens the code. It is read-heavy: far more clicks than new links. That points to a cache and an index.",
+    x0: ["A shortener gets 1,000 clicks for every new link. What kind of load is this?", ["Read-heavy", "Write-heavy", "Balanced", "None"], 0, "Lookups dominate, so optimise reads first."],
+    points: ["Store: code \u2192 long URL, indexed by code.", "Generate codes that cannot collide.", "Cache hot codes in Redis.", "Redirect with HTTP 301 or 302.", "Add replicas if reads grow further."],
+    x: ["Which design step fits read-heavy traffic best?", ["A cache in front of the database", "Sharding by letter", "Removing the index", "Writing to disk slower"], 0, "Most clicks repeat popular links, so a cache removes most database reads."],
+    tip: "State the shape first: read-heavy or write-heavy. It chooses half of your design."
+  },
+  "sd-4-3": {
+    ask: "How do all these pieces fit in one real design?",
+    idea: "Take Results Day: a rush of lakhs at 10 AM. Limit the line so servers stay up, make logins cheap, index the lookup, and pre-load results into a cache before the rush. Each choice answers one specific failure.",
+    x0: ["At 10 AM servers crash from memory. Which choice answers that first?", ["Turn extra requests away", "Add a cache", "Index the table", "Change the logo"], 0, "Keep the system alive first by limiting the line. Then make it fast."],
+    points: ["Survive: shed load, add a waiting room.", "Go faster: index, cache, pre-load.", "Spread out: add servers behind a load balancer.", "Mind the budget: every part costs per hour."],
+    x: ["After the site is stable, requests are still slow. What is next?", ["Find the slowest step and fix it", "Add random servers", "Disable logging", "Shut down"], 0, "Measure, find the slowest step, fix that. Do not guess."],
+    tip: "Open the Results Day lab now. Every choice there is something you just learned."
+  },
+  "sd-4-4": { ask: "Ready for the design quiz?", idea: "Four questions that mix everything. Pass mark is 60%.", tip: "Think: what is the shape of the load, and what fails first?" }
+};
+var designLessons = buildAll(lessons);
 
 // src/data/linux-lessons.ts
-var lessons = {
+var lessons2 = {
   // ---------- 1 · Hello, shell ----------
   "lx-1-1": {
+    x: ["What is the shell?", ["The window you type in", "The program that reads and runs your commands", "A kind of file", "The keyboard"], 1, "The terminal is the window. The shell inside it reads your commands and runs them."],
     ask: "What are Linux and the shell?",
     idea: "Linux is an operating system, like Windows or Android. It runs most of the internet: nearly every website, app server and cloud machine. The shell is the program where you control it by typing.",
     like: ["Like ordering by text", "Clicking is like pointing at a menu. Typing is like telling the waiter exactly what you want. It takes a minute to learn, then it is faster and you can repeat it any time."],
@@ -3379,6 +3603,7 @@ var lessons = {
     tip: "The most common shell is called bash. You will see that name a lot."
   },
   "lx-1-2": {
+    x: ["Which command shows the folder you are in?", ["ls", "pwd", "mkdir", "cd"], 1, "pwd means print working directory: where you are right now."],
     ask: "Can I type my first commands?",
     idea: "Three commands tell you everything you need at the start: where you are, what is here, and how to make something new.",
     cmds: [
@@ -3390,6 +3615,7 @@ var lessons = {
     tip: "Use the help command any time to see what is available in the practice terminal."
   },
   "lx-1-3": {
+    x: ["In student@uptime:~$, what does ~ mean?", ["Your home folder", "The root folder", "An error", "The admin"], 0, "~ is a short way to write your home folder."],
     ask: "What is all that text before my cursor?",
     idea: 'The prompt tells you who you are, which computer you are on and which folder you are in. It is the shell saying "ready when you are".',
     cmds: [["student@uptime:~$", "user student, on the computer uptime, in the home folder (~). The $ means ready for a command."]],
@@ -3397,6 +3623,7 @@ var lessons = {
     tip: "If the prompt ends with # instead of $, you are the all-powerful admin. Be careful."
   },
   "lx-1-4": {
+    x: ["You typed half a file name. What finishes it for you?", ["Tab", "Enter", "Ctrl+C", "Escape"], 0, "Tab autocompletes names. Press it twice to see all the options."],
     ask: "How do I get unstuck without leaving the terminal?",
     idea: "Good engineers do not memorise everything. They use three tricks: Tab to finish names, the up arrow to bring back old commands, and help pages when they forget.",
     like: ["Like autocomplete on your phone", "Type the first letters of a file name, press Tab, and the shell finishes it. It also prevents typos."],
@@ -3412,6 +3639,7 @@ var lessons = {
   },
   // ---------- 2 · Making things ----------
   "lx-2-1": {
+    x: ["What does touch notes.txt do if notes.txt does not exist?", ["Deletes it", "Creates an empty file", "Opens an editor", "Shows an error"], 1, "touch creates a new, empty file."],
     ask: "How do I make a file?",
     idea: "touch creates a new, empty file. It is the quickest way to make a file from the terminal.",
     cmds: [
@@ -3435,6 +3663,7 @@ var lessons = {
     tip: "When you are not sure where you are, run pwd then ls. It fixes most confusion."
   },
   "lx-2-3": {
+    x: ["Which command makes the folders src and docs in one go?", ["mkdir src docs", "touch src docs", "cd src docs", "ls src docs"], 0, "mkdir accepts several names at once."],
     ask: "Can I build a real project folder?",
     idea: "Real projects have a tidy structure. You can build one with a few commands in under a minute.",
     cmds: [
@@ -3447,6 +3676,7 @@ var lessons = {
     tip: "mkdir -p a/b/c creates a whole chain of folders in one go."
   },
   "lx-2-4": {
+    x: ['You run echo "hi" > file.txt twice. What does file.txt contain?', ["hi twice", "hi once, the file was replaced", "Nothing", "An error"], 1, "A single > overwrites the file. Use >> to add to the end."],
     ask: "How do I put text in a file and read it back?",
     idea: "echo prints text. With > it writes that text into a file instead. cat then shows you the file.",
     cmds: [
@@ -3460,6 +3690,7 @@ var lessons = {
   },
   // ---------- 3 · Moving around ----------
   "lx-3-1": {
+    x: ["You are in /home/student/projects. Which command goes up to /home/student?", ["cd ..", "cd ~~", "cd up", "cd /"], 0, "Two dots mean the folder above."],
     ask: "How do I move between folders?",
     idea: "cd means change directory. Directory is the Linux word for folder. It is how you walk around the computer.",
     cmds: [
@@ -3471,6 +3702,7 @@ var lessons = {
     tip: "Lost? cd ~ always takes you home."
   },
   "lx-3-2": {
+    x: ["Which is an ABSOLUTE path?", ["/home/student/docs", "docs/notes", "../docs", "./notes"], 0, "Absolute paths start at the root, /. They work from anywhere."],
     ask: "What is the difference between absolute and relative paths?",
     idea: "A path is the address of a file. An absolute path starts at the very top, /, and works from anywhere. A relative path starts from where you are now.",
     like: ["Like giving directions", 'Absolute: "123 Main Street, Chennai". Relative: "two doors down on the left". The second only makes sense if you know where I am standing.'],
@@ -3483,6 +3715,7 @@ var lessons = {
     tip: "In scripts, absolute paths are safer. At the keyboard, relative paths are quicker."
   },
   "lx-3-3": {
+    x: ["What does mkdir -p a/b/c do?", ["Creates a, b and c as a chain of folders", "Creates only c", "Prints a/b/c", "Deletes a/b/c"], 0, "-p creates every missing folder along the path."],
     ask: "Can I try a deeper folder tree?",
     idea: "Practise building and walking a nested path. You will use this every day.",
     cmds: [
@@ -3494,6 +3727,7 @@ var lessons = {
     secret: "From inside maths, get back home using only cd .. commands."
   },
   "lx-3-4": {
+    x: ["Where would you look first for a program's logs?", ["/var/log", "/tmp", "/bin", "/home/student/Music"], 0, "/var/log is where Linux systems keep logs."],
     ask: "What are all those folders at the top of Linux?",
     idea: "Every Linux machine has the same map. Once you know it, any server feels familiar.",
     cmds: [
@@ -3508,6 +3742,7 @@ var lessons = {
   },
   // ---------- 4 · Copy, move, delete ----------
   "lx-4-1": {
+    x: ["Why does ls not show .bashrc?", ["It is deleted", "Files starting with a dot are hidden", "It is empty", "ls only shows folders"], 1, "A leading dot hides a file. ls -a shows it."],
     ask: "Why can I not see some files?",
     idea: "Files whose names start with a dot are hidden. Programs use them for settings. ls hides them until you ask.",
     cmds: [
@@ -3518,6 +3753,7 @@ var lessons = {
     tip: '. and .. also show up in ls -a. They mean "here" and "the folder above".'
   },
   "lx-4-2": {
+    x: ["What does mv old.txt new.txt do?", ["Copies the file", "Renames it", "Deletes it", "Opens it"], 1, "Renaming is moving a file to a new name."],
     ask: "How do I copy and move files?",
     idea: "cp makes a copy. mv moves a file, and also renames it, because renaming is just moving to a new name.",
     cmds: [
@@ -3530,6 +3766,7 @@ var lessons = {
     tip: "If the destination already exists, cp and mv will overwrite it. Check with ls first."
   },
   "lx-4-3": {
+    x: ["Which is the safest way to delete a file?", ["rm -rf /", "rm -i file.txt", "rm *", "delete file.txt"], 1, "-i asks before deleting each file. Deleted files do not go to a bin."],
     ask: "How do I delete things without regret?",
     idea: "rm removes files for good. There is no recycle bin in the terminal, so slow down and look first.",
     cmds: [
@@ -3542,6 +3779,7 @@ var lessons = {
     tip: "Not sure? Use rm -i. The extra second can save a whole afternoon."
   },
   "lx-4-4": {
+    x: ["What does ls *.txt list?", ["Every file ending in .txt", "Only a file named *.txt", "Every file", "Only folders"], 0, "* matches any characters, so *.txt matches every name ending in .txt."],
     ask: "Can I act on many files at once?",
     idea: "Wildcards are shortcuts that match many names. The shell expands them before the command runs.",
     cmds: [
@@ -3555,6 +3793,7 @@ var lessons = {
   },
   // ---------- 5 · Finding things ----------
   "lx-5-1": {
+    x: ['Which finds lines containing "error" in app.log?', ["grep error app.log", "find error app.log", "cat error", "head app.log"], 0, "grep searches inside files and prints matching lines."],
     ask: "How do I search inside files?",
     idea: "grep reads text and shows only the lines that match your word. It is the fastest way to find one error in a huge log.",
     like: ["Like Ctrl+F for the terminal", "You give it a word and a file. It prints every line that has the word."],
@@ -3568,6 +3807,7 @@ var lessons = {
     tip: 'Put quotes around phrases with spaces: grep "not found" app.log'
   },
   "lx-5-2": {
+    x: ["Which finds a file called notes.txt somewhere below this folder?", ['find . -name "notes.txt"', "grep notes.txt", "ls -z", "tail notes.txt"], 0, "find walks through folders looking for files by name, type, size or age."],
     ask: "How do I find a file when I forgot where it is?",
     idea: "find walks through folders and lists files that match your rules: name, type, size or age.",
     cmds: [
@@ -3581,6 +3821,7 @@ var lessons = {
     tip: 'Not allowed somewhere? You will see "Permission denied" lines. They are noise, not a failure.'
   },
   "lx-5-3": {
+    x: ["How do you watch a log as new lines arrive?", ["tail -f app.log", "head -f app.log", "cat app.log", "less app.log"], 0, "tail -f follows the end of the file. Ctrl+C stops it."],
     ask: "What if a file is huge?",
     idea: "Never open a giant log all at once. Look at the start, the end, or follow it live.",
     cmds: [
@@ -3599,6 +3840,7 @@ var lessons = {
   },
   // ---------- 6 · Pipes and power ----------
   "lx-6-1": {
+    x: ["What does ls | wc -l tell you?", ["How many files are in the folder", "The size of the disk", "Your user name", "Nothing"], 0, "ls lists, the pipe passes the list on, and wc -l counts the lines."],
     ask: "What does the pipe do?",
     idea: "The pipe | sends the output of one command into the next. Small tools, chained, can answer big questions.",
     like: ["Like a kitchen line", "One person chops, the next cooks, the next plates. Each does one job. The pipe is the counter they pass things across."],
@@ -3611,6 +3853,7 @@ var lessons = {
     tip: "Build pipes one step at a time. Run the first part, check it, then add the next."
   },
   "lx-6-2": {
+    x: ["Which adds a line to the END of log.txt without erasing it?", ["echo hi >> log.txt", "echo hi > log.txt", "echo hi | log.txt", "echo hi < log.txt"], 0, ">> appends. A single > overwrites."],
     ask: "How do I save output to a file?",
     idea: "Redirects send what a command prints into a file instead of the screen.",
     cmds: [
@@ -3622,6 +3865,7 @@ var lessons = {
     tip: "> replaces. >> adds. If you only remember one thing, remember that."
   },
   "lx-6-4": {
+    x: ["Why do you sort before uniq?", ["uniq only removes repeats that sit next to each other", "sort makes it faster", "uniq needs capital letters", "It is optional decoration"], 0, "uniq compares neighbouring lines, so sorting puts the repeats together first."],
     ask: "What tools help me shape text?",
     idea: "Four small commands do most of the work in a pipe: sort orders lines, uniq removes repeats, wc counts, and cut picks columns.",
     cmds: [
@@ -3637,6 +3881,7 @@ var lessons = {
   "lx-6-3": { ask: "Time for the pipes quiz.", idea: "Three questions on pipes and redirects.", tip: "Read pipes from left to right." },
   // ---------- 7 · Who can do what ----------
   "lx-7-1": {
+    x: ["In -rw-r--r--, who can write to the file?", ["Only the owner", "Everyone", "The group only", "Nobody"], 0, "The first rw- is the owner. The group and others only have r--."],
     ask: 'Why does it say "Permission denied"?',
     idea: "Every file has an owner and rules for who can read it, change it or run it. Linux checks these rules every single time.",
     cmds: [
@@ -3649,6 +3894,7 @@ var lessons = {
     tip: "Permission denied is not a bug. It is Linux protecting something. Find out why before using sudo."
   },
   "lx-7-2": {
+    x: ["What does chmod +x deploy.sh do?", ["Lets the file be run as a program", "Deletes it", "Hides it", "Copies it"], 0, "The x permission means execute. A script needs it before ./deploy.sh works."],
     ask: "How do I change permissions or make a script run?",
     idea: "chmod changes the rules. The two ways to write it are letters (+x) and numbers (755).",
     cmds: [
@@ -3664,6 +3910,7 @@ var lessons = {
   "lx-7-3": { ask: "Ready for the permissions quiz?", idea: "Four questions on owners, permissions and chmod.", tip: "Remember r=4, w=2, x=1." },
   // ---------- 8 · Processes and the system ----------
   "lx-8-1": {
+    x: ["Which command shows a live, updating list of busy processes?", ["top", "ls", "pwd", "echo"], 0, "top refreshes every few seconds. Press q to leave."],
     ask: "What is running on my computer right now?",
     idea: "Every running program is a process, and each has a number called a PID. You can list them and see which ones are using the most.",
     like: ["Like the staff in a restaurant", "Each person has a badge number and a job. ps is the staff list. top is the manager watching who is busiest."],
@@ -3676,6 +3923,7 @@ var lessons = {
     tip: "When a server is slow, top is often the first command a professional types."
   },
   "lx-8-2": {
+    x: ["What does a & at the end of a command do?", ["Runs it in the background", "Deletes it", "Runs it twice", "Runs it as admin"], 0, "The shell starts the command and gives you the prompt back at once."],
     ask: "How do I stop or hide a running program?",
     idea: "You can stop a program politely, force it, or run it in the background so you can keep typing.",
     cmds: [
@@ -3689,6 +3937,7 @@ var lessons = {
     tip: "kill -9 gives the program no chance to save its work. It is the last resort."
   },
   "lx-8-3": {
+    x: ["Which command shows how full your disks are?", ["df -h", "free -h", "ps aux", "uptime"], 0, "df shows disk space. free shows memory."],
     ask: "How do I check disk space and memory?",
     idea: "Two common outages are a full disk and no memory left. These commands answer both in seconds.",
     cmds: [
@@ -3704,6 +3953,7 @@ var lessons = {
   "lx-8-4": { ask: "Ready for the system quiz?", idea: "Four questions on processes, disk and memory.", tip: "Think of PIDs as badge numbers." },
   // ---------- 9 · Software and the network ----------
   "lx-9-1": {
+    x: ["Which command installs software on Ubuntu?", ["sudo apt install htop", "install htop", "curl htop", "get htop"], 0, "apt is the package manager and installing needs admin rights."],
     ask: "How do I install software on Linux?",
     idea: "Instead of downloading installers from websites, Linux uses a package manager: a trusted app store you drive by typing. On Ubuntu and Debian it is called apt.",
     cmds: [
@@ -3716,6 +3966,7 @@ var lessons = {
     tip: "Other families use other names: dnf on Fedora, pacman on Arch, but the idea is the same."
   },
   "lx-9-2": {
+    x: ["What does curl -I https://example.com show?", ["Only the response headers and status", "The whole page", "Your IP", "Nothing"], 0, "-I asks for headers only, a quick way to check a status code."],
     ask: "How do I check if a website or server is reachable?",
     idea: 'Two commands cover most of what you need. ping asks "are you there?". curl asks a web server for a page, just like a browser.',
     cmds: [
@@ -3728,6 +3979,7 @@ var lessons = {
     tip: "A website that does not load might be a DNS problem. ping the IP address to find out."
   },
   "lx-9-3": {
+    x: ["After ssh student@server, where do your commands run?", ["On the remote server", "On your own computer", "Nowhere", "On both"], 0, "ssh gives you a shell on the remote machine."],
     ask: "How do I control another computer from mine?",
     idea: "ssh opens a terminal on a remote machine. It is how engineers manage servers all over the world. scp copies files across.",
     like: ["Like a remote control", "You sit here. The commands run there. What you see is that computer's terminal."],
@@ -3743,6 +3995,7 @@ var lessons = {
   "lx-9-4": { ask: "Ready for the network quiz?", idea: "Four questions on apt, curl and ssh.", tip: "Think of ssh as a remote control." },
   // ---------- 10 · Scripts and automation ----------
   "lx-10-1": {
+    x: ["How do you read a variable named name?", ["$name", "name", "&name", "#name"], 0, 'Set it as name="Asha", read it as $name.'],
     ask: "What are variables and the environment?",
     idea: "A variable stores a value under a name so you can reuse it. Some variables belong to the system, like where to look for programs.",
     cmds: [
@@ -3756,6 +4009,7 @@ var lessons = {
     tip: "Programs read settings from environment variables, so you will meet them again in cloud work."
   },
   "lx-10-2": {
+    x: ["What does #!/bin/bash on the first line do?", ["Tells the system which program should run the script", "Is a comment only", "Deletes the file", "Makes it faster"], 0, "The shebang names the interpreter for the script."],
     ask: "How do I write my first script?",
     idea: "A script is a text file full of commands. Run it, and the commands run one after the other. It is how you automate anything you do twice.",
     cmds: [
@@ -3769,6 +4023,7 @@ var lessons = {
     tip: "In the practice terminal you can create the file. Try the rest in the Linux computer lab."
   },
   "lx-10-3": {
+    x: ["What does the exit status 0 mean?", ["The command succeeded", "The command failed", "The command is running", "The file is empty"], 0, "0 means success. Any other number means something went wrong."],
     ask: "Can a script make decisions and repeat things?",
     idea: "if chooses between actions. for repeats an action. Together they turn a list of commands into a program.",
     cmds: [
@@ -3781,6 +4036,7 @@ var lessons = {
     tip: "Add set -e at the top of a script so it stops at the first error instead of carrying on."
   },
   "lx-10-4": {
+    x: ["What does 0 2 * * * mean in cron?", ["Every day at 2:00 AM", "Every 2 minutes", "On the 2nd of the month", "Every 2 hours"], 0, "Minute 0, hour 2, every day, every month, every weekday."],
     ask: "How do I run something automatically?",
     idea: "cron runs commands on a schedule, like a backup every night. You write the schedule in a small table called a crontab.",
     cmds: [
@@ -3794,7 +4050,371 @@ var lessons = {
   },
   "lx-10-5": { ask: "Ready for the final quiz?", idea: "Four questions on variables, scripts and cron. Pass it to finish the course.", tip: "You have come a long way. Take your time." }
 };
-var linuxLessons = buildAll(lessons);
+var linuxLessons = buildAll(lessons2);
+
+// src/data/oncall-lessons.ts
+var lessons3 = {
+  "oc-1-1": {
+    ask: "How do I know something is broken?",
+    idea: "Three kinds of signals tell you how a system is doing. Metrics are numbers over time. Logs are written events. Alerts are a message that a number crossed a line. Learn which one answers which question.",
+    like: ["Like a hospital", "Metrics are the heart monitor, logs are the doctor's notes, alerts are the alarm that wakes the nurse."],
+    x0: ["You want to know how many errors happened each minute. What do you look at?", ["Metrics", "The README", "A screenshot", "The calendar"], 0, "Metrics are numbers over time, perfect for rates and trends."],
+    points: ["Metrics: how much, how fast, how often.", "Logs: what exactly happened, and to whom.", "Alerts: tell a human when to look.", "Start with metrics to find WHEN, then logs to find WHY."],
+    x: ['An alert says "error rate above 5%". What is your next step?', ["Restart everything", "Check the metrics graph, then the logs from that time", "Ignore it until morning", "Delete the logs"], 1, "Confirm with the metric, then use logs from that moment to find the cause."],
+    tip: "A good alert says what is wrong, how bad, and where to look first. If it cannot, rewrite it."
+  },
+  "oc-1-2": {
+    ask: "How do I debug without panicking?",
+    idea: "Panic makes people change five things at once and lose the trail. Calm debugging is a loop: look, guess, test, repeat. Change one thing at a time.",
+    x0: ["Why change only one thing at a time?", ["It is slower", "So you know which change fixed or broke it", "It looks professional", "Rules say so"], 1, "If you change five things, you will never know which one mattered."],
+    points: ["1. What changed recently? Deploys cause most outages.", "2. Who is affected: everyone or some users?", "3. Write down your guess before you test it.", "4. Test the cheapest guess first.", "5. Fix, then watch the metrics to confirm."],
+    x: ["Errors began at 2:05 PM. A deploy went out at 2:03 PM. What is the best first move?", ["Look at the deploy", "Blame the network", "Buy more servers", "Wait and see"], 0, "A change two minutes before the problem is the strongest clue. Check it first."],
+    tip: "Say your hypothesis out loud or type it in the incident chat. It stops you going in circles."
+  },
+  "oc-1-3": {
+    ask: "What should I measure on every service?",
+    idea: "Four numbers describe almost any service. Latency is how long a request takes. Traffic is how many arrive. Errors is how many fail. Saturation is how full the system is. Together they are the four golden signals.",
+    x0: ['"The server CPU is at 98%." Which signal is that?', ["Latency", "Traffic", "Errors", "Saturation"], 3, "CPU, memory and disk usage are saturation: how close the system is to its limit."],
+    points: ["Latency: p95 matters more than the average.", "Traffic: requests per second.", "Errors: share of requests that fail.", "Saturation: CPU, memory, disk, connections."],
+    x: ["Latency is fine but errors jumped to 20%. What is the situation?", ["Users get fast failures", "Everything is healthy", "Traffic is zero", "The disk is empty"], 0, "A service can answer quickly and still fail. Always watch errors beside latency."],
+    tip: "Look at p95 or p99 latency, not the average. The average hides the slow users."
+  },
+  "oc-2-1": {
+    ask: "What does a 502 mean and how do I fix it?",
+    idea: "502 Bad Gateway means the front door, such as a load balancer or nginx, is working but the app behind it is not answering properly. The problem is almost always the app, not the front door.",
+    x0: ["Users see 502. Which part is most likely down?", ["The app behind the load balancer", "Their Wi-Fi", "DNS", "The browser"], 0, "502 comes from a gateway that could not get a valid answer from the app behind it."],
+    cmds: [
+      ["sudo systemctl status myapp", "Is the app running?"],
+      ["sudo journalctl -u myapp -n 50", "Why did it stop? Read the last 50 lines."],
+      ["curl -I localhost:3000", "Does the app answer on its own port?"],
+      ["sudo systemctl restart myapp", "Bring it back, once you know why it died."]
+    ],
+    points: ["Check the app process first.", "Then its logs, for a crash or out-of-memory kill.", "Restarting hides the cause. Note why it crashed."],
+    x: ["You restart the app and the 502 disappears. What should you do next?", ["Close the incident, done", "Find out why it crashed so it does not repeat", "Restart it daily", "Delete the logs"], 1, "A restart is a fix for the moment. The cause is still there until you find it."],
+    tip: "curl the app directly, skipping the front door. It tells you in one command which side is broken."
+  },
+  "oc-2-2": {
+    code: true,
+    ask: "Why is the page suddenly slow?",
+    idea: "When one page crawls, the usual culprit is a database query that reads every row because it has no index. An index lets the database jump straight to the rows it needs, like the index of a book.",
+    like: ["Like finding a name in a phone book", "Without an index you read every page. With one you flip straight to the letter."],
+    x0: ["A query takes 9 seconds on a table with 5 lakh rows. What is the classic fix?", ["Add an index on the column you search by", "Buy a bigger phone", "Delete the table", "Restart the browser"], 0, "A missing index forces a full scan of every row. Indexing the searched column fixes it."],
+    cmds: [
+      ["EXPLAIN SELECT * FROM marks WHERE reg_no = 1234;", 'Ask the database how it will run the query. Look for "Seq Scan".'],
+      ["CREATE INDEX idx_marks_reg ON marks(reg_no);", "Add the index."]
+    ],
+    points: ["Slow on one page usually means one slow query.", "EXPLAIN shows if it scans every row.", "Indexes speed up reads but slow down writes a little."],
+    x: ["Why not index every column?", ["It uses space and slows down writes", "It is illegal", "Indexes break queries", "The database refuses"], 0, "Each index must be updated on every write and takes storage, so add them where reads need them."],
+    tip: "Fix the slowest query first. One index often removes most of the load."
+  },
+  "oc-2-3": {
+    ask: "What happens when the disk or memory fills up?",
+    idea: "When the disk is full, programs cannot write: logs stop, databases fail, uploads break. When memory runs out, Linux kills a program to survive, which looks like a random crash. Both are easy to spot if you check.",
+    x0: ["A service crashes at random and the log ends mid-line. What might have happened?", ["It ran out of memory and was killed", "The keyboard failed", "DNS expired", "A comment was deleted"], 0, "The kernel's out-of-memory killer ends a program without warning, so logs stop abruptly."],
+    cmds: [
+      ["df -h", "How full each disk is."],
+      ["du -sh /var/log/*", "Which log folders are biggest."],
+      ["free -h", "How much memory is used and free."],
+      ['dmesg | grep -i "killed process"', "Did the kernel kill something for memory?"]
+    ],
+    points: ["Disk at 100% breaks writes everywhere.", "Rotate and compress logs so they do not grow forever.", "A memory leak shows as a slow climb on a graph."],
+    x: ["df -h shows /var at 100%. What do you check?", ["What is eating space, with du -sh", "The monitor brightness", "The CPU temperature", "The browser cache"], 0, "du -sh finds the biggest folders. Often it is a log that was never rotated."],
+    tip: "Alert at 80% disk, not 100%. At 100% you are already down."
+  },
+  "oc-2-5": {
+    ask: "What if the problem started with my own deploy?",
+    idea: "Most outages follow a change. When a new release breaks things, the fastest safe fix is to roll back to the last good version first, and find the bug afterwards.",
+    x0: ["A deploy caused errors. What is the fastest safe move?", ["Roll back to the last good version", "Debug in production for an hour", "Add more servers", "Wait"], 0, "Rolling back restores service quickly. Investigate calmly afterwards."],
+    points: ["Keep the previous version ready to redeploy.", "Roll out changes to a few users first (canary).", "Make rollbacks boring and practised.", "Feature flags let you switch a feature off without a deploy."],
+    x: ["Why release to 5% of users first?", ["A bug only hurts a few people and you can stop", "It is cheaper", "It is faster", "Users prefer it"], 0, "A canary limits the damage and gives you real data before everyone is affected."],
+    tip: "Never deploy on a Friday evening without a rollback plan. Your weekend will thank you."
+  },
+  "oc-2-4": { ask: "Ready for the incident quiz?", idea: "Four questions on classic outages. Pass mark is 60%.", tip: "Think what changed, then which signal moved." },
+  "oc-3-1": {
+    ask: "How do I talk to people during an incident?",
+    idea: "During an outage, people want three things: to know it is being handled, what is affected, and when the next update comes. Calm, short updates on a schedule beat long, late ones.",
+    x0: ["What should a good incident update include?", ["Who is affected, what you know, and when the next update is", "A joke", "Blame for the engineer", "A long essay"], 0, "Short and factual with a time for the next update keeps everyone calm."],
+    points: ["Severity 1: the site is down for everyone. Wake people.", "Severity 2: a big feature is broken. Act now.", "Severity 3: a small issue. Fix in working hours.", "One person leads. Others investigate."],
+    x: ["Checkout is broken for all customers. What severity is it?", ["Severity 1", "Severity 3", "No severity", "Cosmetic"], 0, "Customers cannot pay: that is the business stopped. It is the highest severity."],
+    tip: "Name an incident lead at the start. Five people shouting is slower than one person deciding."
+  },
+  "oc-3-2": {
+    ask: "What is a blameless postmortem?",
+    idea: 'After an incident, the team writes down what happened and how to prevent it. A blameless postmortem asks "how did the system let this happen?", not "who messed up?". People who fear blame hide problems.',
+    like: ["Like an air crash investigation", "The goal is never to punish the pilot. It is to find the gap in the process so it cannot happen again."],
+    x0: ["In a blameless postmortem, what question do you ask?", ["Who did this?", "How did our system allow this?", "Who should be fired?", "Whose fault is it?"], 1, "Systems fail, not just people. Fixing the system fixes it for everyone."],
+    points: ["Timeline: what happened, minute by minute.", "Impact: who was affected and for how long.", "Root cause: the deepest reason, not the first one.", "Actions: owners and dates, so it really improves."],
+    x: ['Root cause: "an engineer ran the wrong command". What is a better root cause?', ["No confirmation or guard on dangerous commands", "The engineer was careless", "Mondays", "Bad luck"], 0, "Add a guard so any engineer cannot make that mistake. That prevents repeats."],
+    tip: 'Ask "why?" five times. The first answer is rarely the real one.'
+  },
+  "oc-3-3": { ask: "Ready for the on-call quiz?", idea: "Four questions on signals, response and postmortems. Pass mark is 60%.", tip: "Calm, one change at a time, learn from it." }
+};
+var oncallLessons = buildAll(lessons3);
+
+// src/data/servers-lessons.ts
+var lessons4 = {
+  "srv-1-1": {
+    ask: "What is a server, really?",
+    idea: "A server is just a computer that waits for requests and answers them. The device that asks, like your phone, is the client. Every app you use is a client talking to a server somewhere.",
+    like: ["Like a restaurant", "You are the client. The kitchen is the server. You send a request (the order) and get a response (the food). The kitchen never leaves, it just waits for the next order."],
+    x0: ["When you open Instagram on your phone, what is your phone?", ["The server", "The client", "The database", "The router"], 1, "Your phone asks for the data, so it is the client. Instagram's computers answer, so they are servers."],
+    points: ["A client asks. A server answers.", "One server usually serves thousands of clients at once.", "A server is not special hardware. It is any computer running a program that listens."],
+    x: ["A website goes down because the server is switched off. Who is affected?", ["Only the owner", "Every client that tries to reach it", "Only people on the same Wi-Fi", "Nobody, pages are saved on phones"], 1, "Clients cannot get an answer if the server is off, so everyone who visits sees the problem."],
+    tip: "When something breaks, ask first: is it the client, the network, or the server? That one question narrows most problems."
+  },
+  "srv-1-2": {
+    ask: "How does my phone find the right server?",
+    idea: "Every computer on a network has an IP address, like a phone number. A port picks which program on that computer answers, like an extension. DNS is the phone book that turns names like google.com into IP addresses.",
+    like: ["Like posting a letter", "The IP address is the building. The port is the flat number. DNS is looking up a friend's name to find their address."],
+    x0: ["What does DNS do?", ["Encrypts your data", "Turns a name into an IP address", "Stores web pages", "Blocks hackers"], 1, "DNS is the internet's phone book. You type a name, it finds the number."],
+    cmds: [
+      ["nslookup google.com", "Ask DNS for the IP address of a name."],
+      ["ping -c 3 8.8.8.8", "Check that a machine at an IP address replies."],
+      ["80", "The usual port for plain websites (HTTP)."],
+      ["443", "The usual port for secure websites (HTTPS)."],
+      ["22", "The usual port for SSH, remote login."]
+    ],
+    points: ["IP address: which computer.", "Port: which program on it.", "DNS: name to number."],
+    x: ["A website opens when you use its IP address but not its name. What is probably broken?", ["The server", "DNS", "The port", "Your battery"], 1, "The server works, since the IP works. The step that turns the name into an IP, DNS, is failing."],
+    tip: "Ports below 1024 are well known. Remember 22, 80 and 443 and you can read most firewall rules."
+  },
+  "srv-1-4": {
+    ask: "What actually happens when I open a website?",
+    idea: "Seven small steps happen in about a second: your browser looks up the name, connects to the server, agrees on encryption, sends a request, the server builds a reply, sends it back, and your browser draws the page.",
+    x0: ["What happens first when you type example.com?", ["The page loads", "DNS looks up the IP address", "The server builds the page", "The browser draws the page"], 1, "Nothing can connect until the browser knows which IP address to call."],
+    points: ["1. DNS lookup: name to IP.", "2. Connect to the server on port 443.", "3. HTTPS handshake: agree a secret key.", "4. Send the request: GET /index.html.", "5. The server builds a response.", "6. Send it back with a status code.", "7. The browser draws the page."],
+    x: ["A page is slow. Which step could the SERVER be slow at?", ["DNS lookup", "Building the response", "Drawing the page", "Typing the address"], 1, "Building the response (database queries, code) is the server's job. Drawing is the browser's."],
+    tip: "Open your browser's developer tools, Network tab. You can see every one of these steps with its timing."
+  },
+  "srv-1-3": {
+    ask: "What do HTTP status codes mean?",
+    idea: "Every answer a server gives starts with a three-digit status code. The first digit tells you the story: 2 worked, 3 go somewhere else, 4 your request was wrong, 5 the server broke.",
+    x0: ["A status code starts with 5. Who is at fault?", ["The client", "The server", "The user's Wi-Fi", "Nobody"], 1, "5xx means the server failed while handling a valid request."],
+    cmds: [
+      ["curl -I https://example.com", "Show only the status line and headers."],
+      ["200", "OK. It worked."],
+      ["301", "Moved permanently. Follow the new address."],
+      ["404", "Not found. The server is fine, that page is not there."],
+      ["500", "The server crashed while handling your request."],
+      ["502", "A gateway got a bad answer from the app behind it."]
+    ],
+    points: ["2xx: success.", "3xx: redirect.", "4xx: the request was wrong.", "5xx: the server failed."],
+    x: ["Users see 404 on a page that should exist. Where do you look first?", ["The server CPU", "The URL and the file it should serve", "The database disk", "The load balancer"], 1, "404 means the server is healthy and just cannot find that path. Check the address and the files."],
+    tip: "Memorise the first digits, not every code. 4 is you, 5 is them."
+  },
+  "srv-2-1": {
+    ask: "How do engineers control a computer far away?",
+    idea: "SSH opens a secure terminal on another machine. Everything you type runs there. It is how nearly every cloud server is managed.",
+    like: ["Like a remote control", "You hold it, the TV is elsewhere. SSH is the remote for a computer."],
+    x0: ["After you run ssh student@server, where do your commands run?", ["On your own computer", "On the server", "On both", "Nowhere until you press Enter twice"], 1, "SSH gives you a shell on the remote machine, so commands run there."],
+    cmds: [
+      ["ssh student@192.168.1.20", "Log in as student on that machine."],
+      ["ssh-keygen", "Make a key pair so you do not need a password."],
+      ["scp notes.txt student@192.168.1.20:/tmp/", "Copy a file to the server."],
+      ["exit", "Close the connection."]
+    ],
+    points: ["Keys are safer than passwords.", "The private key never leaves your computer.", "Check the prompt to see which machine you are on."],
+    x: ["Which file should you NEVER share?", ["id_ed25519.pub", "id_ed25519 (the private key)", "known_hosts", "notes.txt"], 1, "The private key proves who you are. Anyone who has it can log in as you."],
+    tip: "Before any dangerous command, glance at the prompt. Running rm on the wrong machine is a classic mistake."
+  },
+  "srv-2-2": {
+    ask: "How do I put a web page on a server?",
+    idea: "A web server program such as nginx listens on port 80 or 443, and serves files from a folder when browsers ask for them. Put an index.html in the right folder and you have a website.",
+    x0: ["Which program listens for web requests and serves files?", ["A web server like nginx", "A text editor", "A compiler", "A spreadsheet"], 0, "A web server program waits on port 80 or 443 and answers requests."],
+    cmds: [
+      ["sudo apt install nginx", "Install the web server."],
+      ["sudo systemctl start nginx", "Start it."],
+      ["curl localhost", "Ask your own server for its page."],
+      ["sudo nano /var/www/html/index.html", "Edit the page it serves."],
+      ["sudo systemctl reload nginx", "Apply changes to the settings."]
+    ],
+    points: ["Files live in /var/www/html by default.", "Settings live in /etc/nginx.", "curl localhost is the quickest test."],
+    x: ["You edited index.html but the old page still shows. What do you check first?", ["Whether you saved the right file in the folder nginx serves", "Your phone battery", "The DNS provider", "The keyboard layout"], 0, "Most often you edited a different file from the one the server serves."],
+    tip: "Test in two steps: curl localhost on the server, then open the public address. That tells you if it is the server or the network."
+  },
+  "srv-2-3": {
+    ask: "How do I find out why a server is misbehaving?",
+    idea: "Servers write down what they do in log files, and each running program is a process. Logs tell you what happened. Processes tell you what is running now.",
+    x0: ["Where do web server logs usually live?", ["/var/log", "/home/student", "/etc/passwd", "/tmp/notes"], 0, "/var/log is the standard home for logs on Linux."],
+    cmds: [
+      ["tail -f /var/log/nginx/error.log", "Watch errors arrive live."],
+      ['grep " 500 " /var/log/nginx/access.log', "Find every 500 response."],
+      ["ps aux | grep nginx", "Is nginx running?"],
+      ["sudo systemctl status nginx", "Ask the system for its health report."],
+      ['journalctl -u nginx --since "10 min ago"', "Read the last ten minutes of its logs."]
+    ],
+    points: ["Error log: what went wrong.", "Access log: who asked for what.", "Status shows if it crashed and when."],
+    x: ["The site shows 502. Which log is most likely to explain it?", ["The web server error log", "Your browser history", "The calendar", "The /home folder"], 0, "The error log records why the web server could not reach the app behind it."],
+    tip: "Reproduce the problem while you watch tail -f. The new log lines are almost always the answer."
+  },
+  "srv-3-1": {
+    ask: "What is HTTPS and why does the padlock matter?",
+    idea: "HTTPS is HTTP wrapped in encryption. A certificate proves the site is who it says it is, and the connection is scrambled so nobody in the middle can read it.",
+    like: ["Like a sealed, signed letter", "Encryption is the sealed envelope. The certificate is the signature that proves who sent it."],
+    x0: ["What does a certificate prove?", ["The site is fast", "The site really is who it claims to be", "The site has no bugs", "The site is free"], 1, "A trusted authority signs the certificate, so browsers know the server is genuine."],
+    points: ["HTTPS uses port 443.", "Certificates expire, often after 90 days.", "Free certificates come from Let's Encrypt."],
+    x: ['Users suddenly see a "Not secure" warning on your site. What is the likely cause?', ["The certificate expired", "The logo changed", "The server has too many files", "The CSS is slow"], 0, "Expired certificates are the most common cause. Renewals should be automatic."],
+    tip: "Put certificate expiry on a calendar or a monitor. Many outages are just a forgotten renewal."
+  },
+  "srv-3-2": {
+    ask: "How do I stop strangers from reaching my server?",
+    idea: "A firewall lets only chosen ports in. On the cloud it is called a security group. The rule is simple: open only what the world needs, and nothing else.",
+    x0: ["A web server needs which ports open to everyone?", ["80 and 443", "Every port", "22 only", "None"], 0, "Websites use 80 and 443. Everything else should stay closed."],
+    points: ["Default: deny everything.", "Open 80 and 443 to everyone for a website.", "Open 22 (SSH) only to your own IP address.", "A database port should never face the internet."],
+    x: ["Your database listens on port 5432. Who should be able to reach it?", ["Everyone", "Only your app servers", "Only search engines", "Nobody, even your app"], 1, "Only the app that needs it. An open database port is how data leaks happen."],
+    tip: "Least privilege applies to networks too. If you cannot say why a port is open, close it."
+  },
+  "srv-3-3": {
+    ask: "Where do passwords and settings go?",
+    idea: "Programs read settings, like database addresses and secret keys, from environment variables or config files, never from the source code. That way the same code runs on your laptop and in production with different settings.",
+    x0: ["Where should a database password be stored?", ["In the source code", "In an environment variable or secret store", "In the page HTML", "In the README"], 1, "Secrets stay out of code so they never end up on GitHub or in a screenshot."],
+    cmds: [
+      ["export DB_HOST=db.internal", "Set a variable for programs you start."],
+      ["echo $DB_HOST", "Read it back."],
+      ["printenv", "List every variable."]
+    ],
+    points: ["Never commit secrets to Git.", "Use different values for dev and production.", "On AWS, Secrets Manager keeps them safe."],
+    x: ["A teammate pushed an API key to a public repo. What must you do?", ["Nothing, it is hidden", "Revoke the key and create a new one", "Delete the repo only", "Rename the key"], 1, "Once a key is public, assume it is stolen. Revoke it immediately and make a new one."],
+    tip: 'Search your repo for "password" and "key" before every push. It takes ten seconds.'
+  },
+  "srv-3-4": { ask: "Ready for the servers quiz?", idea: "Four questions covering the whole course. Pass mark is 60%.", tip: "Think client, network, server. Most answers sit in one of those three." }
+};
+var serversLessons = buildAll(lessons4);
+
+// src/data/web-lessons.ts
+var lessons5 = {
+  "wd-1-5": {
+    code: true,
+    ask: "What is a web page made of?",
+    idea: "Every page is HTML: text wrapped in tags that tell the browser what each part is. A tag has an opening part and a closing part, and what sits between them is the content. CSS makes it look good and JavaScript makes it do things.",
+    like: ["Like a house", "HTML is the walls and rooms. CSS is the paint and furniture. JavaScript is the electricity."],
+    x0: ["Which language gives a page its structure?", ["HTML", "CSS", "JavaScript", "SQL"], 0, "HTML defines the parts of the page. CSS styles them and JavaScript adds behaviour."],
+    cmds: [
+      ["<h1>My name</h1>", "A big heading. h1 is biggest, h6 is smallest."],
+      ["<p>Hello there!</p>", "A paragraph of text."],
+      ['<a href="https://example.com">Visit</a>', "A link. The href is where it goes."],
+      ['<img src="me.jpg" alt="My photo">', "A picture. alt describes it for screen readers."]
+    ],
+    points: ["Most tags open <p> and close </p>.", "Tags can sit inside other tags.", "Attributes, like href and alt, add detail."],
+    x: ["Which tag makes the main heading?", ["<h1>", "<p>", "<a>", "<img>"], 0, "h1 is the biggest and most important heading on a page."],
+    tip: "Indent tags that sit inside others. It makes mistakes easy to spot."
+  },
+  "wd-1-1": {
+    ask: "Can I make my first page now?",
+    idea: "Time to type real HTML. You will add a big heading with your name and a paragraph that says hello. The Web Lab shows the page live as you type.",
+    x0: ["Which two tags will you use in this lab?", ["<h1> and <p>", "<div> and <span>", "<table> and <tr>", "<br> and <hr>"], 0, "A heading and a paragraph is all a first page needs."],
+    points: ["<h1>Your name</h1> for the heading.", "<p>Hello, world!</p> for the paragraph.", "Check the Preview tab after each change."],
+    x: ["What happens if you forget the closing </p>?", ["The browser guesses, and the page may break", "Nothing ever", "The page turns red", "The browser crashes"], 0, "Browsers try to repair it, but results are unreliable. Always close your tags."],
+    tip: 'Tap "Open in Web Lab" at the end. Each step is checked for you.'
+  },
+  "wd-1-6": {
+    code: true,
+    ask: "How do I add pictures, links and lists?",
+    idea: "Pages become useful with pictures, links and lists. Each has its own tag. Lists are two layers: a list tag holds items, and each item has its own tag.",
+    x0: ["Which tag holds a bullet list?", ["<ul>", "<p>", "<h1>", "<a>"], 0, "ul is an unordered list. Each bullet is an <li> inside it."],
+    cmds: [
+      ["<ul><li>Cricket</li><li>Chess</li></ul>", "A bullet list with two items."],
+      ["<ol><li>Wake</li><li>Code</li></ol>", "A numbered list."],
+      ['<a href="about.html">About me</a>', "A link to another page of your site."],
+      ['<img src="photo.jpg" alt="Me at the beach">', "A picture with good alt text."]
+    ],
+    points: ["alt text helps people who cannot see the image.", "Links need an href.", "Lists use <li> items inside <ul> or <ol>."],
+    x: ["Why is alt text on an image important?", ["It describes the picture for screen readers and when it fails to load", "It makes it bigger", "It changes the colour", "It is optional decoration"], 0, "It makes your page accessible and helps if the image does not load."],
+    tip: "Write alt text as if describing the picture to a friend on the phone."
+  },
+  "wd-1-2": {
+    ask: "Can I build an about-me page?",
+    idea: "Now combine what you learned: a picture with a description, a link, and a list of three things you like. This is a real page you could share.",
+    x0: ["Which tag lists the three things you like?", ["<ul> with <li> items", "<h1>", "<img>", "<title>"], 0, "A bullet list is exactly right for three things."],
+    points: ["<img> with alt text.", '<a href="..."> for one link.', "<ul> with three <li> items."],
+    x: ["Where does the link address go?", ["In the href attribute", "Between the tags only", "In the alt text", "In the title"], 0, "href holds where the link goes. The text between the tags is what people click."],
+    tip: "Use a link to something you really like. A page about you should feel like you.",
+    secret: "Add a second link to your favourite YouTube channel or GitHub profile."
+  },
+  "wd-2-1": {
+    code: true,
+    ask: "How does CSS change how things look?",
+    idea: "A CSS rule has a selector (which elements) and properties (what to change). Selectors can pick a tag, a class you invent, or one id. Properties are pairs like color: blue.",
+    like: ["Like a style guide", 'A rule says "every heading is purple". You write it once and it applies everywhere.'],
+    x0: ["In h1 { color: red; }, what is h1?", ["The selector", "The property", "The value", "A comment"], 0, "The selector says which elements the rule applies to."],
+    cmds: [
+      ["h1 { color: #6C67CF; }", "Make every h1 purple."],
+      [".card { background-color: white; }", "A class selector starts with a dot."],
+      ["p { font-size: 18px; }", "Make paragraphs larger."],
+      ["body { font-family: sans-serif; }", "Change the font for the whole page."]
+    ],
+    points: ["Selector { property: value; }", "Classes are for groups, ids are for one thing.", "Later rules win over earlier ones."],
+    x: ['Which selects an element with class "card"?', [".card", "#card", "card()", "<card>"], 0, "A dot means class. A hash means id."],
+    tip: "Change one property at a time and watch the preview. That is how you learn what each one does."
+  },
+  "wd-1-3": {
+    ask: "Can I make my page look good?",
+    idea: "In style.css you will give the page a background colour, colour the heading, choose a font and add padding. Four small changes make a plain page look designed.",
+    x0: ["Which property changes the space INSIDE an element?", ["padding", "margin", "border", "gap"], 0, "padding is the space between the content and the edge of the box."],
+    points: ["background-color for the page.", "color for text.", "font-family for the typeface.", "padding for breathing room."],
+    x: ["What does background-color change?", ["The colour behind the content", "The text colour", "The border width", "The font"], 0, "color is the text. background-color fills the area behind it."],
+    tip: "Pick two colours and stick to them. Fewer colours look more professional."
+  },
+  "wd-2-2": {
+    ask: "What is the box model?",
+    idea: "Every element is a box with four layers: the content, padding around it, a border, and margin outside. Knowing which layer is which is the key to spacing a page.",
+    like: ["Like a framed photo", "The photo is the content. The white mat is padding. The frame is the border. The gap to the next frame on the wall is margin."],
+    x0: ["Which layer is the space OUTSIDE the border?", ["margin", "padding", "content", "font"], 0, "Margin pushes other elements away. Padding is inside."],
+    points: ["content \u2192 padding \u2192 border \u2192 margin.", "padding grows the box inwards, margin pushes outwards.", "box-sizing: border-box keeps widths predictable.", "Colours: use hex codes like #6C67CF."],
+    x: ["A box looks cramped against its own border. What do you increase?", ["padding", "margin", "font-size", "z-index"], 0, "Cramped content needs padding, which is inside space."],
+    tip: "Put * { box-sizing: border-box; } at the top of every stylesheet. It prevents surprises."
+  },
+  "wd-2-3": {
+    code: true,
+    ask: "How do I put things side by side?",
+    idea: "Flexbox arranges the children of a box in a row or column. Set display: flex on the parent and the children line up. gap adds space between them, and justify-content and align-items position them.",
+    x0: ["What turns on flexbox?", ["display: flex on the parent", "float: left", "position: flex", "flex: none on the child only"], 0, "Flexbox is switched on at the parent. The children then become flex items."],
+    cmds: [
+      [".card { display: flex; }", "Children sit in a row."],
+      [".card { gap: 16px; }", "Space between children."],
+      [".card { justify-content: space-between; }", "Spread children along the row."],
+      [".card { align-items: center; }", "Centre them vertically."],
+      [".card { flex-direction: column; }", "Stack them top to bottom."]
+    ],
+    points: ["display: flex goes on the parent.", "gap, not margins, for even spacing.", "flex-direction picks row or column."],
+    x: ["Which centres items vertically in a row?", ["align-items: center", "text-align: center", "margin: auto only", "float: center"], 0, "In a row, align-items works on the cross axis, which is vertical."],
+    tip: "Flexbox for one direction, grid for two. You will meet grid later."
+  },
+  "wd-1-4": {
+    ask: "Can I build a profile card?",
+    idea: "This is the finishing project: style a card so its items sit in a row, then add padding and rounded corners. When it looks good, you will deploy it and get a link to share.",
+    x0: ["Which two properties build the card?", ["display: flex and border-radius", "float and clear", "z-index and top", "color and position"], 0, "flex lays the items out, border-radius rounds the corners."],
+    points: ["display: flex on .card.", "gap for space between items.", "padding for space inside.", "border-radius for rounded corners."],
+    x: ["Which value gives a clearly rounded corner?", ["border-radius: 16px", "border-radius: 0", "padding: 16px", "gap: 16px"], 0, "border-radius controls how round the corners are."],
+    tip: "Tap Deploy when you are happy. You get a real link and a QR code you can share."
+  },
+  "wd-3-1": {
+    code: true,
+    ask: "What does JavaScript add?",
+    idea: "JavaScript makes a page react: a button that changes text, a counter, a form that checks itself. It runs in the browser and can change the HTML and CSS while the page is open.",
+    like: ["Like the electricity", "HTML builds the room and CSS paints it. JavaScript is what makes the light switch work."],
+    x0: ["Which language makes a button react to a tap?", ["JavaScript", "HTML", "CSS", "Markdown"], 0, "JavaScript handles behaviour and events."],
+    cmds: [
+      ['document.querySelector("h1")', "Find an element on the page."],
+      ['button.addEventListener("click", greet)', "Run a function when the button is tapped."],
+      ['title.textContent = "Hello!"', "Change the text of an element."],
+      ['console.log("test")', "Print a message to the console for debugging."]
+    ],
+    points: ["Find an element, then listen for an event, then change something.", "The console shows errors in plain words.", "Keep scripts in script.js."],
+    x: ["Which line changes the text of an element?", ['element.textContent = "Hi"', 'element.color = "Hi"', 'element.html("Hi")', "print(element)"], 0, "textContent sets the text inside an element."],
+    tip: "When something breaks, open the console first. It usually names the exact line."
+  },
+  "wd-3-2": {
+    ask: "How do I share my site with the world?",
+    idea: "Publishing copies your files to a server that anyone can reach, and gives you a link. Your site then works on every phone, without your own phone being on.",
+    x0: ["What makes a site reachable by other people?", ["Hosting it on a server with a public address", "Saving it on your phone", "Printing it", "Emailing the code"], 0, "A server keeps your files online all day with a link."],
+    points: ["Deploy gives you a link and a QR code.", "Your site lives on its own web address, separate from the app.", "Redeploy to update it. The link stays the same.", "Never put private information on a public page."],
+    x: ["Which belongs on a public page?", ["Your project and public profile", "Your phone number and address", "Your password", "Your OTPs"], 0, "Treat anything you publish as visible to everyone, forever."],
+    tip: "Show the QR code to a friend. Watching your site open on their phone feels great."
+  },
+  "wd-3-3": { ask: "Ready for the web quiz?", idea: "Four questions on HTML, CSS and publishing. Pass mark is 60%.", tip: "Structure, style, behaviour." }
+};
+var webLessons = buildAll(lessons5);
 
 // src/data/lessons.ts
 var HOME2 = "/home/student";
@@ -3846,8 +4466,60 @@ var lessonQuizzes = {
   "lx-7-3": "quiz-permissions",
   "lx-8-4": "quiz-system",
   "lx-9-4": "quiz-network",
-  "lx-10-5": "quiz-scripts"
+  "lx-10-5": "quiz-scripts",
+  "srv-3-4": "quiz-servers",
+  "oc-3-3": "quiz-oncall",
+  "sd-4-4": "quiz-design",
+  "wd-3-3": "quiz-web"
 };
+
+// src/data/course-quizzes.ts
+var courseQuizzes = [
+  {
+    id: "quiz-servers",
+    title: "Servers and the web",
+    lessonId: "srv-3-4",
+    questions: [
+      { id: "q1", prompt: "Which port does HTTPS use?", options: ["22", "80", "443", "3306"], answer: 2, explanation: "443 is HTTPS. 80 is plain HTTP and 22 is SSH." },
+      { id: "q2", prompt: "A site opens by IP address but not by name. What is probably broken?", options: ["The server", "DNS", "The CSS", "The database"], answer: 1, explanation: "The server answers, so the step turning the name into an IP, DNS, is failing." },
+      { id: "q3", prompt: "Which should never be committed to a public repo?", options: ["The README", "An API key", "A logo", "A licence"], answer: 1, explanation: "Secrets go in environment variables or a secret store, never in code." },
+      { id: "q4", prompt: "Which ports should a public website firewall allow for everyone?", options: ["All ports", "80 and 443", "Only 22", "5432"], answer: 1, explanation: "Open only what the world needs. A website needs 80 and 443." }
+    ]
+  },
+  {
+    id: "quiz-oncall",
+    title: "On-call",
+    lessonId: "oc-3-3",
+    questions: [
+      { id: "q1", prompt: "Errors begin right after a deploy. What is the fastest safe move?", options: ["Debug live for an hour", "Roll back to the last good version", "Add servers", "Wait"], answer: 1, explanation: "Roll back to restore service, then investigate calmly." },
+      { id: "q2", prompt: "Which is NOT one of the four golden signals?", options: ["Latency", "Traffic", "Colour theme", "Saturation"], answer: 2, explanation: "The four are latency, traffic, errors and saturation." },
+      { id: "q3", prompt: "In a blameless postmortem you ask\u2026", options: ["Who is at fault?", "How did the system let this happen?", "Who should be fired?", "Nothing"], answer: 1, explanation: "Fixing the system prevents it for everyone. Blame makes people hide problems." },
+      { id: "q4", prompt: "Checkout is broken for every customer. Severity?", options: ["Lowest", "Highest", "None", "Cosmetic"], answer: 1, explanation: "Customers cannot pay, so it is the highest severity." }
+    ]
+  },
+  {
+    id: "quiz-design",
+    title: "System design",
+    lessonId: "sd-4-4",
+    questions: [
+      { id: "q1", prompt: "A system is 95% reads. What is the first scaling step?", options: ["Shard immediately", "Add a cache and read replicas", "Rewrite it", "Remove the database"], answer: 1, explanation: "Read-heavy loads scale cheaply with caches and replicas before sharding." },
+      { id: "q2", prompt: "Two people book the last seat at once. What stops a double sale?", options: ["A bigger server", "A transaction with a lock or unique constraint", "A redder button", "A longer page"], answer: 1, explanation: "The check and the booking must happen in one safe step." },
+      { id: "q3", prompt: "What makes a payment retry safe?", options: ["Idempotency keys", "Retrying faster", "Hiding the button", "Bigger timeouts only"], answer: 0, explanation: "The same key returns the first result instead of charging again." },
+      { id: "q4", prompt: "A server runs out of memory when 1 lakh requests queue up. What helps first?", options: ["Turn extra requests away", "More colours", "A longer queue", "Nothing"], answer: 0, explanation: "Limit the line so the server stays alive. Then make it faster." }
+    ]
+  },
+  {
+    id: "quiz-web",
+    title: "Web basics",
+    lessonId: "wd-3-3",
+    questions: [
+      { id: "q1", prompt: "Which language gives a page its structure?", options: ["HTML", "CSS", "SQL", "Python"], answer: 0, explanation: "HTML is the structure. CSS is the style. JavaScript is the behaviour." },
+      { id: "q2", prompt: "Which property adds space INSIDE a box?", options: ["margin", "padding", "gap", "border"], answer: 1, explanation: "padding is inside the border. margin is outside." },
+      { id: "q3", prompt: "What turns on flexbox?", options: ["display: flex on the parent", "float: left", "position: flex", "flex on the body only"], answer: 0, explanation: "display: flex goes on the parent so its children line up." },
+      { id: "q4", prompt: "Which is safe to put on a public page?", options: ["Your OTP", "Your project", "Your password", "Your Aadhaar number"], answer: 1, explanation: "Anything published is visible to everyone. Never share private details." }
+    ]
+  }
+];
 
 // src/data/linux-quizzes.ts
 var linuxQuizzes = [
@@ -3939,12 +4611,28 @@ var quizzes = [
     ]
   },
   ...curriculumQuizzes,
-  ...linuxQuizzes
+  ...linuxQuizzes,
+  ...courseQuizzes
 ];
 
 // src/services/mock/courseService.ts
+function findLessonContext(lessonId) {
+  for (const course of courses) {
+    let index = 0;
+    for (const module of course.modules) {
+      for (const summary of module.lessons) {
+        if (summary.id === lessonId) return { course, module, summary, index };
+        index += 1;
+      }
+    }
+  }
+  return null;
+}
 function flatLessons(course) {
   return course.modules.flatMap((m) => m.lessons);
+}
+function getCourseSync(id) {
+  return courses.find((c) => c.id === id) ?? null;
 }
 
 // src/services/mock/progressService.ts
@@ -4076,8 +4764,24 @@ function renderCard(data, note) {
   }).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${CARD_SIZE.width}" height="${CARD_SIZE.height}" viewBox="0 0 ${CARD_SIZE.width} ${CARD_SIZE.height}"><defs><linearGradient id="uc-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34335F"/><stop offset="0.55" stop-color="#2A2A35"/><stop offset="1" stop-color="#1E1E22"/></linearGradient><clipPath id="uc-avatar"><circle cx="76" cy="104" r="48"/></clipPath><clipPath id="uc-card"><rect x="1" y="1" width="558" height="${CARD_SIZE.height - 2}" rx="28"/></clipPath></defs><rect x="1" y="1" width="558" height="${CARD_SIZE.height - 2}" rx="28" fill="url(#uc-bg)" stroke="${rank.color}" stroke-width="2"/><g clip-path="url(#uc-card)"><circle cx="520" cy="40" r="130" fill="#7F7BDE" fill-opacity="0.22"/><circle cx="20" cy="${CARD_SIZE.height}" r="110" fill="#F29A5C" fill-opacity="0.12"/></g>` + text2(24, 38, 20, "#F29A5C", "uptime", ' font-weight="bold"') + text2(536, 38, 11, "#B9B8C2", note, ' text-anchor="end"') + `<g clip-path="url(#uc-avatar)">${picture(data.avatar)}</g><circle cx="76" cy="104" r="50" fill="none" stroke="${rank.color}" stroke-width="4"/>` + text2(146, 92, 24, "#FFFFFF", data.name, ' font-weight="bold"') + text2(146, 114, 13, "#CFCDF7", `${level.name} \xB7 Level ${level.index}`) + `<rect x="146" y="124" width="${pill}" height="24" rx="12" fill="${rank.color}"/>` + text2(146 + pill / 2, 140, 12, "#1E1E22", rank.name.toUpperCase(), ' font-weight="bold" text-anchor="middle"') + `<image x="402" y="46" width="138" height="138" xlink:href="${BYTE_PNG}" preserveAspectRatio="xMidYMid meet"/><rect x="24" y="170" width="512" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.12"/><rect x="24" y="170" width="${Math.max(8, Math.round(512 * ratio))}" height="8" rx="4" fill="${rank.color}"/>` + text2(24, 196, 11, "#B9B8C2", toNext) + tiles + `</svg>`;
 }
+
+// src/utils/certificate.ts
+var QUIZ_PASS = 60;
+var earned = (lesson, { completed, quizScores }) => completed.includes(lesson.id) && (lesson.kind !== "quiz" || (quizScores[lesson.id] ?? 0) >= QUIZ_PASS);
+function certificateFor(kind, id, progress) {
+  if (kind === "lesson") {
+    const found = findLessonContext(id);
+    if (!found || found.summary.kind !== "lab" || !earned(found.summary, progress)) return null;
+    return { kind, id, title: found.summary.title, detail: `in the course ${found.course.title}`, courseId: found.course.id };
+  }
+  const course = getCourseSync(id);
+  const lessons6 = course ? flatLessons(course) : [];
+  if (!course || !lessons6.length || !lessons6.every((l) => earned(l, progress))) return null;
+  return { kind, id, title: course.title, detail: `all ${lessons6.length} lessons`, courseId: course.id };
+}
 export {
   cardFromState,
+  certificateFor,
   renderCard
 };
 /*! Bundled license information:

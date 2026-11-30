@@ -1,5 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CourseArt } from '@/components/common/art';
@@ -15,9 +17,39 @@ import { ModuleList } from '@/components/courses/module-list';
 import { useResource } from '@/hooks/use-resource';
 import { courseService, progressService } from '@/services';
 import { courseMinutes, flatLessons } from '@/services/mock/courseService';
-import { useProgress } from '@/state/app-store';
+import { verifyUrl } from '@/services/cloud/certificateService';
+import { useAppStore, useProgress } from '@/state/app-store';
 import { colors, radii, space, tones } from '@/theme/tokens';
+import { CERTIFICATE_SIZE, certificateFor } from '@/utils/certificate';
+import { renderCertificate } from '@/utils/certificate-art';
 import { formatMinutes } from '@/utils/format';
+
+/** A sample of the certificate this course earns, so students see what they are working towards. */
+function CertificatePreview({ courseId, title, lessons }: { courseId: string; title: string; lessons: number }) {
+  const { state } = useAppStore();
+  const earned = certificateFor('course', courseId, state);
+  const svg = useMemo(
+    () =>
+      renderCertificate({ kind: 'course', id: courseId, title, detail: `all ${lessons} lessons`, courseId }, 'Your Name', new Date(), {
+        id: 'UPT-AB12-CD34',
+        url: verifyUrl('UPT-AB12-CD34'),
+        sample: true,
+      }),
+    [courseId, title, lessons],
+  );
+  return (
+    <View style={styles.section}>
+      <SectionHeader title="Your certificate" />
+      <View style={styles.certificate} accessibilityLabel={`Sample certificate for ${title}`}>
+        <SvgXml xml={svg} width="100%" height="100%" />
+      </View>
+      <Txt variant="small" color={colors.muted}>
+        Finish all {lessons} lessons to earn this. It has a QR code and an ID, so anyone can check it is real. Finishing a lab earns a lab certificate.
+      </Txt>
+      {earned && <Button label="Get your certificate" icon="file" variant="accent" size="md" onPress={() => router.push({ pathname: '/certificate', params: { course: courseId } })} />}
+    </View>
+  );
+}
 
 export default function CourseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -122,6 +154,8 @@ export default function CourseScreen() {
             />
           </View>
 
+          <CertificatePreview courseId={course.id} title={course.title} lessons={lessons.length} />
+
           <View style={styles.section}>
             <SectionHeader title="What you will learn" />
             <View style={styles.outcomes}>
@@ -145,6 +179,7 @@ export default function CourseScreen() {
 }
 
 const styles = StyleSheet.create({
+  certificate: { width: '100%', aspectRatio: CERTIFICATE_SIZE.width / CERTIFICATE_SIZE.height, borderRadius: radii.md, overflow: 'hidden', borderWidth: 1, borderColor: colors.hairline },
   hero: {
     borderBottomLeftRadius: radii.xxl,
     borderBottomRightRadius: radii.xxl,

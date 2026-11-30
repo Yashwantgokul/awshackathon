@@ -481,6 +481,12 @@ Resources:
         Live:
           Type: HttpApi
           Properties: {ApiId: !Ref Api, Path: '/card/{id}', Method: GET, Auth: {Authorizer: NONE}}
+        IssueCertificate:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /me/certificate, Method: POST}
+        VerifyCertificate:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/verify/{id}', Method: GET, Auth: {Authorizer: NONE}}
 
   # ---------------------------------------------------------------- Virtual lab
   LabRepository:

@@ -108,3 +108,12 @@ No AWS changes. Two libraries were added (`expo-print`, `expo-sharing`), so run 
 - [ ] The live site link opens on a phone and its forms submit.
 - [ ] Changing a choice, changing the crowd and running the check all work.
 - [ ] Stop removes the containers, and the machine shuts down after 20 idle minutes.
+
+## Also to deploy: certificate verification
+
+Certificates now carry an ID and a QR code that opens `GET /verify/{id}`. Two routes were added to `CardFunction` in `template.yaml`:
+
+- `POST /me/certificate` (signed in): registers a finished lab or course, but only if the student's saved progress says it is done.
+- `GET /verify/{id}` (public): the page the QR code opens.
+
+Run `backend/deploy.sh` (it rebuilds `src/card-bundle.mjs`), then `backend/deploy-web.sh`. Check: finish a lab, open its certificate and see "Verified", then open `<ApiUrl>/verify/<the printed ID>` in a browser. Until the stack is deployed, the app shows the certificate as not verified and still lets the student download a copy.

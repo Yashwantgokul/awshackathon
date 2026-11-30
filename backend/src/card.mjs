@@ -5,6 +5,8 @@
  *   GET    /me/card         the caller's card links, if they have made them
  *   POST   /me/card         make the links, and save a fresh static card to S3
  *   DELETE /me/card         take both cards down
+ *   POST   /me/certificate  register a finished lab or course certificate, once the saved progress agrees
+ *   GET    /verify/{id}     the public page a certificate's QR code opens
  *
  * The static card is a file in the sites bucket under live/_cards/. Site names cannot contain "_",
  * so a student's website can never overwrite it. A card exists only after its owner asks for one,
@@ -15,7 +17,8 @@ import { DeleteCommand, DynamoDBDocumentClient, GetCommand, PutCommand } from '@
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { randomBytes } from 'node:crypto';
 
-import { cardFromState, renderCard } from './card-bundle.mjs';
+import { cardFromState, certificateFor, renderCard } from './card-bundle.mjs';
+import { CERT_ID, certificateId, studentName, verifyPage } from './certificate-verify.mjs';
 
 const s3 = new S3Client({});
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
@@ -54,6 +57,48 @@ async function liveCard(param) {
   return { statusCode: 200, headers: SVG_HEADERS, body: renderCard(cardFromState(state), 'Live') };
 }
 
+const certKey = (id) => ({ pk: `CERT#${id}`, sk: 'META' });
+const HTML_HEADERS = {
+  'content-type': 'text/html; charset=utf-8',
+  'cache-control': 'public, max-age=300',
+  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'",
+  'x-content-type-options': 'nosniff',
+};
+const isRecord = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** The public page behind a certificate's QR code. */
+async function verify(param) {
+  const id = String(param ?? '').toUpperCase();
+  const record = CERT_ID.test(id) ? await get(certKey(id)) : null;
+  return { statusCode: record ? 200 : 404, headers: HTML_HEADERS, body: verifyPage(record ? { ...record, id } : null) };
+}
+
+/**
+ * Registers a certificate, but only if the student's own saved progress says they finished it.
+ * The same student and certificate always get the same ID, and the first issue date is kept.
+ */
+async function issue(userId, body) {
+  const kind = body?.kind;
+  const target = body?.id;
+  if ((kind !== 'lesson' && kind !== 'course') || typeof target !== 'string' || target.length > 60) {
+    return json(400, { message: 'Choose a lab or a course.' });
+  }
+  const state = await savedState(userId);
+  if (!state) return json(409, { message: 'Your progress is not saved yet. Wait a few seconds, then try again.' });
+  const completed = Array.isArray(state.completed) ? state.completed.filter((x) => typeof x === 'string') : [];
+  const quizScores = {};
+  if (isRecord(state.quizScores)) for (const [k, v] of Object.entries(state.quizScores)) if (typeof v === 'number' && Number.isFinite(v)) quizScores[k] = v;
+  const certificate = certificateFor(kind, target, { completed, quizScores });
+  if (!certificate) return json(403, { message: 'This certificate is not earned yet.' });
+
+  const id = certificateId(userId, kind, target);
+  const existing = await get(certKey(id));
+  const issuedAt = existing?.issuedAt ?? Date.now();
+  const name = studentName(isRecord(state.profile) ? state.profile.name : '');
+  await put({ ...certKey(id), owner: userId, kind, name, title: certificate.title, detail: certificate.detail, issuedAt });
+  return json(200, { certificate: { id, issuedAt } });
+}
+
 async function publish(userId, host) {
   const state = await savedState(userId);
   if (!state) return json(409, { message: 'Your progress is not saved yet. Wait a few seconds, then try again.' });
@@ -88,12 +133,14 @@ async function unpublish(userId) {
 export const handler = async (event) => {
   const method = event.requestContext.http.method;
   try {
+    if (method === 'GET' && event.rawPath?.startsWith('/verify/')) return await verify(event.pathParameters?.id);
     if (method === 'GET' && event.pathParameters?.id) return await liveCard(event.pathParameters.id);
 
     const userId = event.requestContext?.authorizer?.jwt?.claims?.sub;
     if (!userId) return json(401, { message: 'Unauthorized' });
     const host = event.requestContext.domainName;
     if (method === 'GET') return json(200, describe(host, await get(ownKey(userId))));
+    if (method === 'POST' && event.rawPath === '/me/certificate') return await issue(userId, JSON.parse(event.body ?? '{}'));
     if (method === 'POST') return await publish(userId, host);
     if (method === 'DELETE') return await unpublish(userId);
     return json(404, { message: 'Not found' });
