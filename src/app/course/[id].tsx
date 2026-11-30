@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -24,9 +24,10 @@ import { CERTIFICATE_SIZE, certificateFor } from '@/utils/certificate';
 import { renderCertificate } from '@/utils/certificate-art';
 import { formatMinutes } from '@/utils/format';
 
-/** A sample of the certificate this course earns, so students see what they are working towards. */
-function CertificatePreview({ courseId, title, lessons }: { courseId: string; title: string; lessons: number }) {
+/** A closed row that opens a sample of the certificate this course earns, so students see what they are working towards. */
+function CertificatePreview({ courseId, title, lessons, modules }: { courseId: string; title: string; lessons: number; modules: number }) {
   const { state } = useAppStore();
+  const [open, setOpen] = useState(false);
   const earned = certificateFor('course', courseId, state);
   const svg = useMemo(
     () =>
@@ -37,17 +38,55 @@ function CertificatePreview({ courseId, title, lessons }: { courseId: string; ti
       }),
     [courseId, title, lessons],
   );
+  const promise = `Completing all ${modules} modules will earn you a certificate.`;
   return (
-    <View style={styles.section}>
-      <SectionHeader title="Your certificate" />
-      <View style={styles.certificate} accessibilityLabel={`Sample certificate for ${title}`}>
-        <SvgXml xml={svg} width="100%" height="100%" />
-      </View>
-      <Txt variant="small" color={colors.muted}>
-        Finish all {lessons} lessons to earn this. It has a QR code and an ID, so anyone can check it is real. Finishing a lab earns a lab certificate.
-      </Txt>
-      {earned && <Button label="Get your certificate" icon="file" variant="accent" size="md" onPress={() => router.push({ pathname: '/certificate', params: { course: courseId } })} />}
-    </View>
+    <>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Certificate. ${promise} Tap to preview.`} onPress={() => setOpen(true)} style={({ pressed }) => [styles.certRow, pressed && { opacity: 0.85 }]}>
+        <View style={styles.certIcon}>
+          <Icon name="file" size={20} color={colors.violetDeep} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt variant="title">Certificate</Txt>
+          <Txt variant="small" color={colors.muted}>
+            {promise}
+          </Txt>
+        </View>
+        <Icon name="chevronRight" size={16} color={colors.muted} strokeWidth={2.2} />
+      </Pressable>
+
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+        <View style={styles.backdrop}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} accessibilityLabel="Close preview" />
+          <View style={styles.sheet}>
+            <View style={styles.sheetHead}>
+              <Txt variant="h3" style={{ flex: 1 }}>
+                Certificate preview
+              </Txt>
+              <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setOpen(false)}>
+                <Icon name="close" size={20} strokeWidth={2.4} />
+              </Pressable>
+            </View>
+            <View style={styles.certificate} accessibilityLabel={`Sample certificate for ${title}`}>
+              <SvgXml xml={svg} width="100%" height="100%" />
+            </View>
+            <Txt variant="body" color={colors.muted}>
+              {promise}
+            </Txt>
+            {earned && (
+              <Button
+                label="Get your certificate"
+                icon="file"
+                variant="accent"
+                onPress={() => {
+                  setOpen(false);
+                  router.push({ pathname: '/certificate', params: { course: courseId } });
+                }}
+              />
+            )}
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 }
 
@@ -154,7 +193,7 @@ export default function CourseScreen() {
             />
           </View>
 
-          <CertificatePreview courseId={course.id} title={course.title} lessons={lessons.length} />
+          <CertificatePreview courseId={course.id} title={course.title} lessons={lessons.length} modules={course.modules.length} />
 
           <View style={styles.section}>
             <SectionHeader title="What you will learn" />
@@ -179,6 +218,11 @@ export default function CourseScreen() {
 }
 
 const styles = StyleSheet.create({
+  certRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radii.lg, backgroundColor: colors.lilacSoft },
+  certIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white },
+  backdrop: { flex: 1, justifyContent: 'center', padding: space.lg, backgroundColor: 'rgba(13,13,15,0.6)' },
+  sheet: { gap: space.md, padding: space.lg, borderRadius: radii.xl, backgroundColor: colors.white },
+  sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   certificate: { width: '100%', aspectRatio: CERTIFICATE_SIZE.width / CERTIFICATE_SIZE.height, borderRadius: radii.md, overflow: 'hidden', borderWidth: 1, borderColor: colors.hairline },
   hero: {
     borderBottomLeftRadius: radii.xxl,
