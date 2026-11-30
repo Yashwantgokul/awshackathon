@@ -364,6 +364,27 @@ src/
 docs/             Screenshots, widget previews and planning notes
 ```
 
+## Business model
+
+Learning stays free. The part that costs money to run is the hosted Linux computer, so that is the part we charge for. These are proposed India launch prices; the full model is in [revenue model.md](revenue%20model.md).
+
+| Plan | Price | Includes |
+| --- | --- | --- |
+| **Free** | ₹0 | The whole learning catalog (lessons, quizzes, on-device practice) and 1 hosted Linux session every month. Optional rewarded ads and labelled sponsor placements, never inside learning activities |
+| **Student Plus** | ₹149 a month | 8 hosted Linux sessions every billing month (up to 4 hours), ad-free |
+| **Lab Pack** | ₹49 one time | 4 extra sessions, valid for 90 days |
+| **Classroom Pilot** | ₹15,000 for 8 weeks | 400 shared sessions for up to 50 learners, a weekly progress report and scheduled lab time, ad-free. Schools, NGOs and companies can sponsor a cohort |
+
+Each offer covers its own AWS cost, using the lab cost model above (a full 30-minute session is about ₹1.64 before GST):
+
+| Offer | Proceeds after tax and fees | Linux cost at full usage | Headroom |
+| --- | --- | --- | --- |
+| Student Plus | ₹107.33 | ₹37.88 for 8 sessions | ₹69.45 |
+| Lab Pack | ₹35.30 | ₹18.94 for 4 sessions | ₹16.36 |
+| Classroom Pilot | ₹12,711.86 | ₹6,847.50 for 400 sessions and two months of shared infrastructure | ₹5,864.37 |
+
+In a month with 100 Student Plus subscribers using all eight sessions and 200 free sessions, proceeds are ₹10,733 against a Linux bill of ₹4,735 before GST, leaving ₹5,998. We budget ₹0 from ads. The System Design Lab (EC2) and hosted core subject activities need their own cost model, which we will measure in the first paid pilot.
+
 ## Where we go next
 
 Uptime is built and in use. We are planning to connect with colleges and ease Uptime into their curriculum, working with teachers on courses, teaching and evaluation, and we will keep evolving the product with feedback from students and teachers.
