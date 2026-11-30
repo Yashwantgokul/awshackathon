@@ -126,20 +126,13 @@ The Me tab says what XP, coins, badges and streaks are for, and links each one t
 
 ### Certificates, profile card and more
 
+- **Certificates.** Finish a lab or a whole course and you get one, with an ID and a QR code that opens a public page proving it is real. Modules earn badges.
+- **Profile card.** A live image link for your GitHub README: name, avatar, rank and progress, never your college, year, bio or email.
+- **Settings, privacy and the app guide** live under Me.
+
 <table width="100%"><tr>
-<td valign="top" width="42%">
-
-**Certificates.** Finish a lab or a whole course and you get one, with an ID and a QR code that opens a public page proving it is real. Modules earn badges.
-
-**Profile card.** A live image link for your GitHub README: name, avatar, rank and progress, never your college, year, bio or email.
-
-**Settings, privacy and the app guide** live under Me.
-
-</td>
-<td align="center" valign="top" width="58%">
-<img src="docs/certificate.png" width="330" alt="A verified Uptime course certificate"> &nbsp;
-<img src="docs/screenshots/profile-card.png" width="120" alt="Profile card screen">
-</td>
+<td align="center" valign="middle" width="70%"><img src="docs/certificate.png" width="420" alt="A verified Uptime course certificate"><br><sub><b>Certificate</b></sub></td>
+<td align="center" valign="middle" width="30%"><img src="docs/screenshots/profile-card.png" width="150" alt="Profile card screen"><br><sub><b>Profile card</b></sub></td>
 </tr></table>
 
 ### Home screen widgets
