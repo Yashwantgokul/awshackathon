@@ -613,6 +613,8 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
     step(5);
     await startCrowd(s, plan);
     await local(s.ports.crowd, 'POST', '/level', { level: s.level });
+    // Stopped while starting: nothing may begin watching it now.
+    if (s.ended) return;
     s.steps.forEach((st) => {
       st.state = 'done';
     });
@@ -689,6 +691,14 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
     watchStats(s);
   }
 
+  /** Removes every container and network that belongs to this system. */
+  async function sweep(s) {
+    const names = await docker(['ps', '-aq', '--filter', `label=educloud.live.session=${s.id}`]).catch(() => null);
+    const ids = names?.stdout.split(/\s+/).filter(Boolean) ?? [];
+    await Promise.all(ids.map((id) => docker(['rm', '-f', id]).catch(() => {})));
+    for (const network of [s.network, s.edge]) await docker(['network', 'rm', network]).catch(() => {});
+  }
+
   async function end(s, reason) {
     if (s.ended) return;
     s.ended = true;
@@ -698,10 +708,10 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
     clearTimeout(s.statsTimer);
     s.statsProc?.kill();
     s.eventsProc?.kill();
-    const names = await docker(['ps', '-aq', '--filter', `label=educloud.live.session=${s.id}`]).catch(() => null);
-    const ids = names?.stdout.split(/\s+/).filter(Boolean) ?? [];
-    await Promise.all(ids.map((id) => docker(['rm', '-f', id]).catch(() => {})));
-    for (const network of s.networks) await docker(['network', 'rm', network]).catch(() => {});
+    await sweep(s);
+    // A system stopped while starting or redeploying can still be creating containers. Left
+    // behind, they would use up memory and Docker's limited supply of networks.
+    for (const delay of [10_000, 40_000]) setTimeout(() => void sweep(s).catch(() => {}), delay).unref();
     s.endedAt = Date.now();
   }
 

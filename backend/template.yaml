@@ -35,8 +35,10 @@ Parameters:
     Default: latest
   LabMaxSessions:
     Type: Number
-    Default: 3
-    Description: Most lab containers that may run at once, to cap cost.
+    Default: 29
+    Description: >-
+      Most lab containers that may run at once, to cap cost. 29 is all that fits the account's
+      30 Fargate vCPUs (1 per lab) beside the gateway.
   LabMaxMinutes:
     Type: Number
     Default: 30

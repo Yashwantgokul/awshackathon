@@ -34,7 +34,7 @@ The picture streams through `docker exec`, so the container keeps `--network non
 
 Each student gets a live system: private Docker networks with Postgres, an Nginx load balancer, app servers, and any Redis, workers or extra services the design needs. It is served at `/live/<id>/` while a simulated crowd uses it, and design changes are deployed to it while it runs. A system stops after 25 minutes, or after 2 minutes with nobody watching. Two can run at once by default (`LAB_LIVE_MAX`). Latency and errors are measured on small practice containers, so compare designs with each other rather than treating them as production numbers. Costs are estimates from sample cloud prices.
 
-The AWS test bench runs the same engine (`design-live.mjs`) through `backend/design/design-server.mjs`.
+The AWS test bench runs the same engine (`design-live.mjs`) through `backend/design/design-server.mjs`, and allows 12 systems at once.
 
 ## Student websites
 

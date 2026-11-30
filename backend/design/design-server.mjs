@@ -18,6 +18,9 @@ const PORT = Number(process.env.PORT ?? 8787);
 const IDLE_MS = Number(process.env.IDLE_MINUTES ?? 20) * 60_000;
 const MAX_CAPTURE = 1024 * 1024;
 const MAX_BODY = 8 * 1024;
+// Live systems at once. Measured on a t4g.xlarge: with 12, correct designs still passed their check
+// with normal response times; with 14 they started failing. Measure again if the machine changes.
+const MAX_LIVE = Number(process.env.LAB_LIVE_MAX ?? 12);
 
 class HttpError extends Error {
   constructor(status, code, message) {
@@ -106,7 +109,7 @@ const allowed = (req) => {
   return given.length === tokenBuf.length && timingSafeEqual(given, tokenBuf);
 };
 
-const live = createLiveLab({ docker, HttpError, requireKey: true });
+const live = createLiveLab({ docker, HttpError, requireKey: true, maxSessions: MAX_LIVE });
 const liveRoutes = createLiveRoutes(live, {
   readJson,
   send,

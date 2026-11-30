@@ -29,6 +29,9 @@ if [ "$VPC_ID" = "None" ] || [ -z "$SUBNETS" ]; then
 fi
 OVERRIDES+=("LabVpcId=$VPC_ID" "LabSubnetIds=$SUBNETS")
 
+# The stack keeps old parameter values, so the lab limit is always passed. Override with LAB_MAX_SESSIONS.
+OVERRIDES+=("LabMaxSessions=${LAB_MAX_SESSIONS:-29}")
+
 # First deploy only: GATEWAY_DESIRED=0 ./deploy.sh creates the registries before the gateway image exists.
 [ -n "${GATEWAY_DESIRED:-}" ] && OVERRIDES+=("GatewayDesiredCount=$GATEWAY_DESIRED")
 
