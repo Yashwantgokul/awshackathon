@@ -290,6 +290,7 @@ sequenceDiagram
     Note over E: Container is deleted at the end of the session
 ```
 
+
 **How progress and certificates are saved**
 
 ```mermaid
