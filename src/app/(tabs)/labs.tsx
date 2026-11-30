@@ -1,6 +1,7 @@
 import { router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Grid } from '@/components/common/grid';
 import { Icon } from '@/components/common/icon';
 import { labArt } from '@/components/common/lab-art';
 import { TabPage } from '@/components/common/tab-page';
@@ -28,20 +29,20 @@ export default function LabsScreen() {
       <Txt variant="kicker" color={colors.muted} style={styles.heading}>
         CHALLENGES
       </Txt>
-      <View style={{ gap: 14 }}>
+      <Grid>
         {challenges.map((path) => (
           <PracticeCard key={path.id} path={path} />
         ))}
-      </View>
+      </Grid>
 
       <Txt variant="kicker" color={colors.muted} style={styles.heading}>
         CORE SUBJECTS
       </Txt>
-      <View style={{ gap: 14 }}>
+      <Grid>
         {subjects.map((path) => (
           <PracticeCard key={path.id} path={path} />
         ))}
-      </View>
+      </Grid>
 
       <Txt variant="kicker" color={colors.muted} style={styles.heading}>
         TOOLS

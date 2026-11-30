@@ -15,6 +15,9 @@ const cols = [
     links: [
       { href: "/#faq", label: "FAQ" },
       { href: site.repo, label: "Source on GitHub" },
+      { href: site.links.video, label: "Demo video" },
+      { href: site.links.brief, label: "Idea Brief" },
+      { href: site.links.build, label: "Build Summary" },
       { href: "/privacy/", label: "Privacy" },
       { href: "/terms/", label: "Terms" },
     ],

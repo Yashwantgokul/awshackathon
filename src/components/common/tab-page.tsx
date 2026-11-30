@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { DESKTOP_MAX, useDesktop } from '@/hooks/use-desktop';
 import { colors, space, TAB_BAR_HEIGHT } from '@/theme/tokens';
 
 import { CircleButton } from './button';
@@ -39,40 +40,47 @@ type Props = {
  */
 export function TabPage({ color, title, subtitle, sticker, image, art, dark = true, back, headerExtra, children }: Props) {
   const insets = useSafeAreaInsets();
+  const desktop = useDesktop();
   const ink = dark ? colors.ink : colors.white;
   return (
-    <Screen edgeToEdge background={color} statusBar={dark ? 'dark' : 'light'} contentStyle={{ flexGrow: 1, paddingBottom: 0 }}>
-      <View style={[styles.header, { paddingTop: insets.top + space.lg }]}>
+    <Screen edgeToEdge constrain={false} background={color} statusBar={dark ? 'dark' : 'light'} contentStyle={{ flexGrow: 1, paddingBottom: 0 }}>
+      <View style={[styles.header, { paddingTop: insets.top + space.lg }, desktop && styles.deskHeader]}>
         <Svg width="390" height="300" viewBox="0 0 390 300" style={styles.deco} pointerEvents="none">
           <Path d="M150 0c10 60 60 90 20 150s30 120 80 160" fill="none" stroke={ink} strokeWidth="1.2" strokeDasharray="5 6" opacity=".35" />
           <Circle cx="310" cy="60" r="2.5" fill={colors.white} />
         </Svg>
         {art ? (
-          <View style={[styles.picture, { top: insets.top + 8 }]} pointerEvents="none">
+          <View style={[styles.picture, { top: insets.top + 8 }, desktop && styles.deskPicture]} pointerEvents="none">
             {art}
           </View>
         ) : image ? (
-          <Image source={image} contentFit="contain" accessible={false} style={[styles.picture, { top: insets.top + 2 }]} />
+          <Image source={image} contentFit="contain" accessible={false} style={[styles.picture, { top: insets.top + 2 }, desktop && styles.deskPicture]} />
         ) : sticker ? (
-          <Sticker name={sticker} width={150} rotate={-8} style={[styles.sticker, { top: insets.top + 6 }]} />
+          <Sticker name={sticker} width={desktop ? 200 : 150} rotate={-8} style={[styles.sticker, { top: insets.top + 6 }, desktop && { top: 24 }]} />
         ) : null}
         {back && <CircleButton icon="chevronLeft" label="Back" variant={dark ? 'outline' : 'soft'} color={ink} onPress={() => goBack(back)} />}
-        <Txt variant="display" color={ink} style={{ fontSize: title.length > 9 ? 34 : 40, lineHeight: title.length > 9 ? 38 : 44, maxWidth: '68%' }}>
+        <Txt variant="display" color={ink} style={desktop ? { fontSize: 52, lineHeight: 56, maxWidth: '60%' } : { fontSize: title.length > 9 ? 34 : 40, lineHeight: title.length > 9 ? 38 : 44, maxWidth: '68%' }}>
           {title}
         </Txt>
         {subtitle && (
-          <Txt variant="body" color={dark ? '#4A2A16' : '#EFEEFF'} style={{ maxWidth: 190 }}>
+          <Txt variant="body" color={dark ? '#4A2A16' : '#EFEEFF'} style={{ maxWidth: desktop ? 420 : 190 }}>
             {subtitle}
           </Txt>
         )}
-        {headerExtra}
+        {desktop && headerExtra ? <View style={{ maxWidth: 560, gap: space.md }}>{headerExtra}</View> : headerExtra}
       </View>
-      <View style={[styles.sheet, { paddingBottom: (back ? 0 : TAB_BAR_HEIGHT) + insets.bottom + space.xxl }]}>{children}</View>
+      <View style={[styles.sheet, { paddingBottom: (back || desktop ? 0 : TAB_BAR_HEIGHT) + insets.bottom + space.xxl }, desktop && styles.deskSheet]}>
+        {desktop ? <View style={styles.deskColumn}>{children}</View> : children}
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  deskPicture: { top: 20, right: 20, width: 200, height: 200 },
+  deskHeader: { width: '100%', maxWidth: DESKTOP_MAX, alignSelf: 'center', paddingHorizontal: 0, paddingTop: 40, paddingBottom: 44 },
+  deskSheet: { minHeight: 600, paddingHorizontal: 32, paddingTop: 28, borderTopLeftRadius: 40, borderTopRightRadius: 40 },
+  deskColumn: { width: '100%', maxWidth: DESKTOP_MAX, alignSelf: 'center', gap: 18 },
   header: { paddingHorizontal: space.gutter, paddingBottom: 30, gap: space.md },
   deco: { position: 'absolute', left: 0, top: 0 },
   sticker: { position: 'absolute', right: 6 },

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/common/bits';
 import { Button } from '@/components/common/button';
+import { useDesktop } from '@/hooks/use-desktop';
 import { Icon } from '@/components/common/icon';
 import { Sticker, type StickerName } from '@/components/common/sticker';
 import { Image, type ImageSource } from 'expo-image';
@@ -23,6 +24,7 @@ type Reward = { sticker?: StickerName; image?: ImageSource; label: string; value
  */
 export default function ProfileScreen() {
   const t = useT();
+  const desktop = useDesktop();
   const { state } = useAppStore();
   const { completed, xp, coins, streak, level, rank } = useProgress();
   const { profile } = state;
@@ -40,6 +42,8 @@ export default function ProfileScreen() {
 
   return (
     <TabPage color={colors.lilac} title={t('profileTitle')} subtitle="Your profile and rewards." sticker="trophy">
+      <View style={desktop ? { flexDirection: 'row', gap: 28, alignItems: 'flex-start' } : { gap: 14 }}>
+      <View style={[{ gap: 14 }, desktop && { flex: 3 }]}>
       <View style={styles.card}>
         <Pressable accessibilityRole="button" accessibilityLabel="Edit profile" onPress={() => router.push('/profile-edit')} style={styles.identity}>
           <View>
@@ -99,6 +103,8 @@ export default function ProfileScreen() {
 
       <Button label="Share my profile card" icon="externalLink" variant="secondary" size="md" onPress={() => router.push('/profile-card')} />
 
+      </View>
+      <View style={[{ gap: 14 }, desktop && { flex: 2 }]}>
       <RowGroup title="My stuff">
         <Row icon="chart" label="Progress" detail="Quests, streak and activity" onPress={() => router.push('/progress')} bubble={colors.lilacSoft} tint={colors.violetDeep} />
         <Row icon="file" label="Certificates" onPress={() => router.push('/certificates')} bubble={colors.peach} tint={colors.orangeDeep} />
@@ -110,6 +116,8 @@ export default function ProfileScreen() {
         <Row icon="settings" label="Settings" onPress={() => router.push('/settings')} />
         <Row icon="info" label="Help and about" onPress={() => router.push('/help')} />
       </RowGroup>
+      </View>
+      </View>
     </TabPage>
   );
 }

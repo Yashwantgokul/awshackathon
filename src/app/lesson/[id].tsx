@@ -100,6 +100,7 @@ export default function LessonScreen() {
   return (
     <Screen
       scroll={false}
+      columnMax={780}
       footer={
         <View style={styles.nav}>
           <CircleButton

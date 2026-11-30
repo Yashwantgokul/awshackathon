@@ -7,7 +7,7 @@ import { Phone } from "../Phone";
 import { EASE, Reveal, SplitHeading } from "../motion";
 
 /** Each practice path gets its own colour, so switching tabs feels like changing rooms. */
-const tones = ["#E3E1F7", "#CFE9DA", "#FDE9D6", "#FBE7A8", "#D8ECF7"];
+const tones = ["#E3E1F7", "#CFE9DA", "#FDE9D6", "#D8E4F7", "#E9E1F7", "#FBE7A8", "#D8ECF7"];
 
 export function Arena() {
   const [i, setI] = useState(0);
@@ -17,8 +17,8 @@ export function Arena() {
       <div className="mx-auto max-w-6xl">
         <div className="text-center">
           <Reveal><p className="eyebrow text-violet-deep">Practice</p></Reveal>
-          <SplitHeading text="Five ways to practise for real." accent={["real."]} className="display mx-auto mt-5 max-w-4xl text-[clamp(2.4rem,5vw,4.2rem)]" />
-          <Reveal delay={0.1}><p className="mx-auto mt-6 max-w-2xl text-[1.08rem] leading-relaxed text-muted">Courses teach the idea. The practice paths sit in the same list and make you use it: a wargame, an incident round, a coding path, a design lab and a website builder.</p></Reveal>
+          <SplitHeading text="Seven ways to practise for real." accent={["real."]} className="display mx-auto mt-5 max-w-4xl text-[clamp(2.4rem,5vw,4.2rem)]" />
+          <Reveal delay={0.1}><p className="mx-auto mt-6 max-w-2xl text-[1.08rem] leading-relaxed text-muted">Courses teach the idea. The practice paths sit in the same list and make you use it: a wargame, an incident round, coding and SQL paths, core subject labs, a design lab and a website builder.</p></Reveal>
         </div>
 
         <div role="tablist" aria-label="Practice paths" className="rail mx-auto mt-12 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1.5">

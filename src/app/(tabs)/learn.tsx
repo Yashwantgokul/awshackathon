@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { EmptyState, LoadingBlocks } from '@/components/common/bits';
+import { Grid } from '@/components/common/grid';
 import { Icon } from '@/components/common/icon';
 import { TabPage } from '@/components/common/tab-page';
 import { Txt } from '@/components/common/txt';
@@ -69,7 +70,7 @@ export default function LearnScreen() {
         </View>
         </>
       }>
-        <View style={{ gap: 14 }}>
+        <Grid>
           {loading && !courses ? (
             <LoadingBlocks />
           ) : error ? (
@@ -96,7 +97,7 @@ export default function LearnScreen() {
               <CourseCard key={course.id} course={course} ratio={progressService.courseProgress(course, completed).ratio} />
             ))
           )}
-        </View>
+        </Grid>
     </TabPage>
   );
 }

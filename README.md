@@ -19,7 +19,7 @@
 
 **Built by Team Stack Wars**
 
-### [▶ Open the live app](https://d3vphkmxw5h4ug.cloudfront.net)
+### [▶ Open the live app](https://d3vphkmxw5h4ug.cloudfront.net) · [🌐 Landing page](https://uptime.gowreesh.me)
 
 <sub>Runs in any browser, on the same AWS stack as the Android app. Sign in with Google.</sub>
 
@@ -27,9 +27,9 @@
 
 <sub>The Idea Brief covers the problem, the research and the solution. The Build Summary covers how we built it, the architecture, the cost model and the challenges.</sub>
 
-<!-- Add the demo video link here before submitting. -->
+### [▶ Watch the demo video](https://drive.google.com/file/d/11VG-UQdpGy4yyg8u_UkdZ9I-DnXK9Hej/view?usp=sharing)
 
-<img src="docs/hero.png" alt="Uptime screens: Me, Labs, Home, DSA Quest map and Learn" width="900">
+<img src="docs/hero.png" alt="Uptime screens: Me, Labs, Home, SQL Quest map and Learn" width="900">
 
 </div>
 
@@ -49,7 +49,7 @@ Most of us own a laptop too, but we do not always want to open one just to try s
 | --- | --- |
 | **5 courses, 90 lessons** | Linux, Servers, On-Call, System Design and Web. A quick check after every idea (123 in all) and 13 quizzes. |
 | **Core CS labs** | Live scenarios for **Computer Networks**, **DBMS** and **Operating Systems**, plus four System Design scenarios: Results Day, Tatkal Booking, Fee Payment and Live Train Tracker. |
-| **Practice tools** | A real Linux computer, RCA Arena, DSA Quest, Key Hunt, Web Lab and a code editor. |
+| **Practice tools** | A real Linux computer, RCA Arena, DSA Quest, **SQL Quest** (real SQLite on the phone), Key Hunt, Web Lab and a code editor. |
 | **A game that sticks** | XP, levels, five ranks, coins and a shop, 19 achievements, module badges, streaks, daily quests, certificates and a shareable profile card. |
 | **Real AWS, not a mock** | Cognito, API Gateway, Lambda, DynamoDB, ECS Fargate, EC2, S3 and CloudFront in one SAM stack. |
 
@@ -79,7 +79,7 @@ Most of us own a laptop too, but we do not always want to open one just to try s
 | Learn system design | A live site they deploy, load with a crowd, break and fix, scored on measured results. Four live scenarios: Results Day, Tatkal Booking, Fee Payment and Live Train Tracker |
 | Learn the core subjects by doing | Subject labs for Computer Networks (Premiere Night, CDNs and buffering), DBMS (Celebrity Hotspot, sharding and caching) and Operating Systems (Print Shop, scheduling and starvation) |
 | Think like an on-call engineer | RCA Arena: read the clues, pin the proof, name the cause and the fix |
-| Prepare for interviews | DSA Quest: a game map of problems with hidden tests, hints and a visualiser |
+| Prepare for interviews | DSA Quest and SQL Quest: game maps of problems with hidden tests, hints and a visualiser. SQL runs on real SQLite on the device |
 | Build something | Web Lab with a live preview that publishes to a link and a QR code, and a code editor in five languages |
 | Stay motivated | XP, ranks, coins, badges, streaks, daily quests, certificates, home screen widgets and a shareable profile card |
 
@@ -89,9 +89,9 @@ All screens below show a sample student, **Asha Menon**. A real account starts a
 
 ### Meet Byte
 
-Signing in is one tap. Byte says hi, then asks a few questions (name, college, year) and shows a one minute guide to the whole app.
+Signing in is one tap. Byte says hi, then asks a few questions (name, college, year) and a short spotlight tour lights up each tab and says what it is for. On a laptop browser the app switches to a wider layout with a sidebar.
 
-<table width="100%"><tr><td align="center" width="25%"><img src="docs/screenshots/sign-in.png" width="190" alt="Sign in screen with Byte"><br><sub><b>Welcome</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/onboarding-profile.png" width="190" alt="Tell us about you"><br><sub><b>About you</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/guide.png" width="190" alt="App guide"><br><sub><b>App guide</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/home.png" width="190" alt="Home"><br><sub><b>Home</b></sub></td></tr></table>
+<table width="100%"><tr><td align="center" width="25%"><img src="docs/screenshots/sign-in.png" width="190" alt="Sign in screen with Byte"><br><sub><b>Welcome</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/onboarding-profile.png" width="190" alt="Tell us about you"><br><sub><b>About you</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/guide.png" width="190" alt="App tour"><br><sub><b>App tour</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/home.png" width="190" alt="Home"><br><sub><b>Home</b></sub></td></tr></table>
 
 ### Learn
 
@@ -108,6 +108,15 @@ The Labs tab holds every hands-on challenge as one big card, with a **Core subje
 <table width="100%"><tr><td align="center" width="25%"><img src="docs/screenshots/labs.png" width="190" alt="Labs tab"><br><sub><b>Labs</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/design.png" width="190" alt="System Design Lab"><br><sub><b>System Design</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/design-start.png" width="190" alt="Results Day"><br><sub><b>Results Day</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/rca.png" width="190" alt="RCA Arena"><br><sub><b>RCA Arena</b></sub></td></tr></table>
 
 <table width="100%"><tr><td align="center" width="25%"><img src="docs/screenshots/dsa-map.png" width="190" alt="DSA Quest map"><br><sub><b>DSA Quest</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/dsa-problem.png" width="190" alt="DSA problem"><br><sub><b>Problem</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/hunt.png" width="190" alt="Kurinji Key Hunt"><br><sub><b>Key Hunt</b></sub></td><td align="center" width="25%"><img src="docs/screenshots/ide.png" width="190" alt="Code editor"><br><sub><b>Code editor</b></sub></td></tr></table>
+
+**Core subjects and SQL Quest.** Computer Networks, DBMS and Operating Systems each have their own lab, with more challenges marked coming soon. SQL Quest teaches SQL on real tables, in the style of DSA Quest. The engine is SQLite compiled to WebAssembly, so queries run on the phone and add nothing to the AWS bill.
+
+<table width="100%"><tr>
+<td align="center" width="25%"><img src="docs/screenshots/labs-core.png" width="190" alt="Core subjects on the Labs tab"><br><sub><b>Core subjects</b></sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/subject-dbms.png" width="190" alt="DBMS lab with a live scenario and coming soon cards"><br><sub><b>DBMS lab</b></sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/sql-map.png" width="190" alt="SQL Quest map"><br><sub><b>SQL Quest</b></sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/sql-result.png" width="190" alt="A SQL result checked against the expected rows"><br><sub><b>Checked result</b></sub></td>
+</tr></table>
 
 **On the real machines.** These two were captured from a real Linux container on AWS: the Key Hunt terminal with a key to find, and the full desktop streamed to the phone.
 
@@ -128,7 +137,7 @@ The Me tab says what XP, coins, badges and streaks are for, and links each one t
 
 - **Certificates.** Finish a lab or a whole course and you get one, with an ID and a QR code that opens a public page proving it is real. Modules earn badges.
 - **Profile card.** A live image link for your GitHub README: name, avatar, rank and progress, never your college, year, bio or email.
-- **Settings, privacy and the app guide** live under Me.
+- **Settings, privacy and the app tour** live under Me.
 
 <table width="100%"><tr>
 <td align="center" valign="middle" width="70%"><img src="docs/certificate-lab.png" width="440" alt="A verified Uptime lab certificate with an ID and a QR code"><br><sub><b>A real lab certificate, issued by the live app</b></sub></td>

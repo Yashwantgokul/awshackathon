@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Txt } from '@/components/common/txt';
 import { Byte } from '@/components/companion/byte';
+import { useDesktop } from '@/hooks/use-desktop';
 import { colors, radii } from '@/theme/tokens';
 
 type Step = { target?: string; route?: Href; title: string; text: string };
@@ -38,6 +39,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const [index, setIndex] = useState<number | null>(null);
   const [rect, setRect] = useState<Rect | null>(null);
   const { width, height } = useWindowDimensions();
+  const desktop = useDesktop();
 
   const target = useCallback((id: string) => {
     let cb = callbacks.current.get(id);
@@ -73,7 +75,13 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
   const hole = step?.target && rect && rect.step === index ? { x: Math.max(0, rect.x - PAD), y: Math.max(0, rect.y - PAD), w: rect.w + PAD * 2, h: rect.h + PAD * 2 } : null;
   const cardWidth = Math.min(300, width - 32);
-  const cardLeft = hole ? Math.min(Math.max(16, hole.x + hole.w / 2 - cardWidth / 2), width - cardWidth - 16) : (width - cardWidth) / 2;
+  // A target in a left sidebar gets the card on its right. A bottom tab gets the card above it.
+  const beside = desktop && !!hole && hole.x + hole.w < width * 0.3 && hole.h < height * 0.3 && hole.x + hole.w + 16 + cardWidth <= width;
+  const cardLeft = hole
+    ? beside
+      ? hole.x + hole.w + 16
+      : Math.min(Math.max(16, hole.x + hole.w / 2 - cardWidth / 2), width - cardWidth - 16)
+    : (width - cardWidth) / 2;
   const last = index === STEPS.length - 1;
 
   return (
@@ -97,7 +105,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
             style={[
               styles.card,
               { width: cardWidth, left: cardLeft },
-              hole ? { bottom: height - hole.y + 14 } : { top: height * 0.28 },
+              hole ? (beside ? { top: Math.max(16, hole.y + hole.h / 2 - 52) } : { bottom: height - hole.y + 14 }) : { top: height * 0.28 },
             ]}>
             {!hole && (
               <View style={styles.byte}>
