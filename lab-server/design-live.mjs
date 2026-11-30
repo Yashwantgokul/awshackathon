@@ -633,6 +633,14 @@ export function createLiveLab({ docker, HttpError, maxSessions = Number(process.
       event(s, 'deploy', 'Starting Redis');
       await startCache(s);
     }
+    // A part that is already running does not know about a cache added now (the train feed must publish to it).
+    if (plan.cache && !before.cache) {
+      for (const role of plan.extras.filter((r) => s.has.extras.has(r))) {
+        await remove(s, role);
+        s.has.extras.delete(role);
+        await startExtra(s, plan, role);
+      }
+    }
     for (const role of plan.extras.filter((r) => !s.has.extras.has(r))) {
       event(s, 'deploy', `Starting ${EXTRA_LABELS[role] ?? role}`);
       await startExtra(s, plan, role);
